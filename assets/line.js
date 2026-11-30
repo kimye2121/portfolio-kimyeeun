@@ -516,3 +516,44 @@
     a.addEventListener('dragstart', e => { if (phoneW.matches) e.preventDefault(); });
   });
 })();
+
+/* File downloads: show progress on the link and ignore extra clicks until it is done */
+(function () {
+  const links = document.querySelectorAll('a[download]');
+  if (!links.length || !window.fetch || !window.ReadableStream) return;   // old browsers: plain download
+  links.forEach(a => {
+    a.addEventListener('click', async e => {
+      e.preventDefault();
+      if (a.classList.contains('busy')) return;                           // already downloading
+      const html = a.innerHTML, name = a.getAttribute('download');
+      a.style.minWidth = a.offsetWidth + 'px';                            // keep the button from jumping as the text changes
+      a.classList.add('busy'); a.setAttribute('aria-busy', 'true'); a.setAttribute('aria-disabled', 'true');
+      const show = t => { a.innerHTML = t; };
+      show('받는 중…');
+      try {
+        const r = await fetch(a.href);
+        if (!r.ok || !r.body) throw new Error(r.status);
+        const total = +r.headers.get('content-length') || 0, reader = r.body.getReader(), parts = [];
+        let got = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          parts.push(value); got += value.length;
+          if (total) { const p = Math.min(100, Math.round(got / total * 100)); a.style.setProperty('--p', p + '%'); show('받는 중… <small>' + p + '%</small>'); }
+        }
+        const url = URL.createObjectURL(new Blob(parts, { type: r.headers.get('content-type') || 'application/octet-stream' }));
+        const t = document.createElement('a'); t.href = url; t.download = name;
+        document.body.appendChild(t); t.click(); t.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        a.classList.add('done'); show('받았어요 ✓');
+        setTimeout(reset, 2000);
+      } catch (err) {                                                     // network trouble: fall back to the browser's own download
+        reset(); location.href = a.href;
+      }
+      function reset() {
+        a.innerHTML = html; a.classList.remove('busy', 'done'); a.style.removeProperty('--p'); a.style.minWidth = '';
+        a.removeAttribute('aria-busy'); a.removeAttribute('aria-disabled');
+      }
+    });
+  });
+})();

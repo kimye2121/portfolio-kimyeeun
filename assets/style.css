@@ -267,6 +267,8 @@ main{overflow-x:clip}
 .copied{position:fixed;left:50%;bottom:32px;transform:translate(-50%,12px);background:var(--ink);color:var(--bg);font-size:14.5px;font-weight:600;padding:10px 18px;border-radius:var(--pill);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease);z-index:50}
 .copied.show{opacity:1;transform:translate(-50%,0)}
 .btn.primary{background:var(--blue);color:var(--on-blue);border-color:var(--blue)}
+.btn.busy,.btn.primary.busy:hover{cursor:progress;color:var(--on-blue);justify-content:center;background:linear-gradient(90deg,var(--blue-600) var(--p,0%),var(--blue) 0)}   /* download in progress: the darker fill grows with --p */
+.btn.done{background:var(--blue-600);border-color:var(--blue-600)}
 @media (hover:hover){.btn.primary:hover{background:var(--blue-600);color:var(--on-blue)}}
 .doc.soon{color:var(--ink-4);cursor:default;pointer-events:none}
 /* one "coming soon" badge for every button */
@@ -328,6 +330,11 @@ main{overflow-x:clip}
 .deliverables{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-3);margin-top:var(--s-6);list-style:none}
 .deliverables li{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-sm);padding:var(--s-4);font-weight:600;font-size:15.5px}
 .deliverables li small{display:block;color:var(--ink-4);font-weight:500;font-size:13px}
+.deliverables li:has(a){padding:0}
+.deliverables a{display:block;height:100%;padding:var(--s-4);border-radius:inherit;position:relative;transition:color .2s var(--ease)}
+.deliverables a::after{content:"↓";position:absolute;top:var(--s-4);right:var(--s-4);color:var(--blue)}   /* each deliverable downloads */
+@media (hover:hover){.deliverables a:hover{color:var(--blue)}}
+.deliverables a.busy{cursor:progress;color:var(--blue);background:linear-gradient(90deg,var(--blue-50) var(--p,0%),transparent 0)}
 /* placeholder for text that is still to come: says what will go here, shows skeleton lines, invents nothing */
 .dummy{margin-top:var(--s-5);max-width:760px;padding:var(--s-5);border:1.5px dashed var(--line-dash);border-radius:var(--radius-md);background:var(--bg)}
 .dummy p{margin-top:10px;color:var(--ink-3);font-size:14.5px}
