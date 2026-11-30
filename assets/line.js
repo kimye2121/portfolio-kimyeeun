@@ -433,7 +433,8 @@
       document.body.appendChild(zoom);
     }
     const big = zoom.firstChild; big.src = img.currentSrc || img.src; big.alt = img.alt;
-    zoom.showModal();
+    zoom.classList.toggle('pan', !!img.closest('.fig.slide'));   // whole slides: swipeable on phones (CSS)
+    zoom.showModal(); zoom.scrollLeft = 0;
   };
   document.querySelectorAll('.fig img, .cs-cover img').forEach(img => {
     img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', (img.alt || '이미지') + ' — 크게 보기');

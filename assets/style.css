@@ -333,6 +333,7 @@ main{overflow-x:clip}
 .fig img{width:100%;height:auto;display:block;border-radius:var(--radius-md);box-shadow:var(--shadow-2);aspect-ratio:16/10;object-fit:cover}
 .figs.one .fig img{aspect-ratio:21/9}   /* same box as the placeholder it replaced: a slightly off-size picture is cropped, never breaks the row */ /* a real picture that replaced a .ph-img */
 .fig.slide img,.figs.one .fig.slide img{aspect-ratio:16/9}   /* a whole 16:9 slide: never cropped */
+.cs-links{display:flex;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-6)}   /* links out to a project's live sites */
 .stat-row{display:flex;flex-wrap:wrap;gap:var(--s-4);margin-top:var(--s-7)}
 .stat{background:var(--surface);border-radius:var(--radius-md);padding:var(--s-5);min-width:200px;box-shadow:var(--shadow-2)}
 .stat b{display:block;font-size:44px;font-weight:800;letter-spacing:-.04em;color:var(--blue);line-height:1.1}
@@ -490,8 +491,12 @@ main{overflow-x:clip}
   .cs-hero{padding-top:calc(64px + var(--s-5))}
   .back{margin-bottom:var(--s-5)}
   .cs-cover{margin-top:var(--s-6)}
-  .statement{font-size:clamp(22px,6.6vw,26px)}
+  .statement{font-size:clamp(22px,6.6vw,26px);text-wrap:balance}
+  .statement br{display:none}   /* desktop line breaks leave one-word lines on a phone: let it wrap evenly */
   .figs{gap:var(--s-4);margin-top:var(--s-6)}
+  /* a zoomed slide is too small at screen width: show it tall and swipe sideways */
+  dialog.zoom.pan[open]{width:100vw;height:100vh;overflow:auto;display:flex}
+  dialog.zoom.pan img{max-width:none;max-height:none;height:70vh;margin:auto;border-radius:0}
   .others{gap:var(--s-4)}
 }
 @media (prefers-reduced-motion:reduce){

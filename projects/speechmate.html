@@ -7,7 +7,7 @@
 <meta name="description" content="VR 발표 리플레이·진단 서비스 스피치메이트 케이스 스터디">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23376BFF'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/style.css?v=81">
+<link rel="stylesheet" href="../assets/style.css?v=83">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -48,7 +48,7 @@
 <section class="cs-sec" id="why">
   <div class="wrap on-top">
     <div class="sec-head"><span class="node" data-flow></span><span class="kicker"><span class="step">01</span>Why · 문제의 원인</span>
-      <h2 class="statement">발표 불안의 원인은 연습 부족이 아니라,<br>내 습관을 모르는 <em>자기 인지 부재</em>였습니다.</h2>
+      <h2 class="statement">발표 불안의 원인은 연습 부족이 아니라, <br>내 습관을 모르는 <em>자기 인지 부재</em>였습니다.</h2>
     </div>
     <div class="prose rv">
       <p>발표 불안은 최대 85%가 겪는 흔한 문제이고, 국내 대학생도 20% 이상이 공식 발표에서 큰 불안을 겪습니다. 그런데 연습은 대부분 대본 암기(62.2%)나 거울 보기(32.2%)에 머뭅니다. 혼자 하는 이 방식에는 실제 발표 같은 압박감이 없고, 내가 어떤 표정과 손동작을 하는지 객관적으로 볼 수도 없습니다.</p>
@@ -61,15 +61,15 @@
 <section class="cs-sec" id="decide">
   <div class="wrap on-top">
     <div class="sec-head"><span class="node" data-flow></span><span class="kicker"><span class="step">02</span>Decide · 방향</span>
-      <h2 class="statement">기능을 한 번에 만들지 않고,<br><em>가설 5개</em>를 MVP로 하나씩 실험했습니다.</h2>
+      <h2 class="statement">기능을 한 번에 만들지 않고, <br><em>가설 5개</em>를 MVP로 하나씩 실험했습니다.</h2>
     </div>
     <div class="prose rv">
       <p>Lean UX 방식으로 가설 → MVP → 실험(회차마다 5명) → 학습을 다섯 번 반복했습니다. 단계마다 그 자체로 써 볼 수 있는 MVP를 만들고, 앞 실험에서 드러난 문제 하나를 다음 가설로 삼았습니다. VR 프로토타입은 제가 Unity로 직접 구현해 Meta Quest 3에서 돌렸습니다.</p>
       <ul>
         <li><b>1차 3인칭 리플레이</b> — VR 발표를 외부 카메라로 찍어 청중 시점 영상으로 보여 줬습니다. 5명 중 3명이 몰랐던 습관을 찾아내, 리플레이의 가치를 확인했습니다.</li>
-        <li><b>2차 아바타 리플레이</b> — VR 안 영상 저장이 개발 한계로 막혀, 머리·컨트롤러 움직임을 기록해 아바타가 그대로 재현하게 바꿨습니다. “실물은 부끄러웠는데, 아바타로 보니 분석하기 편했어요.” 소리가 없다는 피드백에는 따로 녹음한 음성을 합쳐 2.5차로 다시 실험했습니다.</li>
+        <li><b>2차 아바타 리플레이</b> — VR 안 영상 저장이 개발 한계로 막혀, 머리·컨트롤러 움직임을 기록해 아바타가 그대로 재현하게 바꿨습니다. 참가자들은 실제 모습보다 아바타로 볼 때 부담이 적어 더 편하게 분석했습니다. 소리가 없다는 피드백에는 따로 녹음한 음성을 합쳐 2.5차로 다시 실험했습니다.</li>
         <li><b>3차 가상 발표문</b> — ‘내용 망각’ 불안을 덜기 위해 위치·각도를 조절할 수 있는 대본을 VR 안에 띄웠습니다. 불안은 줄었지만, 대본만 읽게 되는 의존 문제가 새로 드러났습니다.</li>
-        <li><b>4차 멀티 뷰 리플레이</b> — 전신, 본인 시야(POV), 얼굴·손 확대를 한 화면에 보여 줬습니다. 참가자가 대본에 쏠린 시선과 굳은 손을 스스로 진단했지만, 앵글 4개가 한꺼번에 나와 “혼란스럽다”는 반응이 나왔습니다.</li>
+        <li><b>4차 멀티 뷰 리플레이</b> — 전신, 본인 시야(POV), 얼굴·손 확대를 한 화면에 보여 줬습니다. 참가자가 대본에 쏠린 시선과 굳은 손을 스스로 진단했지만, 앵글 4개가 한꺼번에 나와 정보가 많아 혼란스럽다는 반응이 나왔습니다.</li>
         <li><b>5차 인터랙티브 멀티 뷰</b> — 기능을 더하기보다 앵글 배치를 다듬고, 교실 전체가 보이는 광역 앵글과 재생 제어를 VR 안에 넣었습니다. 한 자리에만 서 있는 동선 문제까지 찾아낼 수 있게 됐습니다.</li>
       </ul>
     </div>
@@ -80,7 +80,7 @@
 <section class="cs-sec" id="validate">
   <div class="wrap on-top">
     <div class="sec-head"><span class="node" data-flow></span><span class="kicker"><span class="step">03</span>Validate · 검증</span>
-      <h2 class="statement">다섯 번의 실험에서 참가자 <em>10명 중 9명</em>이<br>몰랐던 발표 습관을 스스로 찾아냈습니다.</h2>
+      <h2 class="statement">다섯 번의 실험에서 참가자 <em>10명 중&nbsp;9명</em>이 <br>몰랐던 발표 습관을 스스로 찾아냈습니다.</h2>
     </div>
     <div class="stat-row rv">
       <div class="stat"><b>30명</b><span>실험 참여자 (2.5차 재실험 포함)</span></div>
@@ -90,7 +90,7 @@
     <div class="prose rv">
       <p>모든 실험은 같은 절차로 진행했습니다. 발표 불안 정도를 5단계로 확인하고, 1분 이하의 자유 주제 대본으로 VR 가상 강의실에서 발표한 뒤, 리플레이를 보기 전과 본 후에 각각 인터뷰했습니다. 차수마다 바꾼 것은 리플레이의 매체와 편집 방식뿐입니다.</p>
       <p>판단 기준은 ‘발표 직후 짐작한 내 모습’과 ‘리플레이로 확인한 실제 모습’의 차이였습니다. 몰랐던 습관을 구체적으로 찾아내면 성공으로 보았고, 자기 객관화를 본 1·2·4·5차 참가자 20명 중 18명이 성공했습니다(90%). 3차는 대본 기능의 불안 감소 효과를 본 실험이라 따로 정리했습니다.</p>
-      <p>“내 모습을 3인칭으로 보니, 상상했던 것과 실제 모습이 완전히 달라서 충격이었어요.” “클로즈업 화면으로 손을 꼼지락거리는 버릇을 처음 알았어요.” 참가자들의 막연한 불안은 시선 폭, 손동작, 동선처럼 고칠 수 있는 목표로 바뀌었습니다.</p>
+      <p>참가자들은 3인칭으로 본 자신의 모습이 상상과 크게 다르다는 것을 확인했고, 클로즈업 화면에서 손을 만지작거리는 버릇처럼 몰랐던 습관을 처음 발견했습니다. 막연했던 불안은 시선 폭, 손동작, 동선처럼 고칠 수 있는 목표로 바뀌었습니다.</p>
     </div>
     <div class="figs rv"><figure class="fig slide"><img src="../assets/img/speechmate-protocol.webp" width="1920" height="1080" alt="5차례 MVP 실험의 공통 절차" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/speechmate-voices.webp" width="1920" height="1080" alt="30명 참가자의 실험 후 반응" loading="lazy"></figure></div>
   </div>
@@ -99,7 +99,7 @@
 <section class="cs-sec" id="retro">
   <div class="wrap on-top">
     <div class="sec-head"><span class="node" data-flow></span><span class="kicker"><span class="step">04</span>Retrospect · 회고</span>
-      <h2 class="statement">막혔을 때는 만드는 방법보다<br><em>검증하려던 가치</em>로 돌아갔습니다.</h2>
+      <h2 class="statement">막혔을 때는 만드는 방법보다 <br><em>검증하려던 가치</em>로 돌아갔습니다.</h2>
     </div>
     <div class="prose rv">
       <p>2차에서 VR 안 영상 녹화가 막혔을 때, ‘VR 안에서 꼭 녹화해야 한다’는 생각에 갇혀 있었습니다. 기준을 ‘사용자가 자기 모습을 3인칭으로 본다’로 다시 잡자 아바타 리플레이라는 다른 길이 보였습니다. 구현 방법보다 검증하려는 가치를 먼저 붙잡는 법을 배웠습니다.</p>
@@ -124,6 +124,6 @@
   <a class="btn" href="../index.html">메인 페이지로</a>
 </section>
 </main>
-<script src="../assets/line.js?v=75"></script>
+<script src="../assets/line.js?v=76"></script>
 </body>
 </html>
