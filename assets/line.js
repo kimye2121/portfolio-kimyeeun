@@ -127,12 +127,13 @@
     endLines.forEach((l, i) => {
       const r = lb[i], y = r.top + r.height / 2, from = innerHeight * 0.95;
       const p = atBottom ? 1 : Math.min(1, Math.max(0, (from - y) / (from - anchor)));
-      l.style.setProperty('--p', p);
+      // phone: the page often ends before the circle reaches its resting place, so the whole line is drawn over the same stretch —
+      // one stroke left → right: the left half in the first half of it, then the right half carries on from the circle (never two pieces at once)
+      l.style.setProperty('--p', phone.matches && !atBottom ? Math.min(1, p * 2) : p);
       // one line: only once it has reached the circle does it carry on past it, out to the right edge,
       // finishing as the circle settles at the top (its resting place, 96 + half the 56px circle)
       const out = l.parentElement.querySelector('.end-out'), rest = 130;
-      // phone: the page often ends before the circle reaches its resting place, so the right half grows with the left (no half-drawn line)
-      const q = atBottom ? 1 : phone.matches ? p : Math.min(1, Math.max(0, (anchor - y) / (anchor - rest)));
+      const q = atBottom ? 1 : phone.matches ? Math.max(0, p * 2 - 1) : Math.min(1, Math.max(0, (anchor - y) / (anchor - rest)));
       if (out) out.style.setProperty('--p', q);
       l.style.setProperty('--tip', 1 - 0.35 * q);   // 0.65 at rest = halfway between 0.3 and 1, so both halves fade at the same rate   // trail: as the line runs on past the circle, the left half behind it lightens
     });

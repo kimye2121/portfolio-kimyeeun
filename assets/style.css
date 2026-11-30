@@ -332,6 +332,7 @@ main{overflow-x:clip}
 .figs.one .ph-img{aspect-ratio:21/9}
 .fig img{width:100%;height:auto;display:block;border-radius:var(--radius-md);box-shadow:var(--shadow-2);aspect-ratio:16/10;object-fit:cover}
 .figs.one .fig img{aspect-ratio:21/9}   /* same box as the placeholder it replaced: a slightly off-size picture is cropped, never breaks the row */ /* a real picture that replaced a .ph-img */
+.fig.slide img,.figs.one .fig.slide img{aspect-ratio:16/9}   /* a whole 16:9 slide: never cropped */
 .stat-row{display:flex;flex-wrap:wrap;gap:var(--s-4);margin-top:var(--s-7)}
 .stat{background:var(--surface);border-radius:var(--radius-md);padding:var(--s-5);min-width:200px;box-shadow:var(--shadow-2)}
 .stat b{display:block;font-size:44px;font-weight:800;letter-spacing:-.04em;color:var(--blue);line-height:1.1}
