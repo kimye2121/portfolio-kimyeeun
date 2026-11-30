@@ -36,8 +36,8 @@
     <dl class="cs-meta">
       <div><dt>기간</dt><dd>2024.09.10 – 2024.12.11</dd></div>
       <div><dt>팀</dt><dd>기획 2인</dd></div>
-      <div><dt>역할</dt><dd>기획 · 일정 조율 · 문서 제작</dd></div>
-      <div><dt>활용 역량</dt><dd>환경분석 · 벤치마킹 · 화면설계</dd></div>
+      <div><dt>역할</dt><dd><span>기획 · 일정 조율 · 문서 제작</span><span>기법: 환경분석 · 벤치마킹 · 요구사항&nbsp;정의 · 정보구조도 · 플로우&nbsp;차트 · 화면설계 · 테스트&nbsp;케이스</span></dd></div>
+      <div><dt>산출물</dt><dd>요구사항정의서 · IA·기능정의서 · 화면설계서 · 테스트 케이스 등 7종</dd></div>
     </dl>
     <figure class="cs-cover"><img src="../assets/img/kyobo.webp" width="1920" height="1080" alt="교보문고 전자도서관 대표 이미지"></figure>
     <div class="summary">
@@ -55,9 +55,16 @@
     </div>
     <div class="prose rv">
       <p>환경분석과 벤치마킹으로 현재 앱을 살펴보니, 이용자가 머무는 이유는 경험의 만족이 아니라 ‘무료’라는 조건이었습니다. 책을 찾고 읽기까지의 경로가 복잡해 독서 공간으로서의 역할을 하지 못하고 있었습니다.</p>
+      <p>앱스토어 리뷰에는 내 서재 오류, 업데이트 후에도 그대로인 기능, 로그인 유지 요청 같은 불만이 이어졌습니다. 그래도 이용자가 떠나지 않는 건 밀리의 서재·리디북스 같은 유료 서비스와 달리 무료이기 때문이었습니다. 그래서 새 기능을 늘리기보다 이용자가 가장 오래 머무는 <b>전자도서관 메인</b>과 <b>책장</b>을 고치기로 범위를 좁혔습니다.</p>
+      <p>두 화면을 직접 써 보며 문제 9개를 찾아 세 기준으로 묶었습니다.</p>
+      <ul>
+        <li><b>직관성</b> — [내 서재]가 상단의 작은 아이콘 뒤에 있고, [분야별 자료]에 카테고리가 더 있다는 걸 알아차리기 어려움</li>
+        <li><b>일관성</b> — ‘독서메모’라는 이름과 달리 메모는 안 되고 북마크만 됨, 탭 바의 [전자도서관]을 눌러도 첫 화면으로 돌아가지 않음, [알림]을 켜면 [즐겨찾기]도 켜지지만 끄면 그대로 남음</li>
+        <li><b>단축성</b> — 책을 더 보려면 ‘더보기’를 계속 눌러야 함, 로그인한 상태에서도 알림을 설정하려면 다시 로그인해야 함, 검색창이 접혀 있어 한 번 더 눌러야 함</li>
+      </ul>
+      <p>밀리의 서재·리디북스 같은 전자책 앱을 벤치마킹해 메인에는 주요 카테고리와 베스트 순위를, 책장에는 독서노트와 읽고 있는 책의 진도를 보여 주는 점을 참고했습니다.</p>
     </div>
-    <div class="dummy rv"><span class="dummy-tag">내용 준비 중</span><p>리뷰 분석 수치, 벤치마킹 대상과 비교 포인트</p><i></i><i></i><i></i></div>
-    <div class="figs rv"><div class="ph-img" data-size="1080×675">환경분석 · 리뷰 분석</div><div class="ph-img" data-size="1080×675">벤치마킹</div></div>
+    <div class="figs rv"><figure class="fig slide"><img src="../assets/img/kyobo-reviews.webp" width="1920" height="1080" alt="앱스토어 평점 2.9와 사용자 리뷰" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/kyobo-problems.webp" width="1920" height="1080" alt="문제점 9개를 직관성·일관성·단축성으로 정리" loading="lazy"></figure></div>
   </div>
 </section>
 
@@ -67,13 +74,15 @@
       <h2 class="statement"><em>탐색과 독서 흐름</em>을 <br>처음부터 다시 설계했습니다.</h2>
     </div>
     <div class="prose rv">
-      <p>AS-IS 와이어플로우를 분석해 불필요하게 길어지는 경로를 찾고, TO-BE 흐름을 정의했습니다.</p>
+      <p>찾은 문제를 요구사항으로 옮기고, AS-IS·TO-BE 사이트맵과 와이어플로우를 그려 불필요하게 길어지는 경로를 줄였습니다. 회의에서는 [내 서재]를 책장과 합치지 않고, 메인에는 인기 카테고리만 꺼내 두기로 정했습니다.</p>
       <ul>
-        <li>로그인 상태 유지 기능으로 복잡한 진입 경로를 단축</li>
-        <li>[즐겨찾기] 등록 시에만 [알림]을 설정할 수 있도록 알림 흐름을 변경</li>
+        <li><b>전자도서관 메인</b> — 인기 카테고리와 내 서재 요약을 메인에 노출, 검색창을 펼친 형태로 바꾸고 검색 페이지(최다 검색어·추천 검색어·검색 기록) 추가</li>
+        <li><b>탐색</b> — 반복되는 ‘더보기’를 페이지 번호로 바꾸고, 탭 바의 [전자도서관]을 누르면 메인으로 돌아가게 변경</li>
+        <li><b>알림</b> — 로그인 상태 유지를 더하고, [즐겨찾기]를 등록해야 [알림]을 설정할 수 있게 순서를 정리</li>
+        <li><b>책장</b> — ‘독서메모’를 ‘북마크’로 이름을 바꾸고, 형광펜·메모가 되는 독서노트와 북마크·독서노트 보관함을 추가</li>
       </ul>
     </div>
-    <div class="figs one rv"><div class="ph-img" data-size="2100×900">AS-IS → TO-BE 와이어플로우</div></div>
+    <div class="figs rv"><figure class="fig slide"><img src="../assets/img/kyobo-flow-asis.webp" width="1920" height="1080" alt="AS-IS 알림 기능 흐름 — 로그인 상태에서도 재입력, 즐겨찾기와 알림이 함께 설정됨" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/kyobo-flow-tobe.webp" width="1920" height="1080" alt="TO-BE 알림 기능 흐름 — 로그인 유지, 즐겨찾기 등록 후 알림 설정" loading="lazy"></figure></div>
   </div>
 </section>
 
@@ -83,7 +92,7 @@
       <h2 class="statement">누가 봐도 질문이 나오지 않도록, <br><em>화면설계서와 테스트 케이스</em>로 동작을 정의했습니다.</h2>
     </div>
     <div class="prose rv">
-      <p>화면 설계 단계에서 세세하고 정확한 기준을 적는 데 가장 공을 들였습니다. 사용자 화면(FO) 28장과 관리자 화면(BO) 42장의 화면설계서를 만들었고, 특히 BO는 일반 사용자가 아닌 관리자가 정보를 제공받는 화면에 초점을 두고 설계했습니다.</p>
+      <p>화면 설계 단계에서 세세하고 정확한 기준을 적는 데 가장 공을 들였습니다. 사용자 화면(FO) 18개와 관리자 화면(BO) 29개의 화면설계서를 만들었습니다. 저는 FO에서 전자도서관 홈을, BO에서 북마크 대시보드를 맡았습니다. BO는 이용자가 남긴 북마크 데이터를 운영자가 모아 보고 조회해, 서비스 개선과 마케팅에 쓸 수 있게 하는 데 초점을 두었습니다.</p>
       <p>설계한 동작이 의도대로 이어지는지 확인하기 위해 테스트 케이스 39개를 작성했습니다. 저는 전자도서관 홈에서 도서관 선택, 검색, 도서 대출·예약, 내 서재 진입까지 22개를 맡아, 로그인 여부 같은 사전 조건별로 기대 결과를 정의했습니다.</p>
     </div>
     <ul class="deliverables rv">
@@ -91,11 +100,11 @@
       <li><a href="../assets/docs/kyobo-requirements.xlsx" download="교보문고_요구사항정의서.xlsx">요구사항정의서<small>개선 요구사항 10건 · XLSX</small></a></li>
       <li><a href="../assets/docs/kyobo-ia-spec.xlsx" download="교보문고_IA및기능정의서.xlsx">IA · 기능정의서<small>정보 구조 · 기능 단위 동작 규칙 · XLSX</small></a></li>
       <li><a href="../assets/docs/kyobo-meeting.pdf" download="교보문고_회의록.pdf">회의록<small>결정 사항 · 역할 분담 · PDF</small></a></li>
-      <li><a href="../assets/docs/kyobo-fo.pdf" download="교보문고_FO화면설계서.pdf">FO 화면설계서<small>사용자 화면 28장 · PDF 1MB</small></a></li>
-      <li><a href="../assets/docs/kyobo-bo.pdf" download="교보문고_BO화면설계서.pdf">BO 화면설계서<small>관리자 화면 42장 · PDF 2MB</small></a></li>
+      <li><a href="../assets/docs/kyobo-fo.pdf" download="교보문고_FO화면설계서.pdf">FO 화면설계서<small>사용자 화면 18개 · 28쪽 · PDF 1MB</small></a></li>
+      <li><a href="../assets/docs/kyobo-bo.pdf" download="교보문고_BO화면설계서.pdf">BO 화면설계서<small>관리자 화면 29개 · 42쪽 · PDF 2MB</small></a></li>
       <li><a href="../assets/docs/kyobo-testcase.xlsx" download="교보문고_테스트케이스.xlsx">테스트 케이스<small>동작 검증 39개 · XLSX</small></a></li>
     </ul>
-    <div class="figs rv"><div class="ph-img" data-size="1080×675">APP 화면설계서</div><div class="ph-img" data-size="1080×675">BACK OFFICE 화면설계서</div></div>
+    <div class="figs rv"><figure class="fig slide"><img src="../assets/img/kyobo-fo.webp" width="1920" height="1080" alt="FO 화면설계서 — 전자도서관 홈의 즐겨찾기·알림 동작 정의" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/kyobo-bo.webp" width="1920" height="1080" alt="BO 화면설계서 — 북마크 대시보드 기간 설정" loading="lazy"></figure></div>
   </div>
 </section>
 
