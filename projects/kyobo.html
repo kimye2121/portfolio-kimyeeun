@@ -7,7 +7,7 @@
 <meta name="description" content="교보문고 전자도서관 앱 UX/UI 개편 케이스 스터디">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23376BFF'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/style.css?v=91">
+<link rel="stylesheet" href="../assets/style.css?v=92">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -32,6 +32,17 @@
     <p class="cs-tagline">교보문고 전자도서관을 ‘디지털 독서 공간’으로 리뉴얼하기 위한 UX/UI 개선 프로젝트입니다.</p>
     <div class="cs-links">
       <a class="btn primary" href="../assets/docs/kyobo-report.pdf" download="교보문고_기획서.pdf">기획서 PDF ↓ <small>14MB</small></a>
+      <details class="doc-menu">
+        <summary class="btn">기타 자료 <small>6개</small></summary>
+        <ul class="menu">
+        <li><a href="../assets/docs/kyobo-requirements.xlsx" download="교보문고_요구사항정의서.xlsx">요구사항정의서<small>개선 요구사항 20건 · XLSX</small></a></li>
+        <li><a href="../assets/docs/kyobo-ia-spec.xlsx" download="교보문고_IA및기능정의서.xlsx">IA · 기능정의서<small>정보 구조 · 기능 단위 동작 규칙 · XLSX</small></a></li>
+        <li><a href="../assets/docs/kyobo-meeting.pdf" download="교보문고_회의록.pdf">회의록<small>결정 사항 · 역할 분담 · PDF</small></a></li>
+        <li><a href="../assets/docs/kyobo-fo.pdf" download="교보문고_FO화면설계서.pdf">FO 화면설계서<small>사용자 화면 18개 · 28쪽 · PDF 1MB</small></a></li>
+        <li><a href="../assets/docs/kyobo-bo.pdf" download="교보문고_BO화면설계서.pdf">BO 화면설계서<small>관리자 화면 29개 · 42쪽 · PDF 2MB</small></a></li>
+        <li><a href="../assets/docs/kyobo-testcase.xlsx" download="교보문고_테스트케이스.xlsx">테스트 케이스<small>동작 검증 39개 · XLSX</small></a></li>
+        </ul>
+      </details>
     </div>
     <dl class="cs-meta">
       <div><dt>기간</dt><dd>2024.09.10 – 2024.12.11</dd></div>
@@ -125,15 +136,6 @@
       <p>전자도서관 메인 홈과 책장 화면을 범위로 잡아 단위 테스트 케이스 39개를 작성했습니다. 케이스마다 우선순위(P1~P3)와 사전 조건, 테스트 절차, 기대 결과를 적었습니다.</p>
       <p>저는 전자도서관 홈에서 도서관 선택, 검색, 도서 대출·예약, 내 서재 진입까지 22개를 맡아, 로그인 여부나 도서관 선택 이력 같은 사전 조건별로 기대 결과를 나눠 정의했습니다. 예를 들어 처음 들어온 사용자에게는 도서관을 고르라는 안내 팝업이, 이용 이력이 있는 사용자에게는 마지막으로 고른 도서관의 홈이 바로 열려야 합니다.</p>
     </div>
-    <ul class="deliverables rv">
-      <li><a href="../assets/docs/kyobo-report.pdf" download="교보문고_기획서.pdf">기획서<small>문제 분석 · 구조화 · 화면 설계 · PDF 14MB</small></a></li>
-      <li><a href="../assets/docs/kyobo-requirements.xlsx" download="교보문고_요구사항정의서.xlsx">요구사항정의서<small>개선 요구사항 20건 · XLSX</small></a></li>
-      <li><a href="../assets/docs/kyobo-ia-spec.xlsx" download="교보문고_IA및기능정의서.xlsx">IA · 기능정의서<small>정보 구조 · 기능 단위 동작 규칙 · XLSX</small></a></li>
-      <li><a href="../assets/docs/kyobo-meeting.pdf" download="교보문고_회의록.pdf">회의록<small>결정 사항 · 역할 분담 · PDF</small></a></li>
-      <li><a href="../assets/docs/kyobo-fo.pdf" download="교보문고_FO화면설계서.pdf">FO 화면설계서<small>사용자 화면 18개 · 28쪽 · PDF 1MB</small></a></li>
-      <li><a href="../assets/docs/kyobo-bo.pdf" download="교보문고_BO화면설계서.pdf">BO 화면설계서<small>관리자 화면 29개 · 42쪽 · PDF 2MB</small></a></li>
-      <li><a href="../assets/docs/kyobo-testcase.xlsx" download="교보문고_테스트케이스.xlsx">테스트 케이스<small>동작 검증 39개 · XLSX</small></a></li>
-    </ul>
     <div class="figs one rv"><figure class="fig slide"><img src="../assets/img/kyobo-testcase.webp" width="1920" height="1080" alt="전자도서관 메인 화면 테스트 케이스" loading="lazy"></figure></div>
   </div>
 </section>
@@ -165,6 +167,6 @@
   <a class="btn" href="../index.html">메인 페이지로</a>
 </section>
 </main>
-<script src="../assets/line.js?v=78"></script>
+<script src="../assets/line.js?v=81"></script>
 </body>
 </html>
