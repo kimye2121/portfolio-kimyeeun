@@ -325,6 +325,14 @@ main{overflow-x:clip}
 .arc .arc-thumb[data-size]::after{content:attr(data-size) "px";margin-top:0;font-size:11px}
 .figs.one .ph-img{aspect-ratio:21/9}
 .fig video{width:100%;height:auto;display:block;border-radius:var(--radius-md);box-shadow:var(--shadow-2);background:var(--bg-2)}   /* a screen recording, shown whole */
+/* video quality switch under a recording: small pills, the current one in brand blue */
+.v-quality{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--s-2);margin-top:var(--s-3);font-size:13px;color:var(--ink-3)}
+.v-quality span{margin-right:var(--s-1)}
+.v-quality button{font:inherit;padding:var(--s-1) var(--s-3);border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink-3);cursor:pointer;transition:border-color .2s var(--ease),color .2s var(--ease)}
+.v-quality button small{color:var(--ink-4);font-size:inherit}
+.v-quality button[aria-pressed="true"]{border-color:var(--blue);color:var(--blue);font-weight:600}
+.v-quality button[aria-pressed="true"] small{color:inherit}
+@media (hover:hover){.v-quality button:hover{border-color:var(--blue);color:var(--blue)}}
 .fig img{width:100%;height:auto;display:block;border-radius:var(--radius-md);box-shadow:var(--shadow-2);aspect-ratio:16/10;object-fit:cover}
 .figs.one .fig img{aspect-ratio:21/9}   /* same box as the placeholder it replaced: a slightly off-size picture is cropped, never breaks the row */ /* a real picture that replaced a .ph-img */
 .fig.slide img,.figs.one .fig.slide img{aspect-ratio:16/9}   /* a whole 16:9 slide: never cropped */
