@@ -329,7 +329,21 @@ main{overflow-x:clip}
 .fig video{width:100%;height:auto;display:block;border-radius:var(--radius-md);box-shadow:var(--shadow-2);background:var(--bg-2)}   /* a screen recording, shown whole */
 /* "⋮" more menu on top of a recording: picks the video quality */
 .fig.video{position:relative}
-.v-more{position:absolute;top:var(--s-3);right:var(--s-3);z-index:2}
+.v-more{position:absolute;top:var(--s-3);right:var(--s-3);z-index:2;transition:opacity .25s var(--ease)}
+.fig.video.idle .v-more:not([open]){opacity:0;pointer-events:none}   /* hides with the player's bar */
+/* fullscreen: the figure (video + ⋮) fills the screen */
+.fig.video:fullscreen{display:grid;place-items:center;background:var(--ink)}
+.fig.video:-webkit-full-screen{display:grid;place-items:center;background:var(--ink)}
+.fig.video.is-full video{width:100vw;height:100vh;object-fit:contain;border-radius:0;box-shadow:none;background:var(--ink)}   /* fits the screen; the bar stays inside it */
+.fig.video.is-full .v-more{top:var(--s-5);right:var(--s-5)}
+.fig.video.is-full.idle{cursor:none}
+/* our fullscreen button sits where the player's own one was (that one is hidden: it would leave the ⋮ menu behind) */
+.fig.video video::-webkit-media-controls-fullscreen-button{display:none}
+.v-fs{position:absolute;right:var(--s-2);bottom:var(--s-6);z-index:2;width:var(--s-6);height:var(--s-6);display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer;color:var(--on-blue);transition:opacity .25s var(--ease)}
+.v-fs svg{width:var(--s-5);height:var(--s-5);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.v-fs .off,.fig.video.is-full .v-fs .on{display:none}
+.fig.video.is-full .v-fs .off{display:inline}
+.fig.video.idle .v-fs{opacity:0;pointer-events:none}
 .v-more>summary{list-style:none;cursor:pointer;user-select:none;width:36px;height:36px;display:grid;place-items:center;border-radius:var(--pill);
   background:color-mix(in srgb,var(--ink) 55%,transparent);color:var(--on-blue);font-size:20px;font-weight:700;line-height:1;transition:background .2s var(--ease)}
 .v-more>summary::-webkit-details-marker{display:none}
@@ -338,6 +352,15 @@ main{overflow-x:clip}
 .v-more .menu{position:absolute;right:0;top:calc(100% + var(--s-2));min-width:180px;display:grid;padding:var(--s-2);
   background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-sm);box-shadow:var(--shadow-2)}
 .v-more .menu b{padding:var(--s-1) var(--s-3) var(--s-2);font-size:13px;font-weight:600;color:var(--ink-4)}
+.v-more .menu button+b,.v-more .menu .rates+b{margin-top:var(--s-2);padding-top:var(--s-3);border-top:1px solid var(--rule)}   /* a line between groups */
+.v-more .rates{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-1)}   /* playback speeds side by side */
+.v-more .rates button{grid-template-columns:1fr;justify-items:center;padding:var(--s-2) var(--s-1)}
+.v-more .rates button::before{display:none}
+.v-more .rates button[aria-pressed="true"]{background:var(--blue-50)}
+/* the player's own bar keeps play, time and fullscreen; sound lives in the ⋮ menu */
+.fig.video video::-webkit-media-controls-mute-button,
+.fig.video video::-webkit-media-controls-volume-slider,
+.fig.video video::-webkit-media-controls-volume-control-container{display:none}
 .v-more .menu button{display:grid;grid-template-columns:var(--s-4) 1fr auto;align-items:baseline;gap:var(--s-2);font:inherit;font-size:15px;font-weight:600;color:var(--ink-2);text-align:left;
   padding:var(--s-2) var(--s-3);border:0;border-radius:var(--radius-sm);background:none;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease)}
 .v-more .menu button::before{content:""}
