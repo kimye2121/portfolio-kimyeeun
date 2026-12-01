@@ -336,6 +336,7 @@ main{overflow-x:clip}
 .doc-menu .menu a{display:block;position:relative;padding:var(--s-3) var(--s-7) var(--s-3) var(--s-4);border-radius:var(--radius-sm);font-weight:600;font-size:15px;transition:background .2s var(--ease),color .2s var(--ease)}
 .doc-menu .menu a small{display:block;color:var(--ink-4);font-weight:500;font-size:13px}
 .doc-menu .menu a::after{content:"↓";position:absolute;top:var(--s-3);right:var(--s-4);color:var(--blue)}
+.doc-menu .menu a[target="_blank"]::after{content:"↗"}   /* outside links open in a new tab, not a download */
 @media (hover:hover){.doc-menu .menu a:hover{background:var(--blue-50);color:var(--blue)}}
 .doc-menu .menu a.busy{cursor:progress;color:var(--blue);background:linear-gradient(90deg,var(--blue-50) var(--p,0%),transparent 0)}
 .stat-row{display:flex;flex-wrap:wrap;gap:var(--s-4);margin-top:var(--s-7)}

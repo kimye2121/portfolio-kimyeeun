@@ -201,19 +201,25 @@
   let held = false;
   // from the cover, one gesture (or a click) winds the whole turn by itself, quickly, to the first project;
   // one gesture back up from the first project winds back to the cover
-  let glideUntil = 0, glideId = 0, glideSnap = false;
+  let glideUntil = 0, glideId = 0, glideSnap = false, glideTo = 0;
   // ease 'inout': gentle start and stop (cover → projects); 'out': picks up the hand's motion and settles (section snaps)
   const EASE = { inout: v => -(Math.cos(Math.PI * v) - 1) / 2, out: v => 1 - Math.pow(1 - v, 3) };
-  function glide(to, dur, kind = 'inout') {
+  // v0 (px/ms, optional): the page's speed right now — the ride starts at that speed, so it carries the hand's motion on
+  // instead of stopping and starting again (cubic with h(0)=0, h'(0)=c, h(1)=1, h'(1)=0; c=0 is a plain ease in-out)
+  function glide(to, dur, kind = 'inout', isSnap = false, v0 = null) {
     const html = document.documentElement, from = scrollY, t0 = performance.now(), id = ++glideId;
     if (dur === undefined) dur = Math.min(2800, Math.max(1800, Math.abs(to - from) / innerHeight * 800));   // longer way = longer ride, never a jump
     if (reduce) dur = 0;
-    glideUntil = t0 + dur + 150; glideSnap = kind === 'out';
+    glideUntil = t0 + dur + 150; glideSnap = isSnap; glideTo = to;
     html.style.scrollBehavior = 'auto';
-    const ease = EASE[kind];
+    let ease = EASE[kind];
+    if (v0 !== null && to !== from) {
+      const c = Math.min(2.5, Math.max(0, v0 * dur / (to - from)));
+      ease = v => (c - 2) * v * v * v + (3 - 2 * c) * v * v + c * v;
+    }
     const tick = now => {
-      if (id !== glideId) { html.style.scrollBehavior = ''; return; }   // stopped: the hand took over (see snap)
-      const v = dur ? Math.min(1, (now - t0) / dur) : 1;
+      if (id !== glideId) { html.style.scrollBehavior = ''; return; }   // stopped: the hand took over (see wheelSnap)
+      const v = dur ? Math.min(1, Math.max(0, now - t0) / dur) : 1;   // a frame's timestamp can be a little before t0: never step back
       scrollTo(0, from + (to - from) * ease(v));
       if (v < 1) requestAnimationFrame(tick); else html.style.scrollBehavior = '';
     };
@@ -249,85 +255,96 @@
     if (snapMemo && nowT - snapAt < 400) return snapMemo;
     snapAt = nowT;
     const t = [];
-    if (proj && pinned.matches) t.push({ y: stepTop(stops() - 1), block: pageTop(proj) + proj.offsetHeight });  // the projects overview
-    else t.push({ y: 0, block: 0 });                                                                            // case-study pages: the cover
+    if (proj && pinned.matches) {                                                    // main page: the cover (with the morph), each project, the overview
+      if (mg) t.push({ y: 0, block: 0 });
+      for (let k = 0; k < stops(); k++) t.push({ y: stepTop(k), block: k === stops() - 1 ? pageTop(proj) + proj.offsetHeight : 0 });
+    } else t.push({ y: 0, block: 0 });                                               // case-study pages: the cover
     document.querySelectorAll('main > .sec:not(.proj) .sec-head, main > .cs-sec .sec-head, .end .node-wrap, .next .node-wrap')
       .forEach(h => t.push({ y: pageTop(h) - SNAP_GAP, block: pageTop(h.closest('section,.next') || h) }));
     return snapMemo = t.map(o => ({ y: Math.round(o.y), block: o.block })).sort((a, b) => a.y - b.y);
   };
-  let snapHeld = false;
-  function snap(dir, e, fresh, streaming) {
-    if (!pinned.matches || e.defaultPrevented) return;   // phones and small windows: plain scrolling
-    const y = scrollY, now = performance.now();
-    if (fresh) snapHeld = false;
-    // a long, steady scroll (wheel turning for over half a second) just scrolls: easing into every section start and
-    // then holding the wheel made it slow down, stop and start again at each section ("버벅임")
-    const inPinned = proj && y <= stepStart() + stepSpan() + 4;
-    if (streaming && !inPinned && glideSnap && now < glideUntil) { glideId++; glideUntil = 0; }   // a long scroll began while a snap was moving: stop it, the hand leads
-    if (streaming && now >= glideUntil) { snapHeld = false; if (!inPinned) return; }
-    if (snapHeld || now < glideUntil) { e.preventDefault(); return; }               // rest of the same gesture: one swipe = one move
+  // where the next section start lies from y in direction dir, and whether going there skips nothing
+  function snapTarget(y, dir, fromStop) {
     const st = snapStops(), tops = st.map(o => o.y);
-    if (tops.length && y < tops[0] - 4) return;                                     // above: the projects handle it
+    if (tops.length && y < tops[0] - 4) return null;
     const k = dir > 0 ? tops.findIndex(t => t > y + 4) : tops.findLastIndex(t => t < y - 4);
-    if (k < 0) return;
-    const to = tops[k];
-    const pinTail = proj && pinned.matches && (to === tops[0] || y <= stepStart() + stepSpan() + 4);   // overview ↔ Archive: only the pinned tail lies between
-    const d = Math.abs(to - y), onStop = tops.some(t => Math.abs(t - y) < 12);
+    if (k < 0) return null;
+    const to = tops[k], d = Math.abs(to - y);
+    const pinEnd = proj && pinned.matches ? stepStart() + stepSpan() + 4 : -1;
+    const pinTail = y <= pinEnd || to <= pinEnd;                                     // in the pinned projects (and overview ↔ Archive) every stop is one move
     // the block between the two stops fits on one screen when parked at the upper stop → nothing is skipped by jumping
     const upper = dir > 0 ? y : to, lower = dir > 0 ? st[k] : st[k + 1];
     const fits = lower && lower.block - 40 <= upper + innerHeight * 1.1;
     // from a section start: one gesture goes to the next start when nothing would be skipped.
-    // mid-way through a long section: scroll on normally, and only ease the last half screen in
-    if (!pinTail && (onStop ? !(fits || d <= innerHeight * 1.05) : d > innerHeight * 0.5)) return;
-    e.preventDefault(); snapHeld = true; glide(to, Math.min(1100, 500 + d / innerHeight * 500), 'out');
+    // mid-way through a long section: only the last half screen is eased in
+    if (pinTail || (fromStop ? (fits || d <= innerHeight * 1.05) : d <= innerHeight * 0.5)) return to;
+    return null;
   }
-
-  // Is this wheel event the start of a new gesture? A trackpad keeps sending fading "momentum" events for a second or
-  // more after the fingers lift, so waiting for a pause made a second swipe look like the same gesture (it was swallowed
-  // until the hand stopped). A new swipe is: a pause, a change of direction, or the delta suddenly growing again.
-  // Momentum deltas are irregular (e.g. 30, 14, 27, 11…), so comparing one event with the one before mistook that
-  // wobble for new swipes: the page kept re-snapping and shook. Now the last 3 events must clearly outweigh the
-  // ones before them (a real new push), so one long swipe counts once; keep swiping and each new push moves on.
-  let wLast = 0, wDir = 0, wStart = 0;
-  let pushN = 0;
-  const wHist = [];
-  function wheelFresh(e) {
-    const now = performance.now(), m = Math.abs(e.deltaY), d = Math.sign(e.deltaY);
-    let fresh = now - wLast > 160 || d !== wDir;
-    wLast = now; wDir = d;
-    if (fresh) { wHist.length = 0; wHist.push(m); wStart = now; return true; }
-    wHist.push(m); if (wHist.length > 10) wHist.shift();
-    if (wHist.length < 6 || now - wStart < 300) return false;   // a swipe's own wind-up is not a new push
-    const recent = (wHist.at(-1) + wHist.at(-2) + wHist.at(-3)) / 3, prev = wHist.slice(0, -3);
-    const base = prev.reduce((a, b) => a + b, 0) / prev.length, low = Math.min(...prev);
-    fresh = recent > base * 1.8 && recent - base > 8 && wHist.at(-1) > low * 2.5;
-    if (fresh) { wHist.length = 0; wHist.push(m); wStart = now; }
-    return fresh;
+  const onStop = y => snapStops().some(o => Math.abs(o.y - y) < 12);
+  const snapGlide = (to, v0 = null) => { const d = Math.abs(to - scrollY); if (d > 2) glide(to, Math.min(900, 380 + d / innerHeight * 420), 'inout', true, v0); };
+  // keys: move at once (no hand on a wheel to fight)
+  function snap(dir, e) {
+    if (!pinned.matches || e.defaultPrevented || performance.now() < glideUntil) return;
+    const to = snapTarget(scrollY, dir, onStop(scrollY));
+    if (to !== null) { e.preventDefault(); snapGlide(to); }
   }
-  // a long scroll = wheel events with no pause over 160ms for more than half a second, still pushing near full strength.
-  // A trackpad's fading momentum after a flick also lasts that long, but it dies down (under half of its peak), so a flick still snaps
-  let streamStart = 0, streamLast = 0, streamPeak = 0;
-  const streamRecent = [];
-  addEventListener('wheel', e => {
-    if (document.querySelector('dialog.zoom[open]')) return;
-    const tNow = performance.now(), m = Math.abs(e.deltaY);
-    if (tNow - streamLast > 160) { streamStart = tNow; streamPeak = 0; streamRecent.length = 0; }
-    streamLast = tNow; streamPeak = Math.max(streamPeak, m);
-    streamRecent.push(m); if (streamRecent.length > 3) streamRecent.shift();
-    const recent = streamRecent.reduce((a, b) => a + b, 0) / streamRecent.length;
-    const streaming = tNow - streamStart > 500 && recent > streamPeak * 0.5 && recent > 4;
-    let fresh = wheelFresh(e);
-    // parked after a move, swipe still going: carry on to the next section only if the hand keeps pushing (2 events in a row above 30; a fading momentum tail is below)
-    // ponytail: tune 30 / 2 if too eager / too stiff
-    if ((held || snapHeld) && performance.now() >= glideUntil) {
-      pushN = Math.abs(e.deltaY) > 30 ? pushN + 1 : 0;
-      if (pushN >= 2) { fresh = true; pushN = 0; }
+  // wheel / trackpad: never hold the page while the hand is on it. The page follows the hand freely; once the
+  // input stops (and a trackpad's coasting has died down), a short flick from a section start finishes at the next
+  // section start, and a stop just ahead is eased in. Any new input during that ease stops it: the hand leads.
+  // (Holding the wheel during and after each snap made scrolling stop-and-go, and a slow trackpad drag got stuck.)
+  let gStartY = 0, gStartOnStop = false, gDir = 0, gOwned = false, gTimer = 0, gSeq = 0, gLastT = 0, gPending = null;
+  const gGaps = [];
+  function wheelSnap(e, newRun) {
+    if (!pinned.matches) return;
+    const tNow = performance.now(), dir = Math.sign(e.deltaY);
+    let pend = null;
+    if (tNow < glideUntil) {                                                         // the hand took over: stop easing
+      glideId++; glideUntil = 0;
+      if (Math.sign(glideTo - scrollY) === dir) pend = glideTo;                      // same way: a second flick means "and on"
     }
-    if (Math.abs(e.deltaY) > 2) { step(Math.sign(e.deltaY), e, fresh); snap(Math.sign(e.deltaY), e, fresh, streaming); }
-  }, { passive: false });
+    if (newRun) { gStartY = restY; gStartOnStop = onStop(restY); gDir = dir; gOwned = false; gPending = pend; gGaps.length = 0; }   // restY: where the page sat before this input (it may already have moved)
+    else { if (pend !== null) gPending = pend; gGaps.push(tNow - gLastT); if (gGaps.length > 6) gGaps.shift(); }
+    gLastT = tNow; gSeq++;
+    if (e.defaultPrevented) gOwned = true;                                           // the projects stepped: theirs
+    // wait for the input to end. A slowly turned wheel has gaps between notches, so wait a bit longer than its rhythm
+    const med = gGaps.length ? [...gGaps].sort((x, y) => x - y)[gGaps.length >> 1] : 0;
+    clearTimeout(gTimer);
+    gTimer = setTimeout(settle, Math.min(400, Math.max(70, med * 1.3)));
+  }
+  function settle() {
+    if (gOwned || !gDir || performance.now() < glideUntil) return;
+    const y = scrollY, now = performance.now();
+    // how fast the page still moves (the browser's own wheel easing may still run): from the last two scroll events
+    const v0 = now - sCur.t < 60 && sCur.t > sPrev.t ? (sCur.y - sPrev.y) / (sCur.t - sPrev.t) : 0;
+    const short = Math.abs(y - gStartY) < innerHeight * 0.6;
+    let to = null;
+    if (gPending !== null && (gPending - y) * gDir > 0) to = snapTarget(gPending, gDir, true) ?? gPending;   // flicked again while easing in: on to the next start
+    else to = snapTarget(y, gDir, short && gStartOnStop);
+    gPending = null;
+    const inTurn = proj && pinned.matches && mg && y > 2 && y < stepStart() - 2;    // stopped half-way through the cover → projects turn: finish it
+    if (inTurn && (to === null || to > stepTop(0))) to = gDir > 0 ? stepTop(0) : 0;
+    if (to === null || Math.sign(to - y) !== gDir) return;
+    const turn = proj && pinned.matches && mg && Math.min(y, to) < stepStart() - 2;
+    // never start from a standstill (a stop, then a slow start, reads as a stutter): at least the ride's average speed
+    const d = Math.abs(to - y), dur = turn ? Math.min(2200, Math.max(900, d / innerHeight * 800)) : Math.min(900, 380 + d / innerHeight * 420);
+    glide(to, dur, 'inout', true, gDir * Math.max(Math.abs(Math.sign(v0) === gDir ? v0 : 0), d / dur));
+  }
+  let sPrev = { t: 0, y: 0 }, sCur = { t: 0, y: 0 }, restY = scrollY;
+  addEventListener('scroll', () => { const t = performance.now(); sPrev = sCur; sCur = { t, y: scrollY }; if (t - streamLast > 160) restY = scrollY; }, { passive: true });
+
+  // mouse wheel and trackpad: the page always follows the hand (nothing is held back); see wheelSnap for what happens after.
+  // (Before, one gesture = one project/section and the wheel was swallowed meanwhile: long scrolls stopped and started,
+  // and a slow trackpad drag could get stuck.)
+  let streamLast = 0;
+  addEventListener('wheel', e => {
+    if (document.querySelector('dialog.zoom[open]') || !e.deltaY) return;
+    const tNow = performance.now(), newRun = tNow - streamLast > 160;   // a pause over 160ms starts a new gesture
+    streamLast = tNow;
+    wheelSnap(e, newRun);
+  }, { passive: true });
   addEventListener('keydown', e => {
     const d = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
-    if (d && !e.target.closest('input,textarea') && !document.querySelector('dialog.zoom[open]')) { const k = e.shiftKey && e.key === ' ' ? -1 : d; step(k, e, !e.repeat); snap(k, e, !e.repeat); }
+    if (d && !e.target.closest('input,textarea') && !document.querySelector('dialog.zoom[open]')) { const k = e.shiftKey && e.key === ' ' ? -1 : d; step(k, e, !e.repeat); snap(k, e); }
   });
   let ty = null;
   addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });

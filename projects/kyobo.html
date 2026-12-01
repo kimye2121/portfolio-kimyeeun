@@ -7,7 +7,7 @@
 <meta name="description" content="교보문고 전자도서관 앱 UX/UI 개편 케이스 스터디">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23376BFF'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/style.css?v=92">
+<link rel="stylesheet" href="../assets/style.css?v=93">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -103,7 +103,7 @@
       <h2 class="statement">문제 하나가 요구사항·기능·화면·테스트까지 <br><em>같은 ID로 이어지게</em> 썼습니다.</h2>
     </div>
     <div class="prose rv">
-      <p>문서 7종을 따로 쓰지 않고, 앞 문서의 결과가 다음 문서의 입력이 되도록 이었습니다. 찾은 문제에서 요구사항 20건을 뽑고, IA에서 모든 화면에 ID를 붙인 뒤, 기능정의서·화면설계서·테스트 케이스가 그 ID를 그대로 이어 쓰게 했습니다. ID는 KB(Kyobo Book) - 영역(HM 전자도서관, ML 책장, CU 공통 UI 등) - IA 항목 번호 - 기능 번호 순서로 정해, 번호만 보고도 어느 화면의 어떤 기능인지 찾을 수 있게 했습니다.</p>
+      <p>문서 7종을 따로 쓰지 않고, 앞 문서의 결과가 다음 문서의 입력이 되도록 이었습니다. 찾은 문제에서 요구사항 20건을 뽑고, IA에서 모든 화면에 ID를 붙인 뒤, 기능정의서와 화면설계서, 제가 맡은 테스트 케이스가 그 ID를 이어 쓰게 했습니다. ID는 KB(Kyobo Book) - 영역(HM 전자도서관, ML 책장, CU 공통 UI 등) - IA 항목 번호 - 기능 번호 순서로 정해, 번호만 보고도 어느 화면의 어떤 기능인지 찾을 수 있게 했습니다.</p>
       <p>즐겨찾기·알림 문제가 문서마다 어떻게 이어졌는지 따라가면 이렇습니다.</p>
       <ul>
         <li><b>문제점</b> — [알림]을 켜면 [즐겨찾기]도 켜지지만, 알림을 꺼도 즐겨찾기는 그대로 남아 두 기능의 역할이 불분명함</li>
@@ -133,7 +133,7 @@
       <h2 class="statement">설계한 동작이 그대로 이어지는지, <br><em>테스트 케이스 39개</em>로 정의했습니다.</h2>
     </div>
     <div class="prose rv">
-      <p>전자도서관 메인 홈과 책장 화면을 범위로 잡아 단위 테스트 케이스 39개를 작성했습니다. 케이스마다 우선순위(P1~P3)와 사전 조건, 테스트 절차, 기대 결과를 적었습니다.</p>
+      <p>전자도서관 메인 홈과 책장 화면을 범위로 잡아 단위 테스트 케이스 39개를 작성했습니다. 케이스마다 사전 조건, 테스트 절차, 기대 결과를 적었고, 제가 맡은 케이스에는 우선순위(P1~P3)도 매겼습니다.</p>
       <p>저는 전자도서관 홈에서 도서관 선택, 검색, 도서 대출·예약, 내 서재 진입까지 22개를 맡아, 로그인 여부나 도서관 선택 이력 같은 사전 조건별로 기대 결과를 나눠 정의했습니다. 예를 들어 처음 들어온 사용자에게는 도서관을 고르라는 안내 팝업이, 이용 이력이 있는 사용자에게는 마지막으로 고른 도서관의 홈이 바로 열려야 합니다.</p>
     </div>
     <div class="figs one rv"><figure class="fig slide"><img src="../assets/img/kyobo-testcase.webp" width="1920" height="1080" alt="전자도서관 메인 화면 테스트 케이스" loading="lazy"></figure></div>
@@ -167,6 +167,6 @@
   <a class="btn" href="../index.html">메인 페이지로</a>
 </section>
 </main>
-<script src="../assets/line.js?v=81"></script>
+<script src="../assets/line.js?v=86"></script>
 </body>
 </html>
