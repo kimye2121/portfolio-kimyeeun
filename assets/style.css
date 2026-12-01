@@ -324,6 +324,20 @@ main{overflow-x:clip}
 .figs.one .fig img{aspect-ratio:21/9}   /* same box as the placeholder it replaced: a slightly off-size picture is cropped, never breaks the row */ /* a real picture that replaced a .ph-img */
 .fig.slide img,.figs.one .fig.slide img{aspect-ratio:16/9}   /* a whole 16:9 slide: never cropped */
 .cs-links{display:flex;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-6)}   /* links out to a project's live sites */
+/* "기타 자료": the project's other files, folded into one button beside the main PDF; opens a list to pick from */
+.doc-menu{position:relative}
+.doc-menu>summary{list-style:none;cursor:pointer;user-select:none}
+.doc-menu>summary::-webkit-details-marker{display:none}
+.doc-menu>summary::after{content:"▾";color:var(--blue);transition:transform .2s var(--ease)}
+.doc-menu[open]>summary::after{transform:rotate(180deg)}
+.doc-menu[open]>summary{border-color:var(--blue);color:var(--blue)}
+.doc-menu .menu{position:absolute;left:0;top:calc(100% + var(--s-2));z-index:30;width:max-content;min-width:300px;max-width:calc(100vw - 2*var(--s-5));
+  list-style:none;margin:0;padding:var(--s-2);background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-sm);box-shadow:var(--shadow-2)}
+.doc-menu .menu a{display:block;position:relative;padding:var(--s-3) var(--s-7) var(--s-3) var(--s-4);border-radius:var(--radius-sm);font-weight:600;font-size:15px;transition:background .2s var(--ease),color .2s var(--ease)}
+.doc-menu .menu a small{display:block;color:var(--ink-4);font-weight:500;font-size:13px}
+.doc-menu .menu a::after{content:"↓";position:absolute;top:var(--s-3);right:var(--s-4);color:var(--blue)}
+@media (hover:hover){.doc-menu .menu a:hover{background:var(--blue-50);color:var(--blue)}}
+.doc-menu .menu a.busy{cursor:progress;color:var(--blue);background:linear-gradient(90deg,var(--blue-50) var(--p,0%),transparent 0)}
 .stat-row{display:flex;flex-wrap:wrap;gap:var(--s-4);margin-top:var(--s-7)}
 .stat{background:var(--surface);border-radius:var(--radius-md);padding:var(--s-5);min-width:200px;box-shadow:var(--shadow-2)}
 .stat b{display:block;font-size:44px;font-weight:800;letter-spacing:-.04em;color:var(--blue);line-height:1.1}

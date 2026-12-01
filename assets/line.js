@@ -201,17 +201,18 @@
   let held = false;
   // from the cover, one gesture (or a click) winds the whole turn by itself, quickly, to the first project;
   // one gesture back up from the first project winds back to the cover
-  let glideUntil = 0;
+  let glideUntil = 0, glideId = 0, glideSnap = false;
   // ease 'inout': gentle start and stop (cover → projects); 'out': picks up the hand's motion and settles (section snaps)
   const EASE = { inout: v => -(Math.cos(Math.PI * v) - 1) / 2, out: v => 1 - Math.pow(1 - v, 3) };
   function glide(to, dur, kind = 'inout') {
-    const html = document.documentElement, from = scrollY, t0 = performance.now();
+    const html = document.documentElement, from = scrollY, t0 = performance.now(), id = ++glideId;
     if (dur === undefined) dur = Math.min(2800, Math.max(1800, Math.abs(to - from) / innerHeight * 800));   // longer way = longer ride, never a jump
     if (reduce) dur = 0;
-    glideUntil = t0 + dur + 150;
+    glideUntil = t0 + dur + 150; glideSnap = kind === 'out';
     html.style.scrollBehavior = 'auto';
     const ease = EASE[kind];
     const tick = now => {
+      if (id !== glideId) { html.style.scrollBehavior = ''; return; }   // stopped: the hand took over (see snap)
       const v = dur ? Math.min(1, (now - t0) / dur) : 1;
       scrollTo(0, from + (to - from) * ease(v));
       if (v < 1) requestAnimationFrame(tick); else html.style.scrollBehavior = '';
@@ -255,10 +256,15 @@
     return snapMemo = t.map(o => ({ y: Math.round(o.y), block: o.block })).sort((a, b) => a.y - b.y);
   };
   let snapHeld = false;
-  function snap(dir, e, fresh) {
+  function snap(dir, e, fresh, streaming) {
     if (!pinned.matches || e.defaultPrevented) return;   // phones and small windows: plain scrolling
     const y = scrollY, now = performance.now();
     if (fresh) snapHeld = false;
+    // a long, steady scroll (wheel turning for over half a second) just scrolls: easing into every section start and
+    // then holding the wheel made it slow down, stop and start again at each section ("버벅임")
+    const inPinned = proj && y <= stepStart() + stepSpan() + 4;
+    if (streaming && !inPinned && glideSnap && now < glideUntil) { glideId++; glideUntil = 0; }   // a long scroll began while a snap was moving: stop it, the hand leads
+    if (streaming && now >= glideUntil) { snapHeld = false; if (!inPinned) return; }
     if (snapHeld || now < glideUntil) { e.preventDefault(); return; }               // rest of the same gesture: one swipe = one move
     const st = snapStops(), tops = st.map(o => o.y);
     if (tops.length && y < tops[0] - 4) return;                                     // above: the projects handle it
@@ -298,8 +304,18 @@
     if (fresh) { wHist.length = 0; wHist.push(m); wStart = now; }
     return fresh;
   }
+  // a long scroll = wheel events with no pause over 160ms for more than half a second, still pushing near full strength.
+  // A trackpad's fading momentum after a flick also lasts that long, but it dies down (under half of its peak), so a flick still snaps
+  let streamStart = 0, streamLast = 0, streamPeak = 0;
+  const streamRecent = [];
   addEventListener('wheel', e => {
     if (document.querySelector('dialog.zoom[open]')) return;
+    const tNow = performance.now(), m = Math.abs(e.deltaY);
+    if (tNow - streamLast > 160) { streamStart = tNow; streamPeak = 0; streamRecent.length = 0; }
+    streamLast = tNow; streamPeak = Math.max(streamPeak, m);
+    streamRecent.push(m); if (streamRecent.length > 3) streamRecent.shift();
+    const recent = streamRecent.reduce((a, b) => a + b, 0) / streamRecent.length;
+    const streaming = tNow - streamStart > 500 && recent > streamPeak * 0.5 && recent > 4;
     let fresh = wheelFresh(e);
     // parked after a move, swipe still going: carry on to the next section only if the hand keeps pushing (2 events in a row above 30; a fading momentum tail is below)
     // ponytail: tune 30 / 2 if too eager / too stiff
@@ -307,7 +323,7 @@
       pushN = Math.abs(e.deltaY) > 30 ? pushN + 1 : 0;
       if (pushN >= 2) { fresh = true; pushN = 0; }
     }
-    if (Math.abs(e.deltaY) > 2) { step(Math.sign(e.deltaY), e, fresh); snap(Math.sign(e.deltaY), e, fresh); }
+    if (Math.abs(e.deltaY) > 2) { step(Math.sign(e.deltaY), e, fresh); snap(Math.sign(e.deltaY), e, fresh, streaming); }
   }, { passive: false });
   addEventListener('keydown', e => {
     const d = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
@@ -516,6 +532,10 @@
     a.addEventListener('dragstart', e => { if (phoneW.matches) e.preventDefault(); });
   });
 })();
+
+/* "기타 자료" list: closes when you click elsewhere or press Esc */
+document.addEventListener('click', e => document.querySelectorAll('details.doc-menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('details.doc-menu[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });
 
 /* File downloads: show progress on the link and ignore extra clicks until it is done */
 (function () {
