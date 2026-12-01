@@ -7,7 +7,7 @@
 <meta name="description" content="교보문고 전자도서관 앱 UX/UI 개편 케이스 스터디">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23376BFF'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/style.css?v=89">
+<link rel="stylesheet" href="../assets/style.css?v=91">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -15,7 +15,7 @@
   <div class="wrap">
     <a class="brand" href="../index.html">김예은</a>
     <nav class="nav">
-      <a href="#why">Why</a><a href="#decide">Decide</a><a href="#validate">Validate</a>
+      <a href="#why">Why</a><a href="#decide">Decide</a><a href="#docs">Docs</a><a href="#validate">Validate</a>
     </nav>
   </div>
 </header>
@@ -86,31 +86,61 @@
   </div>
 </section>
 
-<section class="cs-sec" id="validate">
+<section class="cs-sec" id="docs">
   <div class="wrap on-top">
-    <div class="sec-head"><span class="node" data-flow></span><span class="kicker"><span class="step">03</span>Validate · 검증</span>
-      <h2 class="statement">누가 봐도 질문이 나오지 않도록, <br><em>화면설계서와 테스트 케이스</em>로 동작을 정의했습니다.</h2>
+    <div class="sec-head"><span class="node" data-flow></span><span class="kicker"><span class="step">03</span>Document · 문서와 화면 구성</span>
+      <h2 class="statement">문제 하나가 요구사항·기능·화면·테스트까지 <br><em>같은 ID로 이어지게</em> 썼습니다.</h2>
     </div>
     <div class="prose rv">
-      <p>화면 설계 단계에서 세세하고 정확한 기준을 적는 데 가장 공을 들였습니다. 사용자 화면(FO) 18개와 관리자 화면(BO) 29개의 화면설계서를 만들었습니다. 저는 FO에서 전자도서관 홈을, BO에서 북마크 대시보드를 맡았습니다. BO는 이용자가 남긴 북마크 데이터를 운영자가 모아 보고 조회해, 서비스 개선과 마케팅에 쓸 수 있게 하는 데 초점을 두었습니다.</p>
-      <p>설계한 동작이 의도대로 이어지는지 확인하기 위해 테스트 케이스 39개를 작성했습니다. 저는 전자도서관 홈에서 도서관 선택, 검색, 도서 대출·예약, 내 서재 진입까지 22개를 맡아, 로그인 여부 같은 사전 조건별로 기대 결과를 정의했습니다.</p>
+      <p>문서 7종을 따로 쓰지 않고, 앞 문서의 결과가 다음 문서의 입력이 되도록 이었습니다. 찾은 문제에서 요구사항 20건을 뽑고, IA에서 모든 화면에 ID를 붙인 뒤, 기능정의서·화면설계서·테스트 케이스가 그 ID를 그대로 이어 쓰게 했습니다. ID는 KB(Kyobo Book) - 영역(HM 전자도서관, ML 책장, CU 공통 UI 등) - IA 항목 번호 - 기능 번호 순서로 정해, 번호만 보고도 어느 화면의 어떤 기능인지 찾을 수 있게 했습니다.</p>
+      <p>즐겨찾기·알림 문제가 문서마다 어떻게 이어졌는지 따라가면 이렇습니다.</p>
+      <ul>
+        <li><b>문제점</b> — [알림]을 켜면 [즐겨찾기]도 켜지지만, 알림을 꺼도 즐겨찾기는 그대로 남아 두 기능의 역할이 불분명함</li>
+        <li><b>요구사항 RQ-OOO-0011</b> — 즐겨찾기를 등록할 때만 알림을 설정할 수 있게 변경</li>
+        <li><b>기능정의서 KB-CU-01-01</b> — 즐겨찾기 등록 시 탭 바에 알림 아이콘 생성, 즐겨찾기 취소 시 알림 자동 취소, 전체 목록은 탭 바 [즐겨찾기]에서 확인</li>
+        <li><b>화면설계서 FO 전자도서관 홈</b> — 즐겨찾기를 켰을 때와 껐을 때 화면을 옆에 따로 그려, 알림 아이콘이 생기고 사라지는 모습까지 보여 줌</li>
+        <li><b>테스트 케이스 KB-HM-01-01 · 01-02 · 02-01</b> — 로그인 완료·미완료를 사전 조건으로 나눠, 한 번 누르면 추가되고 다시 누르면 제거되는지, 로그인 전이면 로그인 화면을 거쳐 홈으로 돌아오는지 확인</li>
+      </ul>
+    </div>
+    <div class="figs rv"><figure class="fig slide"><img src="../assets/img/kyobo-requirements.webp" width="1920" height="1080" alt="요구사항 정의서 — 요구사항 20건과 상세 내용" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/kyobo-ia.webp" width="1920" height="1080" alt="IA와 기능정의서 — 화면 ID별 노출 영역과 기능 정의" loading="lazy"></figure></div>
+    <div class="prose rv">
+      <p>화면설계서는 디자이너와 개발자가 다시 묻지 않도록, 그리기 전에 규칙부터 정했습니다.</p>
+      <ul>
+        <li><b>기준 먼저</b> — FO는 갤럭시 S23(360×780) 화면을 기준으로 상태 바·타이틀 바·콘텐츠·탭 바 네 영역을 나누고, 글자 크기 3단계(12·10·8pt)와 아이콘의 켜짐·꺼짐 색을 정했습니다. BO는 1920×1080 화면에 Header·GNB·LNB·콘텐츠·Footer 영역과 확인·선택지·시스템 팝업 형식을 정했습니다.</li>
+        <li><b>번호로 짝 맞추기</b> — 화면마다 머리에 화면명·경로·Screen ID·작성자를 두고, 와이어프레임 요소에 초록 번호(1, 2…)와 세부 번호(1-a, 1-b…)를 달아 오른쪽 Description과 하나씩 맞췄습니다.</li>
+        <li><b>상태와 이어지는 화면</b> — 누르면 바뀌는 상태는 옆에 따로 그리고, 스크롤로 이어지는 긴 화면은 ‘계속’ 표시로 다음 장에 이어 붙였습니다.</li>
+        <li><b>규모와 맡은 부분</b> — 사용자 화면(FO) 18개와 관리자 화면(BO) 29개를 그렸고, 저는 FO 전자도서관 홈과 BO 북마크 대시보드를 맡았습니다. BO는 이용자가 남긴 북마크 데이터를 운영자가 모아 보고 조회해, 서비스 개선과 마케팅에 쓸 수 있게 하는 데 초점을 두었습니다.</li>
+      </ul>
+    </div>
+    <div class="figs rv"><figure class="fig slide"><img src="../assets/img/kyobo-fo-guide.webp" width="1920" height="1080" alt="FO UI 가이드 — 아이콘 켜짐·꺼짐 색과 화면 설명 번호 규칙" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/kyobo-fo.webp" width="1920" height="1080" alt="FO 화면설계서 — 전자도서관 홈의 즐겨찾기·알림 동작 정의" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/kyobo-bo-guide.webp" width="1920" height="1080" alt="BO UI 가이드 — 화면 ID 기능 영역, 계속 표시, 팝업 형식" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/kyobo-bo.webp" width="1920" height="1080" alt="BO 화면설계서 — 북마크 대시보드 기간 설정" loading="lazy"></figure></div>
+  </div>
+</section>
+
+<section class="cs-sec" id="validate">
+  <div class="wrap on-top">
+    <div class="sec-head"><span class="node" data-flow></span><span class="kicker"><span class="step">04</span>Validate · 검증</span>
+      <h2 class="statement">설계한 동작이 그대로 이어지는지, <br><em>테스트 케이스 39개</em>로 정의했습니다.</h2>
+    </div>
+    <div class="prose rv">
+      <p>전자도서관 메인 홈과 책장 화면을 범위로 잡아 단위 테스트 케이스 39개를 작성했습니다. 케이스마다 우선순위(P1~P3)와 사전 조건, 테스트 절차, 기대 결과를 적었습니다.</p>
+      <p>저는 전자도서관 홈에서 도서관 선택, 검색, 도서 대출·예약, 내 서재 진입까지 22개를 맡아, 로그인 여부나 도서관 선택 이력 같은 사전 조건별로 기대 결과를 나눠 정의했습니다. 예를 들어 처음 들어온 사용자에게는 도서관을 고르라는 안내 팝업이, 이용 이력이 있는 사용자에게는 마지막으로 고른 도서관의 홈이 바로 열려야 합니다.</p>
     </div>
     <ul class="deliverables rv">
       <li><a href="../assets/docs/kyobo-report.pdf" download="교보문고_기획서.pdf">기획서<small>문제 분석 · 구조화 · 화면 설계 · PDF 14MB</small></a></li>
-      <li><a href="../assets/docs/kyobo-requirements.xlsx" download="교보문고_요구사항정의서.xlsx">요구사항정의서<small>개선 요구사항 10건 · XLSX</small></a></li>
+      <li><a href="../assets/docs/kyobo-requirements.xlsx" download="교보문고_요구사항정의서.xlsx">요구사항정의서<small>개선 요구사항 20건 · XLSX</small></a></li>
       <li><a href="../assets/docs/kyobo-ia-spec.xlsx" download="교보문고_IA및기능정의서.xlsx">IA · 기능정의서<small>정보 구조 · 기능 단위 동작 규칙 · XLSX</small></a></li>
       <li><a href="../assets/docs/kyobo-meeting.pdf" download="교보문고_회의록.pdf">회의록<small>결정 사항 · 역할 분담 · PDF</small></a></li>
       <li><a href="../assets/docs/kyobo-fo.pdf" download="교보문고_FO화면설계서.pdf">FO 화면설계서<small>사용자 화면 18개 · 28쪽 · PDF 1MB</small></a></li>
       <li><a href="../assets/docs/kyobo-bo.pdf" download="교보문고_BO화면설계서.pdf">BO 화면설계서<small>관리자 화면 29개 · 42쪽 · PDF 2MB</small></a></li>
       <li><a href="../assets/docs/kyobo-testcase.xlsx" download="교보문고_테스트케이스.xlsx">테스트 케이스<small>동작 검증 39개 · XLSX</small></a></li>
     </ul>
-    <div class="figs rv"><figure class="fig slide"><img src="../assets/img/kyobo-fo.webp" width="1920" height="1080" alt="FO 화면설계서 — 전자도서관 홈의 즐겨찾기·알림 동작 정의" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/kyobo-bo.webp" width="1920" height="1080" alt="BO 화면설계서 — 북마크 대시보드 기간 설정" loading="lazy"></figure></div>
+    <div class="figs one rv"><figure class="fig slide"><img src="../assets/img/kyobo-testcase.webp" width="1920" height="1080" alt="전자도서관 메인 화면 테스트 케이스" loading="lazy"></figure></div>
   </div>
 </section>
 
 <section class="cs-sec" id="retro">
   <div class="wrap on-top">
-    <div class="sec-head"><span class="node" data-flow></span><span class="kicker"><span class="step">04</span>Retrospect · 회고</span>
+    <div class="sec-head"><span class="node" data-flow></span><span class="kicker"><span class="step">05</span>Retrospect · 회고</span>
       <h2 class="statement">사용자뿐 아니라 운영하는 사람의 화면까지</h2>
     </div>
     <div class="prose rv">

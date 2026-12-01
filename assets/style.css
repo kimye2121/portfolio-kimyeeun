@@ -236,8 +236,9 @@ main{overflow-x:clip}
 .arc{display:grid;grid-template-columns:120px 1fr auto;gap:6px 20px;padding:22px 4px;border-top:1px solid var(--rule);transition:background .3s}
 @media (hover:hover){.arc:hover{background:var(--blue-50)}}
 .arc h3{font-size:18px;font-weight:700;letter-spacing:-.02em}
-.arc .arc-thumb{grid-row:1/span 4;align-self:start;aspect-ratio:4/3;padding:6px;font-size:12px;border-radius:var(--radius-sm);overflow:hidden}
+.arc .arc-thumb{grid-row:1/span 4;align-self:start;aspect-ratio:1/1;padding:6px;font-size:12px;border-radius:var(--radius-sm);overflow:hidden}
 .arc .arc-thumb::before{content:none}
+.arc .arc-thumb:has(img){padding:0;border:0}   /* a real picture fills the whole square */
 .arc .arc-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .arc p{grid-column:2/-1;color:var(--ink-3);font-size:15px}
 .arc .arc-award{color:var(--ink-2);font-weight:600;font-size:14px}   /* order in a card: name, description, award, keywords */
@@ -513,7 +514,7 @@ main{overflow-x:clip}
   .proj-pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:flex-start;padding-top:calc(64px + 5vh)} /* top-anchored: opening a card must not shift the heading */
   .proj .rail{display:none}
   .proj .wrap{max-width:none;padding-left:var(--gutter);padding-right:var(--gutter)}   /* no rail here: the same fixed margin (--gutter) on both sides at every screen width, not centered in --maxw */
-  .proj .sec-head{margin-bottom:20px}
+  .proj .sec-head{margin-bottom:var(--s-7)}   /* title ↔ project circles: room to breathe (was 20px) */
   .proj .kicker{margin-bottom:12px}
   .proj .h1{font-size:clamp(26px,2.6vw,40px)}
   .steps{display:flex;position:relative;margin-bottom:24px} /* one blue line; the current project is the filled node */
@@ -576,7 +577,7 @@ main{overflow-x:clip}
   .proj-pin{padding-top:calc(64px + 1vh)}
   .proj .kicker{margin-bottom:2px}
   .proj .h1{font-size:24px}
-  .proj .sec-head{margin-bottom:10px}
+  .proj .sec-head{margin-bottom:var(--s-7)}   /* same gap as tall screens: the card still fits (checked 1280×609, 1366×657) */
   .steps{margin-bottom:14px}
   .step{padding-top:14px;font-size:14px}
   .proj .card .thumb{max-height:calc(100vh - 290px);margin:14px 0 14px 14px}
