@@ -299,7 +299,7 @@ main{overflow-x:clip}
 .summary b{color:var(--blue);font-weight:600;font-size:14px;display:block;margin-bottom:6px}
 .summary span{font-size:17px;font-weight:600;letter-spacing:-.02em}
 
-.cs-sec{padding:var(--sec-y) 0 var(--s-7)}
+.cs-sec{padding:var(--sec-y) 0 calc(var(--s-8) + var(--s-5))}   /* case study sections: a clear break before the next one */
 /* case studies: a bit more air between blocks (statement → text → list → pictures) */
 .cs-sec .prose{margin-top:var(--s-6)}
 .cs-sec .prose li{margin:12px 0}
@@ -511,6 +511,7 @@ main{overflow-x:clip}
   .figs{gap:var(--s-4);margin-top:var(--s-6)}
   .cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links{margin-top:var(--s-7)}
   .cs-sec .prose{margin-top:var(--s-5)}
+  .cs-sec{padding-bottom:var(--s-7)}   /* phones: keep the gap between sections modest */
   /* a zoomed slide is too small at screen width: show it tall and swipe sideways */
   dialog.zoom.pan[open]{width:100vw;height:100vh;overflow:auto;display:flex}
   dialog.zoom.pan img{max-width:none;max-height:none;height:70vh;margin:auto;border-radius:0}
