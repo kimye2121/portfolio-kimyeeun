@@ -181,7 +181,9 @@ main{overflow-x:clip}
 .process .lb{fill:var(--blue);font-size:21px;font-weight:500;text-anchor:middle}
 
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-7);margin-top:var(--s-7)}
-.facts>:nth-child(2){grid-row:span 2}
+/* two even columns: education + awards on the left, the long activity list on the right */
+.facts>:nth-child(2){grid-column:1;grid-row:2}
+.facts>:nth-child(3){grid-column:2;grid-row:1/span 2}
 .facts h3{font-size:17px;font-weight:700;margin-bottom:14px}
 .facts ul{list-style:none}
 .facts li{display:grid;grid-template-columns:136px 1fr;gap:16px;padding:12px 0;border-top:1px solid var(--rule);font-size:15.5px;color:var(--ink-2)}
@@ -427,6 +429,7 @@ main{overflow-x:clip}
   .facts,.facts .skills ul,.pillars,.cards,.archive,.summary,.figs,.others{grid-template-columns:1fr}
   .arc{grid-template-columns:88px 1fr auto}
   .facts li{grid-template-columns:1fr;gap:2px}
+  .facts>:nth-child(n){grid-column:auto;grid-row:auto}   /* phone: back to one column in source order */
   /* phone: shorter blocks instead of one long stack; text sizes stay */
   .cs-meta{grid-template-columns:1fr 1fr;gap:var(--s-4);margin-top:var(--s-6)}
   .cs-meta div:nth-child(n+3){grid-column:1/-1}
