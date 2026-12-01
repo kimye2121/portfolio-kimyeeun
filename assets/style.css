@@ -327,14 +327,24 @@ main{overflow-x:clip}
 .arc .arc-thumb[data-size]::after{content:attr(data-size) "px";margin-top:0;font-size:11px}
 .figs.one .ph-img{aspect-ratio:21/9}
 .fig video{width:100%;height:auto;display:block;border-radius:var(--radius-md);box-shadow:var(--shadow-2);background:var(--bg-2)}   /* a screen recording, shown whole */
-/* video quality switch under a recording: small pills, the current one in brand blue */
-.v-quality{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--s-2);margin-top:var(--s-3);font-size:13px;color:var(--ink-3)}
-.v-quality span{margin-right:var(--s-1)}
-.v-quality button{font:inherit;padding:var(--s-1) var(--s-3);border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink-3);cursor:pointer;transition:border-color .2s var(--ease),color .2s var(--ease)}
-.v-quality button small{color:var(--ink-4);font-size:inherit}
-.v-quality button[aria-pressed="true"]{border-color:var(--blue);color:var(--blue);font-weight:600}
-.v-quality button[aria-pressed="true"] small{color:inherit}
-@media (hover:hover){.v-quality button:hover{border-color:var(--blue);color:var(--blue)}}
+/* "⋮" more menu on top of a recording: picks the video quality */
+.fig.video{position:relative}
+.v-more{position:absolute;top:var(--s-3);right:var(--s-3);z-index:2}
+.v-more>summary{list-style:none;cursor:pointer;user-select:none;width:36px;height:36px;display:grid;place-items:center;border-radius:var(--pill);
+  background:color-mix(in srgb,var(--ink) 55%,transparent);color:var(--on-blue);font-size:20px;font-weight:700;line-height:1;transition:background .2s var(--ease)}
+.v-more>summary::-webkit-details-marker{display:none}
+.v-more[open]>summary,.v-more>summary:focus-visible{background:var(--blue)}
+@media (hover:hover){.v-more>summary:hover{background:color-mix(in srgb,var(--ink) 75%,transparent)}}
+.v-more .menu{position:absolute;right:0;top:calc(100% + var(--s-2));min-width:180px;display:grid;padding:var(--s-2);
+  background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-sm);box-shadow:var(--shadow-2)}
+.v-more .menu b{padding:var(--s-1) var(--s-3) var(--s-2);font-size:13px;font-weight:600;color:var(--ink-4)}
+.v-more .menu button{display:grid;grid-template-columns:var(--s-4) 1fr auto;align-items:baseline;gap:var(--s-2);font:inherit;font-size:15px;font-weight:600;color:var(--ink-2);text-align:left;
+  padding:var(--s-2) var(--s-3);border:0;border-radius:var(--radius-sm);background:none;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease)}
+.v-more .menu button::before{content:""}
+.v-more .menu button small{color:var(--ink-4);font-weight:500;font-size:13px}
+.v-more .menu button[aria-pressed="true"]{color:var(--blue)}
+.v-more .menu button[aria-pressed="true"]::before{content:"✓"}
+@media (hover:hover){.v-more .menu button:hover{background:var(--blue-50);color:var(--blue)}}
 .fig img{width:100%;height:auto;display:block;border-radius:var(--radius-md);box-shadow:var(--shadow-2);aspect-ratio:16/10;object-fit:cover}
 .figs.one .fig img{aspect-ratio:21/9}   /* same box as the placeholder it replaced: a slightly off-size picture is cropped, never breaks the row */ /* a real picture that replaced a .ph-img */
 .fig.slide img,.figs.one .fig.slide img{aspect-ratio:16/9}   /* a whole 16:9 slide: never cropped */

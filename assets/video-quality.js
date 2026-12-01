@@ -20,7 +20,12 @@
       }
       try { localStorage.setItem(KEY, String(bs.indexOf(b))); } catch (e) {}
     };
-    bs.forEach(b => b.addEventListener('click', () => pick(b, true)));
+    const more = fig.querySelector('details.v-more');
+    bs.forEach(b => b.addEventListener('click', () => { pick(b, true); if (more) more.open = false; }));
+    if (more) {   // the menu closes on an outside click or Esc
+      document.addEventListener('click', e => { if (more.open && !more.contains(e.target)) more.open = false; });
+      more.addEventListener('keydown', e => { if (e.key === 'Escape') { more.open = false; more.querySelector('summary').focus(); } });
+    }
 
     // first choice: the one picked before, else low on data-saver / slow networks, else the default
     let i = -1;
