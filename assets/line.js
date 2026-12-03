@@ -204,18 +204,20 @@
   let held = false;
   // from the cover, one gesture (or a click) winds the whole turn by itself, quickly, to the first project;
   // one gesture back up from the first project winds back to the cover
-  let glideUntil = 0, glideId = 0, glideSnap = false, glideTo = 0;
+  let glideUntil = 0, glideId = 0, glideSnap = false, glideTo = 0, glideFrom = 0, glideAdd = false;
   // ease 'inout': gentle start and stop (cover → projects); 'out': picks up the hand's motion and settles (section snaps)
   const EASE = { inout: v => -(Math.cos(Math.PI * v) - 1) / 2, out: v => 1 - Math.pow(1 - v, 3) };
   // v0 (px/ms, optional): the page's speed right now — the ride starts at that speed, so it carries the hand's motion on
   // instead of stopping and starting again (cubic with h(0)=0, h'(0)=c, h(1)=1, h'(1)=0; c=0 is a plain ease in-out)
   // the ride over the cover → projects turn (about four screens): quick, but long enough to watch the line swing
   const turnDur = d => Math.min(1750, Math.max(750, d / innerHeight * 450));
-  function glide(to, dur, kind = 'inout', isSnap = false, v0 = null) {
+  // add: the hand's own scrolling in the same direction is added to the ride instead of being overwritten (cover ↔ projects)
+  function glide(to, dur, kind = 'inout', isSnap = false, v0 = null, add = false) {
     const html = document.documentElement, from = scrollY, t0 = performance.now(), id = ++glideId;
     if (dur === undefined) dur = turnDur(Math.abs(to - from));   // click / key / swipe on the cover: longer way = longer ride, never a jump
     if (reduce) dur = 0;
-    glideUntil = t0 + dur + 150; glideSnap = isSnap; glideTo = to;
+    glideUntil = t0 + dur + 150; glideSnap = isSnap; glideTo = to; glideFrom = from; glideAdd = add;
+    let hand = 0, last = from;
     html.style.scrollBehavior = 'auto';
     let ease = EASE[kind];
     if (v0 !== null && to !== from) {
@@ -225,8 +227,14 @@
     const tick = now => {
       if (id !== glideId) { html.style.scrollBehavior = ''; return; }   // stopped: the hand took over (see wheelSnap)
       const v = dur ? Math.min(1, Math.max(0, now - t0) / dur) : 1;   // a frame's timestamp can be a little before t0: never step back
-      scrollTo(0, from + (to - from) * ease(v));
-      if (v < 1) requestAnimationFrame(tick); else html.style.scrollBehavior = '';
+      let y = from + (to - from) * ease(v), done = v >= 1;
+      if (add) {
+        hand += scrollY - last;
+        y += hand;
+        if ((y - to) * (to - from) >= 0) { y = (scrollY - to) * (to - from) > 0 ? scrollY : to; done = true; glideUntil = 0; }   // there (or the hand already went past)
+      }
+      scrollTo(0, y); last = scrollY;
+      if (!done) requestAnimationFrame(tick); else html.style.scrollBehavior = '';
     };
     requestAnimationFrame(tick);
   }
@@ -297,26 +305,46 @@
   // input stops (and a trackpad's coasting has died down), a short flick from a section start finishes at the next
   // section start, and a stop just ahead is eased in. Any new input during that ease stops it: the hand leads.
   // (Holding the wheel during and after each snap made scrolling stop-and-go, and a slow trackpad drag got stuck.)
-  let gStartY = 0, gStartOnStop = false, gDir = 0, gOwned = false, gTimer = 0, gSeq = 0, gLastT = 0, gPending = null, gFlickOn = null;
+  let gStartY = 0, gStartOnStop = false, gDir = 0, gOwned = false, gTimer = 0, gSeq = 0, gLastT = 0, gPending = null, gFlickOn = null, gSum = 0, gRode = false;
   const gGaps = [];
   function wheelSnap(e, newRun) {
     if (!pinned.matches) return;
     const tNow = performance.now(), dir = Math.sign(e.deltaY);
+    if (tNow < glideUntil && glideAdd && Math.sign(glideTo - glideFrom) === dir) { rideOn(dir, tNow); return; }   // turning the cover: more of the same only speeds it up
     let pend = null;
     if (tNow < glideUntil) {                                                         // the hand took over: stop easing
       glideId++; glideUntil = 0;
       if (Math.sign(glideTo - scrollY) === dir) pend = glideTo;                      // same way: a second flick means "and on"
     }
-    if (newRun) { gStartY = restY; gStartOnStop = onStop(restY); gDir = dir; gOwned = false; gPending = pend; gFlickOn = pend; gGaps.length = 0; }   // restY: where the page sat before this input (it may already have moved)
+    gSum = (newRun ? 0 : gSum) + Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1);
+    if (newRun) { gRode = false; gStartY = restY; gStartOnStop = onStop(restY); gDir = dir; gOwned = false; gPending = pend; gFlickOn = pend; gGaps.length = 0; }   // restY: where the page sat before this input (it may already have moved)
     else { if (pend !== null) gPending = pend; gGaps.push(tNow - gLastT); if (gGaps.length > 6) gGaps.shift(); }
     const cap = projCap();
     hold = cap && { y: gStartY, reach: cap.reach, lo: Math.min(cap.k, cap.k + gDir), hi: Math.max(cap.k, cap.k + gDir), until: tNow + 1500 };
+    const turnTo = coverTurn(dir);
+    if (turnTo !== null) {                                                           // cover ↔ projects: set off at once (waiting for the hand to stop read as a hitch)
+      const d = Math.abs(turnTo - scrollY), dur = turnDur(d);
+      glide(turnTo, dur, 'inout', true, dir * d / dur, true);
+      rideOn(dir, tNow);
+      return;
+    }
     gLastT = tNow; gSeq++;
     if (e.defaultPrevented) gOwned = true;                                           // the projects stepped: theirs
     // wait for the input to end. A slowly turned wheel has gaps between notches, so wait a bit longer than its rhythm
     const med = gGaps.length ? [...gGaps].sort((x, y) => x - y)[gGaps.length >> 1] : 0;
     clearTimeout(gTimer);
     gTimer = setTimeout(settle, Math.min(400, Math.max(70, med * 1.3)));
+  }
+  function coverTurn(dir) {
+    if (!(proj && pinned.matches && mg) || gStartY > stepTop(0) + 12) return null;  // only gestures that began on the cover side
+    if (dir > 0) return scrollY < stepStart() - 2 && gStartY < stepStart() - 2 ? stepTop(0) : null;
+    return scrollY > 2 && scrollY <= stepTop(0) + 4 && gSum >= 48 ? 0 : null;       // a mere brush doesn't leave project 01
+  }
+  // while the ride is on, the gesture counts as starting where the ride ends: a trailing tail doesn't move on to project 02
+  function rideOn(dir, tNow) {
+    clearTimeout(gTimer);
+    gStartY = glideTo; gStartOnStop = true; gDir = dir; gOwned = false; gPending = gFlickOn = null; gGaps.length = 0; hold = null; gLastT = tNow; gSeq++; gRode = true;
+    gTimer = setTimeout(settle, 70);
   }
   // the three projects (and the overview) hold on a little: one gesture = one of them. A flick that overshoots comes
   // back to the neighbour; only a long, deliberate scroll (nearly two projects' worth) goes further. Input is never blocked.
@@ -340,7 +368,7 @@
     const cap = projCap();
     if (cap && Math.abs(y - gStartY) <= cap.reach) {
       const n = cap.k + gDir;
-      if (gFlickOn === null && Math.abs(y - gStartY) < 48) { to = cap.base; capped = true; }   // a mere brush: stay
+      if (gFlickOn === null && Math.abs(y - gStartY) < (gRode ? cap.reach / 2 : 48)) { to = cap.base; capped = true; }   // a mere brush: stay
       else if (n >= 0 && n < stops()) { to = stepTop(n); capped = true; }
       else if (n < 0 && mg) { to = 0; capped = true; }
     }
