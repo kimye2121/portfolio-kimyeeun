@@ -134,7 +134,9 @@
       const b = rb[i];
       const p = atBottom ? 1 : Math.min(1, Math.max(0, (HEAD_Y - b.top) / b.height));
       r.rail.style.setProperty('--p', p);
-      flow.push([r.node, atBottom || b.top <= HEAD_Y]);
+      // a hidden rail (About) measures as 0, which read as "already passed" and took the highlight from the section above: ask the circle itself
+      const y = b.height ? b.top : r.node.getBoundingClientRect().top + r.node.offsetHeight / 2;
+      flow.push([r.node, atBottom || y <= HEAD_Y]);
     });
     ends.forEach((n, i) => flow.push([n, atBottom || eb[i] <= anchor]));
     // the last line: in from off-screen left, reaching the final circle just as it lights up
@@ -224,7 +226,7 @@
   // v0 (px/ms, optional): the page's speed right now — the ride starts at that speed, so it carries the hand's motion on
   // instead of stopping and starting again (cubic with h(0)=0, h'(0)=c, h(1)=1, h'(1)=0; c=0 is a plain ease in-out)
   // the ride over the cover → projects turn (about four screens): quick, but long enough to watch the line swing
-  const turnDur = d => Math.min(1750, Math.max(750, d / innerHeight * 450));
+  const turnDur = d => Math.min(2100, Math.max(900, d / innerHeight * 540));
   // add: the hand's own scrolling in the same direction is added to the ride instead of being overwritten (cover ↔ projects)
   function glide(to, dur, kind = 'inout', isSnap = false, v0 = null, add = false) {
     const html = document.documentElement, from = scrollY, t0 = performance.now(), id = ++glideId;
@@ -243,7 +245,7 @@
       const v = dur ? Math.min(1, Math.max(0, now - t0) / dur) : 1;   // a frame's timestamp can be a little before t0: never step back
       let y = from + (to - from) * ease(v), done = v >= 1;
       if (add) {
-        hand += scrollY - last;
+        hand += (scrollY - last) * (add === true ? 1 : add);   // a number below 1 = the hand speeds the ride up less
         y += hand;
         if ((y - to) * (to - from) >= 0) { y = (scrollY - to) * (to - from) > 0 ? scrollY : to; done = true; glideUntil = 0; }   // there (or the hand already went past)
       }
@@ -308,7 +310,7 @@
     return null;
   }
   const onStop = y => snapStops().some(o => Math.abs(o.y - y) < 12);
-  const snapGlide = (to, v0 = null) => { const d = Math.abs(to - scrollY); if (d > 2) glide(to, Math.min(900, 380 + d / innerHeight * 420), 'inout', true, v0); };
+  const snapGlide = (to, v0 = null) => { const d = Math.abs(to - scrollY); if (d > 2) glide(to, Math.min(1100, 460 + d / innerHeight * 500), 'inout', true, v0); };
   // keys: move at once (no hand on a wheel to fight)
   function snap(dir, e) {
     if (!pinned.matches || e.defaultPrevented || performance.now() < glideUntil) return;
@@ -337,8 +339,9 @@
     hold = cap && { y: gStartY, reach: cap.reach, lo: Math.min(cap.k, cap.k + gDir), hi: Math.max(cap.k, cap.k + gDir), until: tNow + 1500 };
     const turnTo = coverTurn(dir);
     if (turnTo !== null) {                                                           // cover ↔ projects: set off at once (waiting for the hand to stop read as a hitch)
-      const d = Math.abs(turnTo - scrollY), dur = turnDur(d);
-      glide(turnTo, dur, 'inout', true, dir * d / dur, true);
+      const calm = turnTo > stepTop(0) + 12;                                         // overview ↔ Archive, both ways: a calmer ride, it read as too fast
+      const d = Math.abs(turnTo - scrollY), dur = calm ? Math.max(1150, turnDur(d)) : turnDur(d);
+      glide(turnTo, dur, 'inout', true, dir * d / dur, calm ? 0.25 : 0.5);
       rideOn(dir, tNow);
       return;
     }
@@ -349,7 +352,16 @@
     clearTimeout(gTimer);
     gTimer = setTimeout(settle, Math.min(400, Math.max(70, med * 1.3)));
   }
+  // where Archive (the section after the projects) parks, or null
+  const afterProj = () => proj && pinned.matches ? snapStops().find(o => o.y > stepTop(stops() - 1) + 12)?.y ?? null : null;
   function coverTurn(dir) {
+    // overview ↔ Archive is one long way too: ride it from the first input, so a few notches don't skip past Archive
+    const a = afterProj();
+    if (a !== null) {
+      const ov = stepTop(stops() - 1);
+      if (dir > 0 && Math.abs(gStartY - ov) <= 12 && scrollY < a - 2) return a;
+      if (dir < 0 && Math.abs(gStartY - a) <= 12 && scrollY > ov + 2 && gSum >= 48) return ov;
+    }
     if (!(proj && pinned.matches && mg) || gStartY > stepTop(0) + 12) return null;  // only gestures that began on the cover side
     if (dir > 0) return scrollY < stepStart() - 2 && gStartY < stepStart() - 2 ? stepTop(0) : null;
     return scrollY > 2 && scrollY <= stepTop(0) + 4 && gSum >= 48 ? 0 : null;       // a mere brush doesn't leave project 01
@@ -386,6 +398,11 @@
       else if (n >= 0 && n < stops()) { to = stepTop(n); capped = true; }
       else if (n < 0 && mg) { to = 0; capped = true; }
     }
+    const a = afterProj();
+    if (a !== null) {
+      if (gDir > 0 && (gRode || gStartY < a - 12) && gStartY <= a + 12 && y > a - 3 && y - a < innerHeight * 0.9) { to = a; capped = true; }   // ran past Archive by under a screen: come back to it
+      else if (gDir < 0 && Math.abs(gStartY - a) <= 12 && a - y < 48) { to = a; capped = true; }   // a mere brush upward: stay on Archive
+    }
     gPending = null;
     const inTurn = proj && pinned.matches && mg && y > 2 && y < stepStart() - 2;    // stopped half-way through the cover → projects turn: finish it
     if (inTurn && (to === null || to > stepTop(0))) to = gDir > 0 ? stepTop(0) : 0;
@@ -393,8 +410,8 @@
     const back = Math.sign(to - y) !== gDir;                                         // coming back from an overshoot: set off gently
     const turn = proj && pinned.matches && mg && Math.min(y, to) < stepStart() - 2;
     // never start from a standstill (a stop, then a slow start, reads as a stutter): at least the ride's average speed
-    const d = Math.abs(to - y), dur = turn ? turnDur(d) : Math.min(900, 380 + d / innerHeight * 420);
-    glide(to, dur, 'inout', true, back ? null : gDir * Math.max(Math.abs(Math.sign(v0) === gDir ? v0 : 0), d / dur));
+    const d = Math.abs(to - y), dur = turn ? turnDur(d) : Math.min(1100, 460 + d / innerHeight * 500);
+    glide(to, dur, 'inout', true, back ? null : gDir * Math.min(1.5 * d / dur, Math.max(Math.abs(Math.sign(v0) === gDir ? v0 : 0), d / dur)));   // carry the hand on, but no faster than 1.5× the average
   }
   let sPrev = { t: 0, y: 0 }, sCur = { t: 0, y: 0 }, restY = scrollY;
   addEventListener('scroll', () => { const t = performance.now(); sPrev = sCur; sCur = { t, y: scrollY }; if (t - streamLast > 160) restY = scrollY; }, { passive: true });

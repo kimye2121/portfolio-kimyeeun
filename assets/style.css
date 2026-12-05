@@ -425,6 +425,12 @@ main{overflow-x:clip}
 .other h3 small{font-size:15px;font-weight:600;color:var(--ink-3)}
 .other p{color:var(--ink-3);font-size:15px;margin-top:2px}
 @media (hover:hover){.other:hover h3{color:var(--blue)}}
+/* archive pages: the other three archive projects side by side, smaller than the two-up version */
+.others.three{grid-template-columns:repeat(3,1fr);gap:var(--s-4)}
+.others.three .o-body{padding:var(--s-4)}
+.others.three h3{font-size:17px}
+.others.three p{font-size:13.5px;word-break:keep-all}
+@media (max-width:760px){.others.three{grid-template-columns:1fr}}
 
 /* ============ Reveal ============ */
 .js .rv{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
