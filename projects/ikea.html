@@ -7,7 +7,7 @@
 <meta name="description" content="아이트래킹으로 검증한 IKEA 앱 쇼룸 제품 배치 기능 개선 케이스 스터디">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23376BFF'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/style.css?v=104">
+<link rel="stylesheet" href="../assets/style.css?v=106">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -31,7 +31,15 @@
     <p class="cs-sub">‘쇼룸’ 제품 배치 기능 개선 보고서</p>
     <p class="cs-tagline">아이트래킹으로 사용자가 헤매는 지점을 찾고, 프로토타입을 만들어 다시 검증한 IKEA 앱 이동 편의성 개선 프로젝트입니다.</p>
     <div class="cs-links">
-      <a class="btn primary" href="../assets/docs/ikea-plan.pdf" download="IKEA앱_개선기획서.pdf">기획서 PDF ↓ <small>2MB</small></a>
+      <a class="btn primary" href="../assets/docs/ikea-plan.pdf" download="IKEA앱_개선기획서.pdf">개선 기획서 PDF ↓ <small>2MB</small></a>
+      <a class="btn primary" href="../assets/docs/ikea-screen.pdf" download="IKEA앱_화면설계서.pdf">화면 설계서 PDF ↓ <small>1MB</small></a>
+      <details class="doc-menu">
+        <summary class="btn">기타 자료 <small>2개</small></summary>
+        <ul class="menu">
+        <li><a href="../assets/docs/ikea-report.pdf" download="IKEA앱_아이트래킹_상세보고서.pdf">아이트래킹 상세 보고서<small>참가자별 시선 분석 · 81쪽 · PDF 6MB</small></a></li>
+        <li><a href="../assets/docs/ikea-pilot.pdf" download="IKEA앱_파일럿테스트.pdf">파일럿 테스트<small>과제 시나리오 · 결과 · 3쪽 · PDF 0.3MB</small></a></li>
+        </ul>
+      </details>
     </div>
     <dl class="cs-meta">
       <div><dt>기간</dt><dd>2024.03.25 – 2024.06.10</dd></div>
@@ -41,7 +49,7 @@
     <figure class="cs-cover"><img src="../assets/img/ikea.webp" width="1920" height="1080" alt="IKEA APP 기획서 표지"></figure>
     <div class="summary">
       <div><b>Why</b><span>상세 화면에서 쇼룸으로 갈 수 없음</span></div>
-      <div><b>Decide</b><span>진입 위치를 바꾼 개선안 2가지</span></div>
+      <div><b>Decide</b><span>개선안 2가지 비교, 2안 채택</span></div>
       <div><b>Validate</b><span>아이트래킹으로 다시 검증</span></div>
     </div>
   </div>
@@ -54,7 +62,13 @@
     </div>
     <div class="prose rv">
       <p>IKEA 앱의 쇼룸은 3D 공간에 제품을 배치해 보는 기능입니다. 하지만 제품 상세 화면에서는 쇼룸으로 갈 수 없어, 제품명을 기억한 채 메인 화면까지 돌아가 다시 검색해야 했습니다.</p>
-      <p>IKEA 앱을 써 본 적 없는 안드로이드 이용자 5명에게 선반을 쇼룸에 배치하는 과제를 주고 아이트래킹을 진행했습니다. 참가자들은 메인 화면의 쇼룸을 먼저 알아보지 못했고, 대부분 제품 상세 화면의 ‘3D로 보기’를 쇼룸으로 생각해 눌렀다가 헤맸습니다.</p>
+      <p>본 실험에 앞서 앱을 처음 쓰는 이용자 한 명과 파일럿 테스트를 했습니다. 참가자는 선반 제품은 찾았지만, ‘3D로 보기’와 다른 제품을 반복해서 살피다 쇼룸 배치를 포기했습니다.</p>
+      <p>이어서 IKEA 앱을 써 본 적이 없고 안드로이드 휴대폰을 3년 이상 사용한 이용자 5명에게 ‘레르베리 선반을 쇼룸에 배치하기’ 과제를 주고 아이트래킹을 진행했습니다. 시선 경로(Gaze plot), 히트맵, 클러스터를 비교해 세 가지 문제를 찾았습니다.</p>
+      <ul>
+        <li><b>잘못된 선택</b> — 제품 상세 화면의 ‘3D로 보기’를 쇼룸으로 생각해 누른 뒤 헤매는 경우가 많았습니다. 가장 큰 문제로 보았습니다.</li>
+        <li><b>돌아가는 경로</b> — 메인 화면의 쇼룸 대신 제품 목록과 상세 화면에 먼저 들어가 쇼룸을 찾았습니다.</li>
+        <li><b>낮은 발견성</b> — 쇼룸이 메인 화면 아래쪽에 있어, 처음부터 알아본 참가자가 없었습니다.</li>
+      </ul>
     </div>
     <div class="figs rv"><figure class="fig slide"><img src="../assets/img/ikea-problem.webp" width="1920" height="1080" alt="선정 앱과 쇼룸 제품 배치 과정의 문제" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/ikea-eyetracking1.webp" width="1920" height="1080" alt="1차 아이트래킹 결과 — 시선 경로와 히트맵" loading="lazy"></figure></div>
     <div class="figs one rv"><figure class="fig slide"><img src="../assets/img/ikea-define.webp" width="1920" height="1080" alt="문제 정의와 개선 범위" loading="lazy"></figure></div>
@@ -64,7 +78,7 @@
 <section class="cs-sec" id="decide">
   <div class="wrap on-top">
     <div class="sec-head"><span class="node" data-flow></span><span class="kicker"><span class="step">02</span>Decide · 방향</span>
-      <h2 class="statement">쇼룸으로 가는 길을 <br><em>두 곳</em>에서 열었습니다.</h2>
+      <h2 class="statement">쇼룸으로 가는 길을 <br><em>두&nbsp;가지&nbsp;안</em>으로 비교했습니다.</h2>
     </div>
     <div class="prose rv">
       <p>Homestyler, 오늘의 집, HomeByMe, Room Planner를 벤치마킹해 3D 인테리어 기능은 메인 화면에서 잘 보이고, 제품 검색과 배치가 쉬워야 한다는 기준을 세웠습니다. 이 기준으로 개선안 두 가지를 만들었습니다.</p>
@@ -72,6 +86,7 @@
         <li><b>1안</b> — ‘IKEA Kreativ’(쇼룸)의 위치를 메인 화면 상단으로 이동</li>
         <li><b>2안</b> — 제품 상세 화면의 ‘3D로 보기’ 옆에 ‘쇼룸에 배치해 보기’ 추가</li>
       </ul>
+      <p>마음에 든 제품을 바로 배치하는 문제에는 2안이 더 맞는다고 보았지만, 실제 사용 모습을 확인하기 위해 두 안을 모두 프로토타입으로 만들었습니다.</p>
     </div>
     <div class="figs rv"><figure class="fig slide"><img src="../assets/img/ikea-benchmark.webp" width="1920" height="1080" alt="벤치마킹 결과 — 이해도 · UI · 접근성 비교" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/ikea-options.webp" width="1920" height="1080" alt="페이퍼 프로토타입 개선안 1안과 2안" loading="lazy"></figure></div>
   </div>
@@ -84,12 +99,13 @@
     </div>
     <div class="prose rv">
       <p>페이퍼 프로토타입에서는 5명 모두 메인 화면에서 쇼룸을 바로 발견했고, 제품 상세 화면에서 쇼룸으로 이동하는 것도 성공했습니다.</p>
-      <p>디지털 프로토타입으로 아이트래킹을 다시 진행하자 참가자들의 이동 경로와 단계가 1차보다 줄었고 시선의 흐름도 간결해졌습니다. 가장 큰 문제였던 ‘3D로 보기’에서 헤매는 모습이 사라져, 목적에 더 맞는 2안을 최종안으로 골랐습니다.</p>
+      <p>디지털 프로토타입으로 4명에게 아이트래킹을 다시 진행하자 참가자들의 이동 경로와 단계가 1차보다 줄었고 시선의 흐름도 간결해졌습니다. 가장 큰 문제였던 ‘3D로 보기’에서 헤매는 모습이 사라져, 목적에 더 맞는 2안을 최종안으로 골랐습니다. 개선 전에는 상세 화면에서 제품 목록과 검색 화면, 메인 화면까지 돌아가야 쇼룸에 갈 수 있었지만, 2안에서는 ‘쇼룸에 배치해 보기’ 버튼으로 바로 이동합니다.</p>
     </div>
     <div class="figs rv"><figure class="fig slide"><img src="../assets/img/ikea-paper.webp" width="1920" height="1080" alt="페이퍼 프로토타입 결과와 해결한 문제" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/ikea-verify.webp" width="1920" height="1080" alt="2차 아이트래킹 검증 결과와 1안 · 2안" loading="lazy"></figure></div>
     <div class="prose rv">
-      <p>최종안은 정보구조도, 서비스 흐름도, 화면별 동작 정의를 담은 화면 설계서로 정리했습니다.</p>
+      <p>화면 설계서는 적합하다고 판단한 2안을 토대로 만들었고, 메인 화면에서 쇼룸 위치를 옮기는 1안은 넣지 않았습니다. 제스처 정의, 정보구조도, 공통 UI, 개선 전후의 서비스 흐름도, 화면 8개의 동작 정의, 사용 시나리오를 담았습니다. 개선 후에는 홈에서 쇼룸으로 가는 기존 길에 더해, 검색한 제품의 상세 화면에서 바로 쇼룸으로 이어지는 길이 생깁니다.</p>
     </div>
+    <div class="figs rv"><figure class="fig slide"><img src="../assets/img/ikea-flow.webp" width="1920" height="1080" alt="서비스 흐름도 — 개선 전과 개선 후의 쇼룸 배치 경로" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/ikea-scenario.webp" width="1920" height="1080" alt="사용 시나리오 — 제품 상세 화면에서 쇼룸에 배치하기" loading="lazy"></figure></div>
     <div class="figs rv"><figure class="fig slide"><img src="../assets/img/ikea-ia.webp" width="1920" height="1080" alt="IKEA 앱 정보구조도" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/ikea-screen.webp" width="1920" height="1080" alt="화면 설계서 — 제품 상세 화면 정의" loading="lazy"></figure></div>
   </div>
 </section>
@@ -100,7 +116,8 @@
       <h2 class="statement">추측 대신 <br>사용자의 시선에서 시작했습니다.</h2>
     </div>
     <div class="prose rv">
-      <p>사용자의 행동을 분석해 문제를 정확히 짚고 개선 방향을 제시하는 힘을 키웠습니다. 아이트래킹 데이터를 읽는 방법과, 그 데이터를 바탕으로 문제를 해결하는 분석 능력도 얻었습니다.</p>
+      <p>두 안을 비교한 뒤, 마음에 든 제품을 바로 배치한다는 목적에 맞춰 상세 화면의 버튼을 남겼습니다. 1안에서 다룬 메인 화면 쇼룸의 낮은 발견성은 최종안에 담지 않아 다음 과제로 남아 있습니다.</p>
+      <p>파일럿 테스트부터 2차 검증까지 거치며, 사용자가 스스로 알아차리지 못하는 불편도 시선이 머무는 위치와 순서에서 찾을 수 있다는 것을 확인했습니다.</p>
     </div>
   </div>
 </section>
@@ -121,6 +138,6 @@
   <a class="btn" href="../index.html">메인 페이지로</a>
 </section>
 </main>
-<script src="../assets/line.js?v=88"></script>
+<script src="../assets/line.js?v=90"></script>
 </body>
 </html>

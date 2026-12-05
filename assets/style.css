@@ -46,6 +46,9 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html.arriving{scroll-behavior:auto}                 /* main page opening: go straight to the spot, no ride from the top */
+html.restoring body{opacity:0}                      /* back from a case study: nothing shows until the saved screen is in place */
+html.restoring *,html.restoring *::before,html.restoring *::after{transition:none!important}
 body{
   font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   background:var(--bg);color:var(--ink);
@@ -296,6 +299,7 @@ main{overflow-x:clip}
 .cs-meta dd{font-size:15.5px;color:var(--ink-2)}
 .cs-meta dd span{display:block}
 .cs-meta dd span+span{margin-top:var(--s-3)}
+.cs-meta div:last-child:nth-child(3){grid-column:span 2}   /* no award column: 역할 takes the empty fourth cell */
 .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5);margin-top:var(--s-7)}
 .summary div{background:var(--surface);border-radius:var(--radius-md);padding:var(--s-5);box-shadow:var(--shadow-2)}
 .summary b{color:var(--blue);font-weight:600;font-size:14px;display:block;margin-bottom:6px}

@@ -7,6 +7,20 @@
   const phone = matchMedia('(max-width:760px)');
   let heroIntro = null;                              // set by the hero below: { play } replays the intro
 
+  /* ---------- 0. Coming back from a case study: the main page opens on the very screen it was left on ----------
+     No scrolling there from the top. The <head> script of index.html marks such a visit with html.restoring. */
+  const root = document.documentElement, onMain = !!document.querySelector('.hero');
+  let back = null;
+  if (onMain) {
+    try { if (root.dataset.back) back = JSON.parse(sessionStorage.mainPos); sessionStorage.removeItem('mainReturn'); } catch (e) {}
+    addEventListener('pagehide', () => {
+      const open = [...document.querySelectorAll('#projects .card')].flatMap((c, i) => c.classList.contains('open') ? [i] : []);   // phone: folded-out cards change the heights
+      try { sessionStorage.mainPos = JSON.stringify({ y: Math.round(scrollY), open }); } catch (e) {}
+    });
+  } else {                                                           // "← 전체 프로젝트" and "메인 페이지로" are a way back; the name in the header still starts over
+    document.querySelectorAll('a[href^="../index.html"]:not(.brand)').forEach(a => a.addEventListener('click', () => { try { sessionStorage.mainReturn = '1'; } catch (e) {} }));
+  }
+
   // a reload always starts from the top (links with #section still jump there)
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   if (!location.hash) scrollTo(0, 0);
@@ -75,7 +89,7 @@
       void main.getBoundingClientRect(); main.style.transition = ''; main.style.transitionDuration = (DRAW + lead) + 's';
     };
     heroIntro = { play };
-    if (reduce || scrollY > 0) finish(); else play();
+    if (reduce || back || scrollY > 0) finish(); else play();
     addEventListener('scroll', () => { if (playing && scrollY > 0) finish(); }, { passive: true });
   }
 
@@ -481,7 +495,6 @@
   // "Projects" links land on the projects view itself (heading + first project), not on the empty turning stage
   const toProjects = smooth => { if (!mg) return; if (smooth) glide(stepTop(0)); else scrollTo({ top: stepTop(0), behavior: 'auto' }); };
   document.querySelectorAll('a[href="#projects"]').forEach(a => a.addEventListener('click', e => { if (mg) { e.preventDefault(); toProjects(true); history.replaceState(null, '', '#projects'); } }));
-  if (location.hash === '#projects') addEventListener('load', () => toProjects(false));
 
   const frame = () => { lift(); projUpdate(); if (morph) morphUpdate(); };
   addEventListener('scroll', frame, { passive: true });
@@ -561,6 +574,29 @@
     t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') flip(e); });
     body.appendChild(t);
   });
+
+  // arriving on the main page: jumps are instant (no ride from the top); a return goes to the saved screen
+  if (onMain) {
+    let put = null;
+    const settled = () => requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('restoring')));
+    const done = () => requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('arriving')));
+    const toList = !back && (root.dataset.to === 'projects' || location.hash === '#projects');   // "…#projects" with no saved screen
+    const jump = () => {
+      if (back) scrollTo({ top: back.y, behavior: 'instant' });
+      else if (mg) scrollTo({ top: stepTop(0), behavior: 'instant' });   // the projects view, not the anchor itself: that is the empty turning stage (only the line shows)
+      else document.getElementById('projects').scrollIntoView({ behavior: 'instant' });
+      put = scrollY;
+      place(); frame(); update();
+      document.querySelectorAll('.rv').forEach(el => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); });   // what was already seen doesn't rise again
+    };
+    if (back) {
+      const cs = document.querySelectorAll('#projects .card');
+      (back.open || []).forEach(i => { const t = cs[i] && cs[i].querySelector('.peek'); if (t && !cs[i].classList.contains('open')) t.click(); });
+    }
+    if (back || toList) { jump(); settled(); }                       // at once: waiting for every picture to load left only the line on screen
+    const loaded = () => { if (put !== null && Math.abs(scrollY - put) < 2) jump(); done(); };   // pictures/fonts in: put it back once more, unless the hand has moved on
+    if (document.readyState === 'complete') loaded(); else addEventListener('load', () => setTimeout(loaded, 0));
+  }
   /* phone: Archive rows swipe right → left. The picture slides in from the right, see-through, the row's full height.
      Swipe far (past ~45% of the row) and let go → the document opens; let go before that → the row springs back as it was. */
   const phoneW = matchMedia('(max-width:760px)');

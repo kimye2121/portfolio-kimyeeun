@@ -7,7 +7,7 @@
 <meta name="description" content="교보문고 전자도서관 앱 UX/UI 개편 케이스 스터디">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23376BFF'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/style.css?v=104">
+<link rel="stylesheet" href="../assets/style.css?v=106">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -52,7 +52,7 @@
     </dl>
     <figure class="cs-cover"><img src="../assets/img/kyobo.webp" width="1920" height="1080" alt="교보문고 전자도서관 대표 이미지"></figure>
     <div class="summary">
-      <div><b>Why</b><span>무료라 남는 앱, 평점 2.9</span></div>
+      <div><b>Why</b><span>무료 서비스, 앱 평점 2.9</span></div>
       <div><b>Decide</b><span>탐색·독서 흐름 재설계</span></div>
       <div><b>Validate</b><span>테스트 케이스 39개 정의</span></div>
     </div>
@@ -62,11 +62,11 @@
 <section class="cs-sec" id="why">
   <div class="wrap on-top">
     <div class="sec-head"><span class="node" data-flow></span><span class="kicker"><span class="step">01</span>Why · 문제의 원인</span>
-      <h2 class="statement">사람들은 무료라서 남아 있을 뿐, <br>앱 평점은 <em>2.9</em>에 머물러 있었습니다.</h2>
+      <h2 class="statement">전자책을 무료로 읽을 수 있지만, <br>앱 평점은 <em>2.9</em>에 머물러 있었습니다.</h2>
     </div>
     <div class="prose rv">
-      <p>환경분석과 벤치마킹으로 현재 앱을 살펴보니, 이용자가 머무는 이유는 경험의 만족이 아니라 ‘무료’라는 조건이었습니다. 책을 찾고 읽기까지의 경로가 복잡해 독서 공간으로서의 역할을 하지 못하고 있었습니다.</p>
-      <p>앱스토어 리뷰에는 내 서재 오류, 업데이트 후에도 그대로인 기능, 로그인 유지 요청 같은 불만이 이어졌습니다. 그래도 이용자가 떠나지 않는 건 밀리의 서재·리디북스 같은 유료 서비스와 달리 무료이기 때문이었습니다. 그래서 새 기능을 늘리기보다 이용자가 가장 오래 머무는 <b>전자도서관 메인</b>과 <b>책장</b>을 고치기로 범위를 좁혔습니다.</p>
+      <p>교보문고 전자도서관은 소속 도서관의 전자책을 무료로 읽을 수 있다는 장점이 있습니다. 하지만 환경분석과 벤치마킹으로 현재 앱을 살펴보니, 책을 찾고 읽기까지의 경로가 복잡해 독서 공간으로서의 역할을 충분히 하지 못하고 있었습니다.</p>
+      <p>앱스토어 리뷰에는 내 서재 오류, 업데이트 후에도 그대로인 기능, 로그인 유지 요청 같은 불만이 이어졌습니다. 밀리의 서재·리디북스 같은 유료 서비스와 다른 무료 이용의 장점을 살리려면 불편부터 줄여야 한다고 판단했습니다. 범위는 서비스의 중심인 <b>전자도서관 메인</b>과 <b>책장</b>으로 좁혔습니다.</p>
       <p>두 화면을 직접 써 보며 문제 9개를 찾아 세 기준으로 묶었습니다.</p>
       <ul>
         <li><b>직관성</b> — [내 서재]가 상단의 작은 아이콘 뒤에 있음, 메인에 ‘전체 도서 보기’가 없어 전체 도서를 볼 수 있는지 알 수 없음, [분야별 자료]에 카테고리가 더 있다는 걸 알아차리기 어려움</li>
@@ -85,7 +85,7 @@
       <h2 class="statement"><em>탐색과 독서 흐름</em>을 <br>처음부터 다시 설계했습니다.</h2>
     </div>
     <div class="prose rv">
-      <p>찾은 문제를 요구사항으로 옮기고, AS-IS·TO-BE 사이트맵과 와이어플로우를 그려 불필요하게 길어지는 경로를 줄였습니다. 회의에서는 [내 서재]를 책장과 합치지 않고, 메인에는 인기 카테고리만 꺼내 두기로 정했습니다.</p>
+      <p>찾은 문제의 해결안과 새로 더할 기능을 요구사항 20건으로 정리하고, AS-IS·TO-BE 사이트맵과 와이어플로우를 그려 불필요하게 길어지는 경로를 줄였습니다. 회의에서는 [내 서재]를 책장과 합치지 않고, 메인에는 인기 카테고리만 꺼내 두기로 정했습니다.</p>
       <ul>
         <li><b>전자도서관 메인</b> — 인기 카테고리와 내 서재 요약을 메인에 노출, 검색창을 펼친 형태로 바꾸고 검색 페이지(최다 검색어·추천 검색어·검색 기록) 추가</li>
         <li><b>탐색</b> — 반복되는 ‘더보기’를 페이지 번호로 바꾸고, 탭 바의 [전자도서관]을 누르면 메인으로 돌아가게 변경</li>
@@ -103,11 +103,11 @@
       <h2 class="statement">문제 하나가 요구사항·기능·화면·테스트까지 <br><em>끊기지 않고 이어지게</em> 썼습니다.</h2>
     </div>
     <div class="prose rv">
-      <p>문서 7종을 따로 쓰지 않고, 앞 문서의 결과가 다음 문서의 입력이 되도록 이었습니다. 찾은 문제에서 요구사항 20건을 뽑고, IA에서 화면마다 ID를 붙여 기능정의서와 화면설계서를 쓴 뒤, 그 동작을 테스트 케이스로 옮겼습니다. IA·기능정의서의 ID는 KB(Kyobo Book) - 영역(HM 전자도서관, ML 책장, CU 공통 UI 등) - IA 항목 번호 - 기능 번호 순서로 정해, 번호만 보고도 어느 화면의 어떤 기능인지 찾을 수 있게 했습니다.</p>
+      <p>문서 7종을 따로 쓰지 않고, 앞 문서의 결과가 다음 문서의 입력이 되도록 이었습니다. 찾은 문제와 더할 기능을 요구사항으로 정리하고, IA에서 화면마다 ID를 붙여 기능정의서와 화면설계서를 쓴 뒤, 그 동작을 테스트 케이스로 옮겼습니다. IA·기능정의서의 ID는 KB(Kyobo Book) - 영역(HM 전자도서관, ML 책장, CU 공통 UI 등) - IA 항목 번호 - 기능 번호 순서로 정해, 번호만 보고도 어느 화면의 어떤 기능인지 찾을 수 있게 했습니다.</p>
       <p>즐겨찾기·알림 문제가 문서마다 어떻게 이어졌는지 따라가면 이렇습니다.</p>
       <ul>
         <li><b>문제점</b> — [알림]을 켜면 [즐겨찾기]도 켜지지만, 알림을 꺼도 즐겨찾기는 그대로 남아 두 기능의 역할이 불분명함</li>
-        <li><b>요구사항 RQ-OOO-0011</b> — 즐겨찾기를 등록할 때만 알림을 설정할 수 있게 변경</li>
+        <li><b>요구사항 11번</b> — 즐겨찾기를 등록할 때만 알림을 설정할 수 있게 변경</li>
         <li><b>기능정의서 KB-CU-01-01</b> — 즐겨찾기 등록 시 탭 바에 알림 아이콘 생성, 즐겨찾기 취소 시 알림 자동 취소, 전체 목록은 탭 바 [즐겨찾기]에서 확인</li>
         <li><b>화면설계서 FO 전자도서관 홈</b> — 즐겨찾기를 켰을 때와 껐을 때 화면을 옆에 따로 그려, 알림 아이콘이 생기고 사라지는 모습까지 보여 줌</li>
         <li><b>테스트 케이스 전자도서관 홈</b> — 로그인 완료·미완료를 사전 조건으로 나눠, 한 번 누르면 추가되고 다시 누르면 제거되는지, 로그인 전이면 로그인 화면을 거쳐 홈으로 돌아오는지를 확인 항목으로 정의</li>
@@ -130,7 +130,7 @@
 <section class="cs-sec" id="validate">
   <div class="wrap on-top">
     <div class="sec-head"><span class="node" data-flow></span><span class="kicker"><span class="step">04</span>Validate · 검증</span>
-      <h2 class="statement">설계한 동작이 그대로 이어지는지, <br><em>테스트 케이스 39개</em>로 정의했습니다.</h2>
+      <h2 class="statement">설계한 동작을 확인할 기준을 <br><em>테스트 케이스 39개</em>로 정의했습니다.</h2>
     </div>
     <div class="prose rv">
       <p>전자도서관 메인 홈과 책장 화면을 범위로 잡아 단위 테스트 케이스 39개를 작성했습니다. 케이스마다 사전 조건, 테스트 절차, 기대 결과를 적었고, 직접 맡은 케이스에는 우선순위(P1~P3)도 매겼습니다.</p>
@@ -167,6 +167,6 @@
   <a class="btn" href="../index.html">메인 페이지로</a>
 </section>
 </main>
-<script src="../assets/line.js?v=88"></script>
+<script src="../assets/line.js?v=90"></script>
 </body>
 </html>
