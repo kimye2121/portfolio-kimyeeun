@@ -435,6 +435,7 @@ main{overflow-x:clip}
 /* ============ Reveal ============ */
 .js .rv{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .js .rv.in{opacity:1;transform:none}
+.js .rv:has(img){transition-duration:.45s}
 
 /* ============ Responsive ============ */
 @media (min-width:1800px){
@@ -693,4 +694,16 @@ html:has(dialog.zoom[open]){overflow:hidden}
 /* ============ Laptops (short screens): list rows a notch tighter so Archive fits one screen ============ */
 @media (min-width:900px) and (max-height:820px){
   .arc{padding:14px 4px}
+}
+
+/* ============ Fit the screen (PC): the next section never peeks in at the bottom, and a slide is never taller than the window ============ */
+@media (min-width:900px) and (min-height:560px){
+  main > .sec:not(.proj),main > .cs-sec{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
+  .cs-sec .figs.one .fig.slide{width:100%;max-width:calc((100vh - 160px) * 16 / 9);margin-inline:auto}
+}
+@media (min-width:900px) and (min-height:560px) and (max-height:820px){   /* laptops: tighter gaps so a section's start fits */
+  .sec-head{margin-bottom:var(--s-6)}
+  .cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links{margin-top:var(--s-6)}
+  .cs-sec .prose{margin-top:var(--s-5)}
+  .statement{font-size:clamp(26px,min(2.8vw,4.6vh),40px)}
 }

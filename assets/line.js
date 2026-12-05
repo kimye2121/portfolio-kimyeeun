@@ -185,7 +185,7 @@
   const cards = proj ? [...proj.querySelectorAll('.card')] : [];
   const pinned = matchMedia('(min-width:900px) and (min-height:560px)');
   let active = -2;   // -2: nothing applied yet · -1: arriving (first project shown, closed)
-  let busyUntil = 0;
+  let busyUntil = 0, keyRide = -1;   // keyRide: the ride under way was started by a key or a dot
   let hold = null;   // while one wheel gesture is under way: the only cards it may reach (see projCap)
   function projUpdate() {
     if (!proj) return;
@@ -215,7 +215,7 @@
   const stepSpan = () => proj.offsetHeight - innerHeight - intro();
   const stops = () => cards.length + 1;                                         // three projects + the overview
   const stepTop = k => stepStart() + (k + 0.5) / stops() * stepSpan();
-  const goTo = k => { busyUntil = performance.now() + 750; setActive(k); scrollTo({ top: stepTop(k), behavior: reduce ? 'auto' : 'smooth' }); };
+  const goTo = k => { busyUntil = performance.now() + 750; setActive(k); glide(stepTop(k), Math.min(1100, 460 + Math.abs(stepTop(k) - scrollY) / innerHeight * 500), 'inout', true); keyRide = glideId; };
   projSteps.forEach((s, k) => s.addEventListener('click', () => goTo(k)));
   let held = false;
   // from the cover, one gesture (or a click) winds the whole turn by itself, quickly, to the first project;
@@ -241,7 +241,9 @@
       ease = v => (c - 2) * v * v * v + (3 - 2 * c) * v * v + c * v;
     }
     const tick = now => {
-      if (id !== glideId) { html.style.scrollBehavior = ''; return; }   // stopped: the hand took over (see wheelSnap)
+      // stopped: the hand took over, or a new ride replaced this one. A new ride keeps CSS smooth scrolling off —
+      // turning it back on here made every frame of that ride restart a smooth scroll: the page stood still for ~1s after reversing
+      if (id !== glideId) { if (performance.now() >= glideUntil) html.style.scrollBehavior = ''; return; }
       const v = dur ? Math.min(1, Math.max(0, now - t0) / dur) : 1;   // a frame's timestamp can be a little before t0: never step back
       let y = from + (to - from) * ease(v), done = v >= 1;
       if (add) {
@@ -254,6 +256,25 @@
     };
     requestAnimationFrame(tick);
   }
+  // a newer input (opposite key, menu click) wins: drop the ride and whatever stop was still pending
+  function stopRide() {
+    glideId++; glideUntil = busyUntil = 0; clearTimeout(gTimer); gDir = 0;
+    document.documentElement.style.scrollBehavior = '';
+  }
+  // an arrow key against a moving ride turns it round, to the stop before where it was heading
+  function turnKey(dir, e) {
+    if (!pinned.matches || performance.now() >= glideUntil || Math.sign(glideTo - glideFrom) !== -dir) return false;
+    const to = snapTarget(glideTo, dir, true) ?? glideFrom;
+    e.preventDefault();
+    stopRide(); held = true;
+    const k = proj ? [...Array(stops()).keys()].find(i => Math.abs(stepTop(i) - to) < 12) : undefined;
+    if (k !== undefined && scrollY >= stepStart() - 2) goTo(k);
+    else if (mg && Math.min(to, scrollY) < stepStart() - 2) glide(to);
+    else snapGlide(to);
+    keyRide = glideId;
+    return true;
+  }
+  addEventListener('click', e => { if (e.target.closest('a[href*="#"]')) stopRide(); }, true);
   if (heroEl) heroEl.addEventListener('click', e => { if (mg && !e.target.closest('a')) glide(stepTop(0)); });
 
   function step(dir, e, fresh) {
@@ -315,25 +336,42 @@
   function snap(dir, e) {
     if (!pinned.matches || e.defaultPrevented || performance.now() < glideUntil) return;
     const to = snapTarget(scrollY, dir, onStop(scrollY));
-    if (to !== null) { e.preventDefault(); snapGlide(to); }
+    if (to !== null) { e.preventDefault(); snapGlide(to); keyRide = glideId; }
   }
   // wheel / trackpad: never hold the page while the hand is on it. The page follows the hand freely; once the
   // input stops (and a trackpad's coasting has died down), a short flick from a section start finishes at the next
   // section start, and a stop just ahead is eased in. Any new input during that ease stops it: the hand leads.
   // (Holding the wheel during and after each snap made scrolling stop-and-go, and a slow trackpad drag got stuck.)
-  let gStartY = 0, gStartOnStop = false, gDir = 0, gOwned = false, gTimer = 0, gSeq = 0, gLastT = 0, gPending = null, gFlickOn = null, gSum = 0, gRode = false;
+  let gStartY = 0, gStartOnStop = false, gDir = 0, gOwned = false, gTimer = 0, gSeq = 0, gLastT = 0, gPending = null, gFlickOn = null, gSum = 0, gRode = false, gBack = 0, gBackFrom = null;
   const gGaps = [];
   function wheelSnap(e, newRun) {
     if (!pinned.matches) return;
     const tNow = performance.now(), dir = Math.sign(e.deltaY);
     if (tNow < glideUntil && glideAdd && Math.sign(glideTo - glideFrom) === dir) { rideOn(dir, tNow); return; }   // turning the cover: more of the same only speeds it up
+    // turned round inside one gesture (no pause in between): a new gesture the other way, counted from where the page
+    // was heading (during a ride) or is now — keeping the old start and direction carried it back the way it came
+    // (a trackpad often ends a swipe with a tiny bounce the other way: under 24px back it isn't a turn)
+    const against = !newRun && gDir !== 0 && dir !== gDir;
+    if (!against) gBack = 0;
+    else { if (!gBack) gBackFrom = tNow < glideUntil ? glideTo : null; gBack += Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1); }
+    if (against && gBack < 24) return;                                              // too little to count: leave the ride and the pending stop alone
+    const turned = against, fresh = newRun || turned;
+    const from = turned ? gBackFrom ?? scrollY : restY;
+    if (turned) gBack = 0;
+    if (tNow < glideUntil && keyRide === glideId && Math.sign(glideTo - glideFrom) === -dir) {   // the wheel against a key's ride: turn it round, like the opposite key
+      const to = snapTarget(glideTo, dir, true) ?? glideFrom, d = Math.abs(to - scrollY);
+      stopRide();
+      glide(to, mg && Math.min(to, scrollY) < stepStart() - 2 ? turnDur(d) : Math.min(1100, 460 + d / innerHeight * 500), 'inout', true, null, 0.25);
+      gBack = 0; rideOn(dir, tNow);
+      return;
+    }
     let pend = null;
     if (tNow < glideUntil) {                                                         // the hand took over: stop easing
-      glideId++; glideUntil = 0;
+      glideId++; glideUntil = busyUntil = 0;
       if (Math.sign(glideTo - scrollY) === dir) pend = glideTo;                      // same way: a second flick means "and on"
     }
-    gSum = (newRun ? 0 : gSum) + Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1);
-    if (newRun) { gRode = false; gStartY = restY; gStartOnStop = onStop(restY); gDir = dir; gOwned = false; gPending = pend; gFlickOn = pend; gGaps.length = 0; }   // restY: where the page sat before this input (it may already have moved)
+    gSum = (fresh ? 0 : gSum) + Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1);
+    if (fresh) { gRode = false; gStartY = from; gStartOnStop = onStop(from); gDir = dir; gOwned = false; gPending = pend; gFlickOn = pend; gGaps.length = 0; }   // restY: where the page sat before this input (it may already have moved)
     else { if (pend !== null) gPending = pend; gGaps.push(tNow - gLastT); if (gGaps.length > 6) gGaps.shift(); }
     const cap = projCap();
     hold = cap && { y: gStartY, reach: cap.reach, lo: Math.min(cap.k, cap.k + gDir), hi: Math.max(cap.k, cap.k + gDir), until: tNow + 1500 };
@@ -355,11 +393,12 @@
   // where Archive (the section after the projects) parks, or null
   const afterProj = () => proj && pinned.matches ? snapStops().find(o => o.y > stepTop(stops() - 1) + 12)?.y ?? null : null;
   function coverTurn(dir) {
-    // overview ↔ Archive is one long way too: ride it from the first input, so a few notches don't skip past Archive
+    // overview ↔ Archive is one long way too: ride it from the first input, so a few notches don't skip past Archive.
+    // Turning back down half-way up (gStartY between the two) rides to Archive as well.
     const a = afterProj();
     if (a !== null) {
       const ov = stepTop(stops() - 1);
-      if (dir > 0 && Math.abs(gStartY - ov) <= 12 && scrollY < a - 2) return a;
+      if (dir > 0 && gStartY >= ov - 12 && gStartY < a - 12 && scrollY < a - 2) return a;
       if (dir < 0 && Math.abs(gStartY - a) <= 12 && scrollY > ov + 2 && gSum >= 48) return ov;
     }
     if (!(proj && pinned.matches && mg) || gStartY > stepTop(0) + 12) return null;  // only gestures that began on the cover side
@@ -428,7 +467,7 @@
   }, { passive: true });
   addEventListener('keydown', e => {
     const d = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
-    if (d && !e.target.closest('input,textarea') && !document.querySelector('dialog.zoom[open]')) { const k = e.shiftKey && e.key === ' ' ? -1 : d; step(k, e, !e.repeat); snap(k, e); }
+    if (d && !e.target.closest('input,textarea') && !document.querySelector('dialog.zoom[open]')) { const k = e.shiftKey && e.key === ' ' ? -1 : d; if (!turnKey(k, e)) { step(k, e, !e.repeat); snap(k, e); } }
   });
   let ty = null;
   addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
@@ -537,7 +576,11 @@
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }), { rootMargin: '0px 0px -10% 0px' });
-  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+  // blocks with pictures start rising just before they scroll in, so the picture is there on arrival
+  const ioPic = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); ioPic.unobserve(e.target); }
+  }), { rootMargin: '0px 0px 15% 0px' });
+  document.querySelectorAll('.rv').forEach(el => (el.querySelector('img') ? ioPic : io).observe(el));
 
   /* ---------- 8. Plain pictures (.fig, covers) open large on click; click / Esc closes (native <dialog>) ---------- */
   let zoom = null;
@@ -699,4 +742,28 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.que
       }
     });
   });
+})();
+
+/* ---------- pictures: fetched ahead of the scroll ---------- */
+(function () {
+  if (navigator.connection && navigator.connection.saveData) return;
+  // once the first pictures are in, fetch the ones further down in page order (three at a time).
+  // Not on 'load': that also waits for every font file, several seconds on a first visit
+  const warm = () => {
+    const q = [...document.querySelectorAll('img[loading="lazy"]')];
+    const next = () => { const im = q.shift(); if (!im) return; im.loading = 'eager'; im.decode().then(next, next); };
+    next(); next(); next();
+  };
+  const first = [...document.querySelectorAll('img:not([loading="lazy"])')].map(im => im.decode().catch(() => {}));
+  Promise.race([Promise.all(first), new Promise(r => setTimeout(r, 2000))]).then(warm);
+  // pointing at a case study fetches its page and cover, so it opens at once
+  const seen = new Set();
+  addEventListener('pointerover', e => {
+    const a = e.target.closest && e.target.closest('a[href$=".html"]');
+    const m = a && a.getAttribute('href').match(/^(?:projects\/)?(banksalad|ezl|ikea|itda|kyobo|speechmate|teum)\.html$/);
+    if (!m || seen.has(m[1])) return;
+    seen.add(m[1]);
+    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.appendChild(l);
+    new Image().src = new URL('../assets/img/' + m[1] + '.webp', a.href).href;
+  }, { passive: true });
 })();
