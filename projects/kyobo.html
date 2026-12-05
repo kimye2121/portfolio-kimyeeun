@@ -47,7 +47,7 @@
     <dl class="cs-meta">
       <div><dt>기간</dt><dd>2024.09.10 – 2024.12.11</dd></div>
       <div><dt>팀</dt><dd>기획 2인</dd></div>
-      <div><dt>역할</dt><dd><span>기획 · 일정 조율 · 문서 제작</span><span>기법: 환경분석 · 벤치마킹 · 요구사항&nbsp;정의 · 정보구조도 · 플로우&nbsp;차트 · 화면설계 · 테스트&nbsp;케이스</span></dd></div>
+      <div><dt>역할</dt><dd><span>기획 · 문서 제작</span><span>기법: 환경분석 · 벤치마킹 · 요구사항&nbsp;정의 · 정보구조도 · 플로우&nbsp;차트 · 화면설계 · 테스트&nbsp;케이스</span></dd></div>
       <div><dt>산출물</dt><dd>요구사항정의서 · IA·기능정의서 · 화면설계서 · 테스트 케이스 등 7종</dd></div>
     </dl>
     <figure class="cs-cover"><img src="../assets/img/kyobo.webp" width="1920" height="1080" alt="교보문고 전자도서관 대표 이미지"></figure>
@@ -120,7 +120,7 @@
         <li><b>기준 먼저</b> — FO는 갤럭시 S23(360×780) 화면을 기준으로 상태 바·타이틀 바·콘텐츠·탭 바 네 영역을 나누고, 글자 크기 3단계(12·10·8pt)와 아이콘의 켜짐·꺼짐 색을 정했습니다. BO는 1920×1080 화면에 Header·GNB·LNB·콘텐츠·Footer 영역과 확인·선택지·시스템 팝업 형식을 정했습니다.</li>
         <li><b>번호로 짝 맞추기</b> — 화면마다 머리에 화면명·경로·Screen ID·작성자를 두고, 와이어프레임 요소에 초록 번호(1, 2…)와 세부 번호(1-a, 1-b…)를 달아 오른쪽 Description과 하나씩 맞췄습니다.</li>
         <li><b>상태와 이어지는 화면</b> — 누르면 바뀌는 상태는 옆에 따로 그리고, 스크롤로 이어지는 긴 화면은 ‘계속’ 표시로 다음 장에 이어 붙였습니다.</li>
-        <li><b>규모와 맡은 부분</b> — 사용자 화면(FO) 18개와 관리자 화면(BO) 29개를 그렸고, 저는 FO 전자도서관 홈과 BO 북마크 대시보드를 맡았습니다. BO는 이용자가 남긴 북마크 데이터를 운영자가 모아 보고 조회해, 서비스 개선과 마케팅에 쓸 수 있게 하는 데 초점을 두었습니다.</li>
+        <li><b>규모와 맡은 부분</b> — 사용자 화면(FO) 18개와 관리자 화면(BO) 29개를 그렸으며, 그중 FO 전자도서관 홈과 BO 북마크 대시보드를 맡았습니다. BO는 이용자가 남긴 북마크 데이터를 운영자가 모아 보고 조회해, 서비스 개선과 마케팅에 쓸 수 있게 하는 데 초점을 두었습니다.</li>
       </ul>
     </div>
     <div class="figs rv"><figure class="fig slide"><img src="../assets/img/kyobo-fo-guide.webp" width="1920" height="1080" alt="FO UI 가이드 — 아이콘 켜짐·꺼짐 색과 화면 설명 번호 규칙" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/kyobo-fo.webp" width="1920" height="1080" alt="FO 화면설계서 — 전자도서관 홈의 즐겨찾기·알림 동작 정의" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/kyobo-bo-guide.webp" width="1920" height="1080" alt="BO UI 가이드 — 화면 ID 기능 영역, 계속 표시, 팝업 형식" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/kyobo-bo.webp" width="1920" height="1080" alt="BO 화면설계서 — 북마크 대시보드 기간 설정" loading="lazy"></figure></div>
@@ -133,8 +133,8 @@
       <h2 class="statement">설계한 동작이 그대로 이어지는지, <br><em>테스트 케이스 39개</em>로 정의했습니다.</h2>
     </div>
     <div class="prose rv">
-      <p>전자도서관 메인 홈과 책장 화면을 범위로 잡아 단위 테스트 케이스 39개를 작성했습니다. 케이스마다 사전 조건, 테스트 절차, 기대 결과를 적었고, 제가 맡은 케이스에는 우선순위(P1~P3)도 매겼습니다.</p>
-      <p>저는 전자도서관 홈에서 도서관 선택, 검색, 도서 대출·예약, 내 서재 진입까지 22개를 맡아, 로그인 여부나 도서관 선택 이력 같은 사전 조건별로 기대 결과를 나눠 정의했습니다. 예를 들어 처음 들어온 사용자에게는 도서관을 고르라는 안내 팝업이, 이용 이력이 있는 사용자에게는 마지막으로 고른 도서관의 홈이 바로 열려야 합니다.</p>
+      <p>전자도서관 메인 홈과 책장 화면을 범위로 잡아 단위 테스트 케이스 39개를 작성했습니다. 케이스마다 사전 조건, 테스트 절차, 기대 결과를 적었고, 직접 맡은 케이스에는 우선순위(P1~P3)도 매겼습니다.</p>
+      <p>전자도서관 홈에서 도서관 선택, 검색, 도서 대출·예약, 내 서재 진입까지 22개를 맡아, 로그인 여부나 도서관 선택 이력 같은 사전 조건별로 기대 결과를 나눠 정의했습니다. 예를 들어 처음 들어온 사용자에게는 도서관을 고르라는 안내 팝업이, 이용 이력이 있는 사용자에게는 마지막으로 고른 도서관의 홈이 바로 열려야 합니다.</p>
     </div>
     <div class="figs one rv"><figure class="fig slide"><img src="../assets/img/kyobo-testcase.webp" width="1920" height="1080" alt="전자도서관 메인 화면 테스트 케이스" loading="lazy"></figure></div>
   </div>
@@ -146,7 +146,7 @@
       <h2 class="statement">사용자뿐 아니라 운영하는 사람의 화면까지</h2>
     </div>
     <div class="prose rv">
-      <p>관리자 관점의 BACK OFFICE를 설계하며, 서비스는 사용자 화면만으로 완성되지 않는다는 것을 배웠습니다. 회의 진행과 의견 조율, 일정 수립·관리를 맡으며 2인 기획 팀의 문서 흐름을 끝까지 책임졌습니다.</p>
+      <p>관리자 관점의 BACK OFFICE를 설계하며, 서비스는 사용자 화면만으로 완성되지 않는다는 것을 배웠습니다. 회의 진행과 의견 조율을 맡으며 2인 기획 팀의 문서 흐름을 끝까지 책임졌습니다.</p>
     </div>
   </div>
 </section>
