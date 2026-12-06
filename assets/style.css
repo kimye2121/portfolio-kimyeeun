@@ -193,7 +193,26 @@ main{overflow-x:clip}
 .facts li time{color:var(--ink-4);font-variant-numeric:tabular-nums}
 .facts li small{display:block;color:var(--ink-4);font-size:13.5px}
 .facts .skills{grid-column:1/-1}
-.facts .skills ul{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--s-7)}
+.facts .skills li{grid-template-columns:136px 1fr;align-items:baseline}
+.facts .skills li b{font-weight:600;color:var(--ink-2)}
+.facts .skills span{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.facts .skills i{font-style:normal;font-size:var(--tag-fs);font-weight:500;color:var(--ink-2);background:var(--bg-2);padding:var(--tag-y) var(--tag-x);border-radius:var(--pill)}
+/* program logos: Unity/Claude are single-colour SVGs painted in the brand colour via mask; the rest are full-colour pictures */
+.facts .skills i.lg{display:inline-flex;align-items:center;gap:6px}
+.facts .skills i.lg::before{content:"";width:14px;height:14px;flex:none}
+.lg-unity::before,.lg-claude::before{background:var(--lc);-webkit-mask:var(--lm) center/contain no-repeat;mask:var(--lm) center/contain no-repeat}
+.lg-unity{--lc:#222C37;--lm:url(img/logos/unity.svg)}
+.lg-claude{--lc:#D97757;--lm:url(img/logos/claude.svg)}
+.lg-figma::before{background:url(img/logos/figma.svg) center/contain no-repeat}
+.lg-word::before{background:url(img/logos/word.webp) center/contain no-repeat}
+.lg-powerpoint::before{background:url(img/logos/powerpoint.webp) center/contain no-repeat}
+.lg-excel::before{background:url(img/logos/excel.webp) center/contain no-repeat}
+.lg-notion::before{background:url(img/logos/notion.webp) center/contain no-repeat}
+.lg-chatgpt::before{background:url(img/logos/chatgpt.webp) center/contain no-repeat}
+.lg-gemini::before{background:url(img/logos/gemini.webp) center/contain no-repeat}
+.lg-stitch::before{background:url(img/logos/stitch.webp) center/contain no-repeat;border-radius:3px}
+.lg-flow::before{background:url(img/logos/flow.webp) center/contain no-repeat;border-radius:3px}
+.lg-antigravity::before{background:url(img/logos/antigravity.webp) center/contain no-repeat}
 .facts li b{color:var(--ink-4);font-weight:400}
 
 /* ============ Project cards ============ */
