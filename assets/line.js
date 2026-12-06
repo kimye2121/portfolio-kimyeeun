@@ -333,6 +333,19 @@
   const onStop = y => snapStops().some(o => Math.abs(o.y - y) < 12);
   const snapGlide = (to, v0 = null) => { const d = Math.abs(to - scrollY); if (d > 2) glide(to, Math.min(1100, 460 + d / innerHeight * 500), 'inout', true, v0); };
   // keys: move at once (no hand on a wheel to fight)
+  // Space / PageDown / PageUp inside a section taller than the screen (no section start to ride to): the browser's own page jump
+  // takes ~0.13s and looks like a cut; ride the same distance with the same easing as every other move
+  function pageStep(dir, e) {
+    if (!pinned.matches || e.defaultPrevented || e.target.closest('button,a,summary,select,[contenteditable]')) return;
+    if (performance.now() < glideUntil) { e.preventDefault(); return; }               // already riding: don't let the native jump pile on
+    const max = document.documentElement.scrollHeight - innerHeight, tops = snapStops().map(o => o.y);
+    // a section start within about a screen: land on it (never rides past one); otherwise show the next part of the long section
+    const near = dir > 0 ? tops.find(t => t > scrollY + 4) : tops.findLast(t => t < scrollY - 4);
+    const reach = near !== undefined && Math.abs(near - scrollY) <= innerHeight * 1.05;
+    const to = Math.max(0, Math.min(max, Math.round(reach ? near : scrollY + dir * innerHeight * 0.875)));
+    if (Math.abs(to - scrollY) < 40) return;                                           // a hop this small is the browser's job
+    e.preventDefault(); snapGlide(to); keyRide = glideId;
+  }
   function snap(dir, e) {
     if (!pinned.matches || e.defaultPrevented || performance.now() < glideUntil) return;
     const to = snapTarget(scrollY, dir, onStop(scrollY));
@@ -467,7 +480,7 @@
   }, { passive: true });
   addEventListener('keydown', e => {
     const d = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
-    if (d && !e.target.closest('input,textarea') && !document.querySelector('dialog.zoom[open]')) { const k = e.shiftKey && e.key === ' ' ? -1 : d; if (!turnKey(k, e)) { step(k, e, !e.repeat); snap(k, e); } }
+    if (d && !e.target.closest('input,textarea') && !document.querySelector('dialog.zoom[open]')) { const k = e.shiftKey && e.key === ' ' ? -1 : d; if (!turnKey(k, e)) { step(k, e, !e.repeat); snap(k, e); if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') pageStep(k, e); } }
   });
   let ty = null;
   addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
@@ -766,4 +779,25 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.que
     const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.appendChild(l);
     new Image().src = new URL('../assets/img/' + m[1] + '.webp', a.href).href;
   }, { passive: true });
+})();
+
+/* Projects: tell the CSS how much height is left under the circles, so a shorter window (browser not full screen) trims the pictures instead of cutting the cards */
+(function () {
+  const sec = document.getElementById('projects'), pin = sec && sec.querySelector('.proj-pin'), cards = sec && sec.querySelector('.cards');
+  if (!pin || !cards) return;
+  const mq = matchMedia('(min-width:900px) and (min-height:560px)');
+  const fit = () => {
+    if (!mq.matches) { sec.style.removeProperty('--avail'); cards.style.removeProperty('--ov-th'); return; }
+    const avail = Math.max(0, pin.clientHeight - cards.offsetTop - 24);
+    sec.style.setProperty('--avail', avail + 'px');
+    // overview: the three pictures get one shared height (the tallest text block decides how much is left for them)
+    if (cards.classList.contains('overview')) {
+      const th = cards.querySelector('.thumb'), bodies = [...cards.querySelectorAll('.body')];
+      const body = Math.max(...bodies.map(b => b.offsetHeight)), natural = th.offsetWidth * 602 / 1077;
+      cards.style.setProperty('--ov-th', Math.max(96, Math.min(natural, avail - body)) + 'px');
+    } else cards.style.removeProperty('--ov-th');
+  };
+  fit(); addEventListener('resize', fit, { passive: true });
+  new MutationObserver(fit).observe(cards, { attributes: true, attributeFilter: ['class'] });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
