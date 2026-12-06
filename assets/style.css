@@ -341,12 +341,14 @@ main{overflow-x:clip}
 /* case studies: a bit more air between blocks (statement → text → list → pictures) */
 .cs-sec .prose{margin-top:var(--s-6)}
 .cs-sec .prose li{margin:12px 0}
-.cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links{margin-top:var(--s-8)}
+.cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links,.cs-sec .figs + .prose,.cs-sec .stat-row + .prose,.cs-sec .cs-links + .prose{margin-top:var(--s-8)}
+.cs-sec .figs.tight{margin-top:var(--s-5)}   /* a picture group tucked under a related one (video + stills): same gap as inside the grid */
 .statement{font-size:clamp(26px,2.8vw,40px);font-weight:800;letter-spacing:-.035em;line-height:1.35;max-width:900px}
 .statement em{font-style:normal;color:var(--blue)}
 .prose{max-width:760px;margin-top:var(--s-5);color:var(--ink-2)}
 .cs-sec .prose,.cs-sec .dummy{max-width:800px}   /* case study body text */
 .prose p + p{margin-top:var(--s-4)}
+.prose ul + p{margin-top:var(--s-4)}   /* same gap after a list as before it */
 .prose ul{margin:var(--s-4) 0 0 1.1em}
 .prose li{margin:var(--s-2) 0}
 .figs{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s-5);margin-top:var(--s-7)}
@@ -590,7 +592,8 @@ main{overflow-x:clip}
   .statement{font-size:clamp(22px,6.6vw,26px);text-wrap:balance}
   .statement br{display:none}   /* desktop line breaks leave one-word lines on a phone: let it wrap evenly */
   .figs{gap:var(--s-4);margin-top:var(--s-6)}
-  .cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links{margin-top:var(--s-7)}
+  .cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links,.cs-sec .figs + .prose,.cs-sec .stat-row + .prose,.cs-sec .cs-links + .prose{margin-top:var(--s-7)}
+  .cs-sec .figs.tight{margin-top:var(--s-4)}
   .cs-sec .prose{margin-top:var(--s-5)}
   .cs-sec{padding-bottom:var(--s-7)}   /* phones: keep the gap between sections modest */
   /* a zoomed slide is too small at screen width: show it tall and swipe sideways */
@@ -733,7 +736,7 @@ html:has(dialog.zoom[open]){overflow:hidden}
 }
 @media (min-width:900px) and (min-height:560px) and (max-height:820px){   /* laptops: tighter gaps so a section's start fits */
   .sec-head{margin-bottom:var(--s-6)}
-  .cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links{margin-top:var(--s-6)}
+  .cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links,.cs-sec .figs + .prose,.cs-sec .stat-row + .prose,.cs-sec .cs-links + .prose{margin-top:var(--s-6)}
   .cs-sec .prose{margin-top:var(--s-5)}
   .statement{font-size:clamp(26px,min(2.8vw,4.6vh),40px)}
 }
