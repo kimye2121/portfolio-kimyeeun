@@ -303,8 +303,10 @@ main{overflow-x:clip}
 .doc.soon::after{content:"준비 중";font-size:12px;font-weight:600;color:var(--ink-4);background:var(--bg-2);padding:2px var(--s-2);border-radius:var(--pill)}
 
 /* ============ Case study pages ============ */
-.cs-hero{padding:var(--sec-y) 0 var(--sec-b);position:relative}
-.cs-hero::before{content:"";position:absolute;inset:0;background:var(--bg-2);clip-path:polygon(0 0,62% 0,84% 100%,0 100%);z-index:0}
+.cs-hero{padding:var(--sec-y) 0 var(--s-7);position:relative}
+.cs-sum{padding:0 0 var(--sec-b)}
+.cs-sum .cs-meta{margin-top:0}
+.cs-sum .summary{margin-top:var(--s-7)}
 .cs-hero .wrap{z-index:2}
 .back{display:inline-flex;gap:var(--s-2);color:var(--ink-3);font-size:15px;font-weight:500;margin-bottom:var(--s-6)}
 @media (hover:hover){.back:hover{color:var(--blue)}}
@@ -312,16 +314,24 @@ main{overflow-x:clip}
 .cs-title small{font-size:.42em;font-weight:700;color:var(--ink-2);letter-spacing:-.02em;margin-left:var(--s-2)}
 .cs-sub{font-size:clamp(18px,1.6vw,22px);color:var(--ink-2);font-weight:600}
 .cs-tagline{color:var(--ink-3);margin-top:8px;max-width:640px}
-.cs-cover{margin-top:var(--s-7);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-cover)}
-.cs-cover{width:fit-content;max-width:100%}
-.cs-cover img{width:auto;max-width:100%;height:auto}   /* shown at most at the file's own size: never scaled up */
+.cs-cover{margin-top:var(--s-7);width:fit-content;max-width:100%;position:relative}
+.cs-cover::before{content:"";position:absolute;left:-100vw;right:-100vw;top:-4000px;bottom:100%;background:var(--bg-2);z-index:-1}
+.cs-cover::after{content:"";position:absolute;left:calc(50% - 50vw);right:calc(50% - 50vw);top:0;bottom:65%;background:var(--bg-2);z-index:-1;clip-path:polygon(0 0,100% 0,100% 100%)}   /* grey block: from the top of the page down to the middle of the cover picture */
+.cs-cover img{width:auto;max-width:100%;height:auto;border-radius:var(--radius);box-shadow:var(--shadow-cover)}   /* shown at most at the file's own size: never scaled up */
 .cs-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-5);margin-top:var(--s-7)}
 .cs-meta div{border-top:2px solid var(--ink);padding-top:var(--s-3)}
 .cs-meta dt{font-size:13px;color:var(--ink-4);font-weight:600;letter-spacing:.04em;margin-bottom:var(--s-2)}
 .cs-meta dd{font-size:16px;color:var(--ink-2)}
 .cs-meta dd span{display:block}
 .cs-meta dd span+span{margin-top:var(--s-3)}
-.cs-meta div:last-child:nth-child(3){grid-column:span 2}   /* no award column: 역할 takes the empty fourth cell */
+.cs-meta .m-role{grid-column:span 2}
+.cs-meta .m-wide{grid-column:1/-1;border-top:1px solid var(--rule)}
+.cs-meta .m-half{grid-column:span 2;border-top:1px solid var(--rule)}   /* two short blocks share the second row */
+.cs-meta .m-half dd.list{flex-direction:column;gap:var(--s-1)}                /* skills, awards, deliverables: a full-width line under the first row */
+.cs-meta dd.tags{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.cs-meta dd.tags i{font-style:normal;font-size:14px;font-weight:500;color:var(--ink-2);background:var(--surface);border:1px solid var(--rule);padding:var(--s-1) var(--s-3);border-radius:var(--pill)}
+.cs-meta dd.list{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-5)}
+.cs-meta dd.list span+span{margin-top:0}
 .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5);margin-top:var(--s-7)}
 .summary div{background:var(--surface);border-radius:var(--radius-md);padding:var(--s-5);box-shadow:var(--shadow-2)}
 .summary b{color:var(--blue);font-weight:600;font-size:14px;display:block;margin-bottom:var(--s-2)}
@@ -458,6 +468,7 @@ main{overflow-x:clip}
 @media (max-width:1080px){
   .cards{grid-template-columns:1fr 1fr}
   .cs-meta{grid-template-columns:1fr 1fr}
+  .cs-meta .m-half{grid-column:span 1}
 }
 @media (max-width:760px){
   :root{--gutter:52px;--node-x:20px;--side:20px;--sec-y:120px;--sec-b:24px}
@@ -489,8 +500,12 @@ main{overflow-x:clip}
   .facts li{grid-template-columns:1fr;gap:2px}
   .facts>:nth-child(n){grid-column:auto;grid-row:auto}   /* phone: back to one column in source order */
   /* phone: shorter blocks instead of one long stack; text sizes stay */
-  .cs-meta{grid-template-columns:1fr 1fr;gap:var(--s-4);margin-top:var(--s-6)}
+  .cs-hero{padding-bottom:var(--s-6)}
+  .cs-meta{grid-template-columns:1fr 1fr;gap:var(--s-4);margin-top:0}
   .cs-meta div:nth-child(n+3){grid-column:1/-1}
+  .cs-meta dd.tags{gap:var(--s-1)}
+  .cs-meta dd.tags i{font-size:13px;padding:2px var(--s-2)}
+  .cs-meta dd.list{gap:var(--s-1)}
   .cs-meta div{padding-top:var(--s-3)}
   .summary{gap:var(--s-3);margin-top:var(--s-6)}
   .summary div{display:grid;grid-template-columns:72px 1fr;gap:var(--s-3);align-items:baseline;padding:var(--s-4)}
@@ -499,7 +514,6 @@ main{overflow-x:clip}
   .stat-row{gap:var(--s-3)}
   .stat{flex:1 1 calc(50% - var(--s-3));min-width:0;padding:var(--s-4)}
   .stat b{font-size:34px}
-  .cs-hero::before{clip-path:polygon(0 0,100% 0,100% 40%,0 60%)}
   .node{width:22px;height:22px}
   .node.lg{width:44px;height:44px}
   .next .node.lg{width:32px;height:32px}
