@@ -716,7 +716,15 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
   b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', list.id);
   b.innerHTML = h.innerHTML + ' <small>' + list.children.length + '</small>';
   h.replaceChildren(b);
-  b.addEventListener('click', () => b.setAttribute('aria-expanded', String(box.classList.toggle('open'))));
+  // the list's height goes from its measured size to 0 (or back), then rests at auto so it follows width changes
+  list.addEventListener('transitionend', e => { if (e.target === list && e.propertyName === 'height' && box.classList.contains('open')) list.style.setProperty('--h', 'auto'); });
+  b.addEventListener('click', () => {
+    const open = !box.classList.contains('open');
+    list.style.setProperty('--h', list.scrollHeight + 'px');            // from auto to a number, so the height can move
+    if (open) { box.classList.add('open'); }
+    else { void list.offsetHeight; list.style.setProperty('--h', '0px'); box.classList.remove('open'); }
+    b.setAttribute('aria-expanded', String(open));
+  });
 });
 
 /* File downloads: show progress on the link and ignore extra clicks until it is done */

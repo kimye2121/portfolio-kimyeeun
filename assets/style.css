@@ -579,8 +579,11 @@ main{overflow-x:clip}
   .fact-toggle small{display:inline;color:var(--ink-4);font-size:13px;font-weight:600}
   .fact-toggle::after{content:"▾";margin-left:auto;transition:transform .2s var(--ease)}
   .facts>.open .fact-toggle::after{transform:rotate(180deg)}
-  .facts>div:not(.open)>ul{display:none}
-  .facts>div.open>ul{margin-bottom:var(--s-4)}
+  /* folding slides: the height goes between 0 and the list's own height (line.js sets --h), the rows fade in with it */
+  .facts>div>ul{height:var(--h,0px);overflow:hidden;opacity:0;visibility:hidden;margin-bottom:0;
+    transition:height .4s var(--ease),margin-bottom .4s var(--ease),opacity .3s var(--ease),visibility 0s linear .4s}
+  .facts>div.open>ul{opacity:1;visibility:visible;margin-bottom:var(--s-4);transition:height .4s var(--ease),margin-bottom .4s var(--ease),opacity .3s var(--ease) .08s,visibility 0s}
+  .facts>div>ul>li:first-child{border-top:0}   /* no line right under the heading */
   .facts>div:last-child{border-bottom:1px solid var(--rule)}
   /* archive: a small square picture on the left, title · period · text on the right */
   .arc{grid-template-columns:64px 1fr;gap:0 var(--s-4);padding:var(--s-5) 0}
