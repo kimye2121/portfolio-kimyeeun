@@ -198,6 +198,8 @@ main{overflow-x:clip}
 .facts .skills{grid-column:1/-1}
 .facts .skills li{align-items:baseline}
 .facts .skills li b{font-weight:600;color:var(--ink-2)}
+.fact-toggle{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:default}   /* a plain heading on wider screens; a fold toggle on phones */
+.fact-toggle small{display:none}
 .facts .skills span{display:flex;flex-wrap:wrap;gap:var(--s-2)}
 .facts .skills i{font-style:normal;font-size:var(--tag-fs);font-weight:500;color:var(--ink-2);background:var(--bg-2);padding:var(--tag-y) var(--tag-x);border-radius:var(--pill)}
 /* program logos: Unity/Claude are single-colour SVGs painted in the brand colour via mask; the rest are full-colour pictures */
@@ -425,6 +427,10 @@ main{overflow-x:clip}
 .doc-menu .menu a[target="_blank"]::after{content:"↗"}   /* outside links open in a new tab, not a download */
 @media (hover:hover){.doc-menu .menu a:hover{background:var(--blue-50);color:var(--blue)}}
 .doc-menu .menu a.busy{cursor:progress;color:var(--blue);background:linear-gradient(90deg,var(--blue-50) var(--p,0%),transparent 0)}
+/* phone: one "자료 다운로드" button in place of several download buttons (built by line.js) */
+.dl-all{display:none}
+.doc-menu .menu .soon{display:block;padding:var(--s-3) var(--s-4);font-weight:600;font-size:15px;color:var(--ink-4)}
+.doc-menu .menu .soon small{display:block;font-weight:500;font-size:13px}
 .stat-row{display:flex;flex-wrap:wrap;gap:var(--s-4);margin-top:var(--s-7)}
 .stat{background:var(--surface);border-radius:var(--radius-md);padding:var(--s-5);min-width:200px;box-shadow:var(--shadow-2)}
 .stat b{display:block;font-size:44px;font-weight:800;letter-spacing:-.04em;color:var(--blue);line-height:1.1}
@@ -566,24 +572,34 @@ main{overflow-x:clip}
   .facts li time{font-size:13px;letter-spacing:0}
   .facts li small{margin-top:2px;font-size:12px;line-height:1.45;letter-spacing:-.015em}
   .facts .skills li{grid-template-columns:64px 1fr;gap:var(--s-3);align-items:baseline}
-  /* archive: picture left, then title · period · text stacked (no third column squeezing the title) */
-  .arc{grid-template-columns:72px 1fr;gap:var(--s-1) var(--s-4);padding:var(--s-5) 0}
-  .arc .arc-thumb{grid-row:1/span 5}
+  /* About lists fold on phones: tap a heading to open its list (line.js) */
+  .facts{gap:0}
+  .facts h3{margin:0}
+  .fact-toggle{display:flex;align-items:center;gap:var(--s-2);width:100%;min-height:56px;border-top:1px solid var(--rule);cursor:pointer}
+  .fact-toggle small{display:inline;color:var(--ink-4);font-size:13px;font-weight:600}
+  .fact-toggle::after{content:"▾";margin-left:auto;transition:transform .2s var(--ease)}
+  .facts>.open .fact-toggle::after{transform:rotate(180deg)}
+  .facts>div:not(.open)>ul{display:none}
+  .facts>div.open>ul{margin-bottom:var(--s-4)}
+  .facts>div:last-child{border-bottom:1px solid var(--rule)}
+  /* archive: a small square picture on the left, title · period · text on the right */
+  .arc{grid-template-columns:64px 1fr;gap:0 var(--s-4);padding:var(--s-5) 0}
+  .arc .arc-thumb{grid-column:1;grid-row:1/span 5}
   .arc .period{grid-column:2;align-self:start;order:-1}
-  .arc p,.arc .tags{grid-column:2}
+  .arc h3,.arc p,.arc .tags{grid-column:2}
+  /* period 16 + title 24 + one line of text 24 = the picture's 64px: the three lines sit exactly beside it */
+  .arc .period{line-height:16px}
+  .arc h3,.arc p{line-height:24px}
+  .arc .tags{margin-top:var(--s-2)}
   .arc .arc-thumb[data-size]::after{content:none}
-  /* archive swipe (line.js): no picture in the row until you swipe right → left; then it slides in from the right,
-     see-through, the row's full height. Let go far enough → the document opens; otherwise it springs back */
-  .arc{grid-template-columns:1fr;position:relative;overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-  .arc .period,.arc p,.arc .tags,.arc h3{grid-column:1}
-  .arc .arc-thumb{position:absolute;top:0;right:0;bottom:0;width:var(--sw,0px);aspect-ratio:auto;grid-row:auto;padding:0;border:0;border-radius:0;
-    opacity:.55;pointer-events:none;white-space:nowrap;font-size:12px;transition:width .35s var(--ease),opacity .2s}
-  .arc > :not(.arc-thumb){transform:translateX(calc(var(--sw,0px) * -.25));transition:transform .35s var(--ease)}
-  .arc.swiping .arc-thumb,.arc.swiping > :not(.arc-thumb){transition:none}
-  .arc.go .arc-thumb{opacity:.85}
   /* contact: one button per row, full width */
   .contact-links{flex-direction:column;align-items:stretch;margin-top:var(--s-6)}
   .contact-links .btn{justify-content:center}
+  .has-dl-all > :not(.dl-all){display:none}
+  .has-dl-all > .dl-all{display:block;flex:1 1 100%;width:100%}
+  .dl-all > summary{display:flex;justify-content:center;width:100%}
+  .dl-all > summary::after,.dl-all[open] > summary{color:var(--on-blue)}
+  .dl-all .menu{left:0;right:0;width:auto;min-width:0;max-width:none}
   .profile img{width:104px;height:104px}
   /* case pages */
   .cs-hero{padding-top:calc(64px + var(--s-5))}

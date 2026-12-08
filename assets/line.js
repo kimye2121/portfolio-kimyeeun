@@ -446,7 +446,7 @@
     const cap = projCap();
     if (cap && Math.abs(y - gStartY) <= cap.reach) {
       const n = cap.k + gDir;
-      if (gFlickOn === null && Math.abs(y - gStartY) < (gRode ? cap.reach / 2 : 48)) { to = cap.base; capped = true; }   // a mere brush: stay
+      if (gFlickOn === null && Math.abs(y - gStartY) < (gRode ? cap.reach / 2 : 80)) { to = cap.base; capped = true; }   // a mere brush (under 80px; a mouse notch is ~100px): stay
       else if (n >= 0 && n < stops()) { to = stepTop(n); capped = true; }
       else if (n < 0 && mg) { to = 0; capped = true; }
     }
@@ -670,51 +670,54 @@
     const loaded = () => { if (put !== null && Math.abs(scrollY - put) < 2) jump(); done(); };   // pictures/fonts in: put it back once more, unless the hand has moved on
     if (document.readyState === 'complete') loaded(); else addEventListener('load', () => setTimeout(loaded, 0));
   }
-  /* phone: Archive rows swipe right → left. The picture slides in from the right, see-through, the row's full height.
-     Swipe far (past ~45% of the row) and let go → the document opens; let go before that → the row springs back as it was. */
-  const phoneW = matchMedia('(max-width:760px)');
-  document.querySelectorAll('.arc').forEach(a => {
-    let x0 = 0, y0 = 0, id = null, axis = null, dx = 0;
-    const far = () => dx > a.offsetWidth * 0.45;
-    const set = v => { dx = v; a.style.setProperty('--sw', v + 'px'); a.classList.toggle('go', far()); };
-    a.addEventListener('pointerdown', e => {
-      if (!phoneW.matches || e.button > 0) return;
-      x0 = e.clientX; y0 = e.clientY; id = e.pointerId; axis = null; dx = 0;
-    });
-    a.addEventListener('pointermove', e => {
-      if (e.pointerId !== id) return;
-      const mx = e.clientX - x0, my = e.clientY - y0;
-      if (!axis) {
-        if (Math.hypot(mx, my) < 8) return;
-        axis = Math.abs(mx) > Math.abs(my) && mx < 0 ? 'x' : 'y';    // only a leftward sideways move is a swipe
-        if (axis === 'y') { id = null; return; }                         // up/down: plain scrolling
-        try { a.setPointerCapture(id); } catch (err) {}
-        a.classList.add('swiping');
-      }
-      set(Math.max(0, -mx));
-    });
-    const end = e => {
-      if (e.pointerId !== id) return;
-      id = null;
-      if (axis !== 'x') return;
-      a.classList.remove('swiping');
-      a.dataset.swiped = '1'; setTimeout(() => delete a.dataset.swiped, 400);   // the tap that ends a swipe is not a click
-      if (e.type === 'pointerup' && far()) {
-        const w = window.open(a.href, a.target || '_self', 'noopener');
-        if (!w && a.target === '_blank') location.href = a.href;
-      }
-      set(0);                                                             // back to how it was (also after opening)
-    };
-    a.addEventListener('pointerup', end);
-    a.addEventListener('pointercancel', end);
-    a.addEventListener('click', e => { if (a.dataset.swiped) { e.preventDefault(); e.stopPropagation(); } }, true);
-    a.addEventListener('dragstart', e => { if (phoneW.matches) e.preventDefault(); });
-  });
 })();
 
 /* "기타 자료" list: closes when you click elsewhere or press Esc */
 document.addEventListener('click', e => document.querySelectorAll('details.doc-menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('details.doc-menu[open]').forEach(d => { d.open = false; d.querySelector('summary').focus(); }); });
+
+/* Phone: several download buttons in one place → one "자료 다운로드" button that opens the list of them.
+   The list is built from the buttons themselves (CSS shows it only on phones and hides the buttons there). */
+document.querySelectorAll('.hero-docs, .contact-links, .cs-links').forEach(box => {
+  const own = [...box.children];
+  if (own.length < 2 || !box.querySelector('a[download]')) return;       // one button, or outside links only: leave as is
+  const li = [];
+  const entry = (title, note, src, soon) => {
+    const el = document.createElement(soon ? 'span' : 'a');
+    if (!soon) { for (const k of ['href', 'download', 'target', 'rel']) if (src.hasAttribute(k)) el.setAttribute(k, src.getAttribute(k)); }
+    else el.className = 'soon';
+    el.textContent = title;
+    if (note) { const s = document.createElement('small'); s.textContent = note; el.appendChild(s); }
+    const item = document.createElement('li'); item.appendChild(el); li.push(item);
+  };
+  own.forEach(el => {
+    if (el.matches('details.doc-menu')) { el.querySelectorAll('.menu li').forEach(x => li.push(x.cloneNode(true))); return; }
+    const small = el.querySelector('small');
+    let title = [...el.childNodes].filter(n => n !== small).map(n => n.textContent).join('').replace(/[↓↗]/g, '').trim();
+    const soon = el.classList.contains('soon'), pdf = / PDF$/.test(title);
+    if (pdf) title = title.replace(/ PDF$/, '');                         // "이력서 PDF ↓ 2MB" → 이력서 / PDF 2MB, like the other list items
+    entry(title, [pdf ? 'PDF' : '', soon ? '준비 중' : (small ? small.textContent.trim() : '')].filter(Boolean).join(soon ? ' · ' : ' '), el, soon);
+  });
+  const d = document.createElement('details');
+  d.className = 'doc-menu dl-all';
+  d.innerHTML = '<summary class="btn primary">자료 다운로드 <small>' + li.length + '개</small></summary><ul class="menu"></ul>';
+  li.forEach(x => d.lastElementChild.appendChild(x));
+  box.classList.add('has-dl-all');
+  box.appendChild(d);
+});
+
+/* Phone: About lists (학력, 수상, …) start folded; the heading is a toggle. Wider screens show them open (CSS). */
+document.querySelectorAll('.facts > div').forEach((box, i) => {
+  const h = box.querySelector('h3'), list = box.querySelector('ul');
+  if (!h || !list) return;
+  list.id = list.id || 'fact-list-' + i;
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'fact-toggle';
+  b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', list.id);
+  b.innerHTML = h.innerHTML + ' <small>' + list.children.length + '</small>';
+  h.replaceChildren(b);
+  b.addEventListener('click', () => b.setAttribute('aria-expanded', String(box.classList.toggle('open'))));
+});
 
 /* File downloads: show progress on the link and ignore extra clicks until it is done */
 (function () {
