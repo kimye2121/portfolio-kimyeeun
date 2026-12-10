@@ -322,7 +322,7 @@ main{overflow-x:clip}
 .cs-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-5);margin-top:var(--s-7)}
 .cs-meta div{border-top:2px solid var(--ink);padding-top:var(--s-3)}
 .cs-meta dt{font-size:13px;color:var(--ink-4);font-weight:600;letter-spacing:.04em;margin-bottom:var(--s-2)}
-.cs-meta dd{font-size:16px;color:var(--ink-2)}
+.cs-meta dd{font-size:16px;color:var(--ink-2);line-height:1.45}
 .cs-meta dd span{display:block}
 .cs-meta dd span+span{margin-top:var(--s-3)}
 .cs-meta .m-role{grid-column:span 2}
@@ -433,7 +433,7 @@ main{overflow-x:clip}
 .stat-row{display:flex;flex-wrap:wrap;gap:var(--s-4);margin-top:var(--s-7)}
 .stat{background:var(--surface);border-radius:var(--radius-md);padding:var(--s-5);min-width:200px;box-shadow:var(--shadow-2)}
 .stat b{display:block;font-size:44px;font-weight:800;letter-spacing:-.04em;color:var(--blue);line-height:1.1}
-.stat span{color:var(--ink-3);font-size:15px}
+.stat span{display:block;margin-top:var(--s-2);color:var(--ink-3);font-size:15px;line-height:1.45}
 /* placeholder for text that is still to come: says what will go here, shows skeleton lines, invents nothing */
 .dummy{margin-top:var(--s-5);max-width:760px;padding:var(--s-5);border:1.5px dashed var(--line-dash);border-radius:var(--radius-md);background:var(--bg)}
 .dummy p{margin-top:var(--s-3);color:var(--ink-3);font-size:15px}
