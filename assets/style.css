@@ -22,7 +22,7 @@
   --ring:rgba(55,107,255,.12);
   --wash:rgba(55,107,255,.05);       /* faint blue hatch on image placeholders */
   --bg-clear:rgba(252,252,253,0);    /* top bar at rest */
-  --bg-glass:rgba(252,252,253,.82);  /* top bar once scrolled */
+  --bg-glass:var(--bg);  /* top bar once scrolled: solid, nothing shows through it */
   --shadow-1:0 1px 2px rgba(16,24,40,.04),0 8px 28px rgba(16,24,40,.05);    /* cards, project panel */
   --shadow-hover:0 2px 4px rgba(16,24,40,.05),0 22px 48px rgba(55,107,255,.14);
   --shadow-2:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.04);    /* small boxes: summary, stat */
@@ -123,7 +123,7 @@ main{overflow-x:clip}
   background:var(--bg-clear);backdrop-filter:blur(0);
   transition:background .3s,backdrop-filter .3s,box-shadow .3s;
 }
-.top.scrolled{background:var(--bg-glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--rule)}
+.top.scrolled{background:var(--bg-glass);box-shadow:0 1px 0 var(--rule)}
 .top .wrap{display:flex;justify-content:space-between;align-items:center;width:100%;padding-left:var(--side)}
 .brand{font-weight:800;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:var(--s-2)}
 .nav{display:flex;gap:var(--s-5);font-size:15px;color:var(--ink-3);font-weight:500}

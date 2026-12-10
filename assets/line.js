@@ -187,6 +187,7 @@
   let active = -2;   // -2: nothing applied yet · -1: arriving (first project shown, closed)
   let busyUntil = 0, keyRide = -1;   // keyRide: the ride under way was started by a key or a dot
   let hold = null;   // while one wheel gesture is under way: the only cards it may reach (see projCap)
+  let aim = null;    // the card a wheel gesture is heading to: shown at once, not when the (invisible) scroll gets half-way there
   function projUpdate() {
     if (!proj) return;
     if (!pinned.matches) { cards.forEach(c => c.classList.remove('active', 'shown', 'past')); active = -2; return; }
@@ -195,6 +196,7 @@
     const p = Math.min(1, Math.max(0, (scrollY - stepStart()) / stepSpan()));
     let i = Math.min(stops() - 1, Math.floor(p * stops()));
     if (hold && performance.now() < hold.until && Math.abs(scrollY - hold.y) <= hold.reach) i = Math.min(hold.hi, Math.max(hold.lo, i));   // no flash of a card the page will come back from
+    if (aim) { if (performance.now() >= aim.until || (i - aim.i) * aim.dir >= 0) aim = null; else i = aim.i; }
     setActive(i);
   }
   function setActive(i) {
@@ -215,7 +217,7 @@
   const stepSpan = () => proj.offsetHeight - innerHeight - intro();
   const stops = () => cards.length + 1;                                         // three projects + the overview
   const stepTop = k => stepStart() + (k + 0.5) / stops() * stepSpan();
-  const goTo = k => { busyUntil = performance.now() + 750; setActive(k); glide(stepTop(k), Math.min(1100, 460 + Math.abs(stepTop(k) - scrollY) / innerHeight * 500), 'inout', true); keyRide = glideId; };
+  const goTo = k => { aim = null; busyUntil = performance.now() + 750; setActive(k); glide(stepTop(k), Math.min(1100, 460 + Math.abs(stepTop(k) - scrollY) / innerHeight * 500), 'inout', true); keyRide = glideId; };
   projSteps.forEach((s, k) => s.addEventListener('click', () => goTo(k)));
   let held = false;
   // from the cover, one gesture (or a click) winds the whole turn by itself, quickly, to the first project;
@@ -233,7 +235,7 @@
     if (dur === undefined) dur = turnDur(Math.abs(to - from));   // click / key / swipe on the cover: longer way = longer ride, never a jump
     if (reduce) dur = 0;
     glideUntil = t0 + dur + 150; glideSnap = isSnap; glideTo = to; glideFrom = from; glideAdd = add;
-    let hand = 0, last = from;
+    let hand = 0, last = from, path = from;
     html.style.scrollBehavior = 'auto';
     let ease = EASE[kind];
     if (v0 !== null && to !== from) {
@@ -246,9 +248,13 @@
       if (id !== glideId) { if (performance.now() >= glideUntil) html.style.scrollBehavior = ''; return; }
       const v = dur ? Math.min(1, Math.max(0, now - t0) / dur) : 1;   // a frame's timestamp can be a little before t0: never step back
       let y = from + (to - from) * ease(v), done = v >= 1;
+      const inc = y - path; path = y;
       if (add) {
         hand += (scrollY - last) * (add === true ? 1 : add);   // a number below 1 = the hand speeds the ride up less
         y += hand;
+        // the hand's notch has already moved the page: never pull it back (it shook up and down on every notch).
+        // Keep going the same way, slower, until the ride has caught up.
+        if ((y - scrollY - inc / 2) * (to - from) < 0) y = scrollY + inc / 2;
         if ((y - to) * (to - from) >= 0) { y = (scrollY - to) * (to - from) > 0 ? scrollY : to; done = true; glideUntil = 0; }   // there (or the hand already went past)
       }
       scrollTo(0, y); last = scrollY;
@@ -258,7 +264,7 @@
   }
   // a newer input (opposite key, menu click) wins: drop the ride and whatever stop was still pending
   function stopRide() {
-    glideId++; glideUntil = busyUntil = 0; clearTimeout(gTimer); gDir = 0;
+    glideId++; glideUntil = busyUntil = 0; clearTimeout(gTimer); gDir = 0; aim = null;
     document.documentElement.style.scrollBehavior = '';
   }
   // an arrow key against a moving ride turns it round, to the stop before where it was heading
@@ -371,6 +377,7 @@
     const turned = against, fresh = newRun || turned;
     const from = turned ? gBackFrom ?? scrollY : restY;
     if (turned) gBack = 0;
+    if (aim && dir !== aim.dir) aim = null;
     if (tNow < glideUntil && keyRide === glideId && Math.sign(glideTo - glideFrom) === -dir) {   // the wheel against a key's ride: turn it round, like the opposite key
       const to = snapTarget(glideTo, dir, true) ?? glideFrom, d = Math.abs(to - scrollY);
       stopRide();
@@ -431,7 +438,7 @@
     const base = gFlickOn !== null ? gFlickOn : gStartOnStop ? gStartY : null;       // a separate flick during the ease counts on from where it was heading
     if (base === null) return null;
     const k = [...Array(stops()).keys()].find(i => Math.abs(stepTop(i) - base) < 12);
-    return k === undefined ? null : { k, base, reach: stepSpan() / stops() * 2.7 };
+    return k === undefined ? null : { k, base, reach: stepSpan() / stops() * 2.4 };
   }
   function settle() {
     if (gOwned || !gDir || performance.now() < glideUntil) return;
@@ -463,6 +470,8 @@
     const turn = proj && pinned.matches && mg && Math.min(y, to) < stepStart() - 2;
     // never start from a standstill (a stop, then a slow start, reads as a stutter): at least the ride's average speed
     const d = Math.abs(to - y), dur = turn ? turnDur(d) : Math.min(1100, 460 + d / innerHeight * 500);
+    const k = capped && !back ? [...Array(stops()).keys()].find(i => Math.abs(stepTop(i) - to) < 12) : undefined;
+    if (k !== undefined && y >= stepStart() - 2 && (k - active) * gDir > 0) { aim = { i: k, dir: gDir, until: performance.now() + dur + 300 }; setActive(k); }
     glide(to, dur, 'inout', true, back ? null : gDir * Math.min(1.5 * d / dur, Math.max(Math.abs(Math.sign(v0) === gDir ? v0 : 0), d / dur)));   // carry the hand on, but no faster than 1.5× the average
   }
   let sPrev = { t: 0, y: 0 }, sCur = { t: 0, y: 0 }, restY = scrollY;
