@@ -354,6 +354,21 @@ main{overflow-x:clip}
 .prose li{margin:var(--s-2) 0}
 .figs{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s-5);margin-top:var(--s-7)}
 .figs.one{grid-template-columns:1fr}
+/* one change per card: what changed on the left, old screen → new screen on the right */
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px) var(--s-7) minmax(0,280px);align-items:center;column-gap:var(--s-3);margin-top:var(--s-5);padding:var(--s-7);background:var(--bg-2);border-radius:var(--radius);word-break:keep-all}
+.cmp-text{padding-right:var(--s-5)}
+.cmp-label{display:block;margin-bottom:var(--s-2);color:var(--blue);font-weight:700;font-size:15px}
+.cmp h3{font-size:24px;line-height:1.35}
+.cmp p{margin-top:var(--s-4);color:var(--ink-3)}
+.cmp p.now{margin-top:var(--s-2);color:var(--ink)}
+.cmp p b{margin-right:var(--s-1)}
+.cmp p.now b{color:var(--blue)}
+.cmp .fig{margin:0}
+.cmp .fig img{aspect-ratio:auto 421/905}
+.cmp figcaption{margin:0 0 var(--s-3);text-align:center;font-weight:700;font-size:15px;color:var(--ink-3)}
+.cmp .after figcaption{color:var(--blue)}
+.cmp-arrow{text-align:center;font-size:32px;color:var(--blue)}
+@media (max-width:900px){.cmp{grid-template-columns:minmax(0,1fr) var(--s-5) minmax(0,1fr);column-gap:var(--s-1);padding:var(--s-5) var(--s-3)}.cmp-text{grid-column:1/-1;padding:0;margin-bottom:var(--s-5)}.cmp h3{font-size:19px}.cmp-arrow{font-size:20px}}
 .ph-img{
   aspect-ratio:16/10;border-radius:var(--radius-md);background:
    repeating-linear-gradient(135deg,transparent 0 14px,var(--wash) 14px 15px),var(--bg-2);
@@ -614,9 +629,6 @@ main{overflow-x:clip}
   .cs-sec .figs.tight{margin-top:var(--s-4)}
   .cs-sec .prose{margin-top:var(--s-5)}
   .cs-sec{padding-bottom:var(--s-7)}   /* phones: keep the gap between sections modest */
-  /* a zoomed slide is too small at screen width: show it tall and swipe sideways */
-  dialog.zoom.pan[open]{width:100vw;height:100vh;overflow:auto;display:flex}
-  dialog.zoom.pan img{max-width:none;max-height:none;height:70vh;margin:auto;border-radius:0}
   .others{gap:var(--s-4)}
 }
 @media (prefers-reduced-motion:reduce){
@@ -739,7 +751,18 @@ dialog.zoom[open]{position:fixed;inset:0;margin:auto;width:fit-content;height:fi
 dialog.zoom .zoom-x{position:fixed;top:var(--s-4);right:var(--s-4);width:44px;height:44px;border-radius:var(--pill);border:0;background:var(--surface);color:var(--ink);font-size:24px;line-height:1;cursor:pointer;box-shadow:var(--shadow-2)}
 @media (hover:hover){dialog.zoom .zoom-x:hover{background:var(--bg-2)}}
 dialog.zoom::backdrop{background:color-mix(in srgb,var(--ink) 82%,transparent)}
-dialog.zoom img{display:block;max-width:94vw;max-height:92vh;width:auto;height:auto;border-radius:var(--radius-sm);cursor:zoom-out}
+dialog.zoom .zoom-box{max-width:94vw;max-height:calc(100vh - 144px);overflow:hidden;border-radius:var(--radius-sm)}
+dialog.zoom img{display:block;max-width:94vw;max-height:calc(100vh - 144px);width:auto;height:auto;cursor:zoom-in;user-select:none}
+dialog.zoom.zoomed .zoom-box{overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
+dialog.zoom.zoomed .zoom-box::-webkit-scrollbar{display:none}
+dialog.zoom.zoomed img{max-width:none;max-height:none;cursor:grab}
+dialog.zoom.zoomed.dragging img{cursor:grabbing}
+/* the picture is capped at 100vh - 144px so this bar always has its own room under it */
+.zoom-bar{position:fixed;left:50%;bottom:var(--s-4);transform:translateX(-50%);display:flex;align-items:center;gap:var(--s-2);padding:var(--s-1) var(--s-4) var(--s-1) var(--s-2);border-radius:var(--pill);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-2);white-space:nowrap}
+.zoom-bar button{width:36px;height:36px;border:0;border-radius:var(--pill);background:transparent;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+@media (hover:hover){.zoom-bar button:hover{background:var(--bg-2)}}
+.zoom-bar input{width:min(200px,36vw);accent-color:var(--blue);cursor:pointer}
+.zoom-bar output{min-width:5ch;text-align:right;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 html:has(dialog.zoom[open]){overflow:hidden}
 
 /* ============ Laptops (short screens): list rows a notch tighter so Archive fits one screen ============ */

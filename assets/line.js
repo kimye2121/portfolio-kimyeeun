@@ -165,6 +165,8 @@
   if (document.fonts) document.fonts.ready.then(place);
   place();
   addEventListener('load', place);                                     // images change heights
+  // lazy pictures arrive after 'load' and push the next section down: measure again whenever the page's height changes
+  if (window.ResizeObserver) new ResizeObserver(() => place()).observe(document.body);
 
   let mg = null;   // morph geometry (section 5); null when the morph is off
   // with the morph on, the projects section pins first and spends this much scroll (in screen heights)
@@ -604,18 +606,71 @@
   }), { rootMargin: '0px 0px 15% 0px' });
   document.querySelectorAll('.rv').forEach(el => (el.querySelector('img') ? ioPic : io).observe(el));
 
-  /* ---------- 8. Plain pictures (.fig, covers) open large on click; click / Esc closes (native <dialog>) ---------- */
+  /* ---------- 8. Plain pictures (.fig, covers) open large on click (native <dialog>).
+     A click on the picture zooms in once, another click goes back; zoomed, drag (or swipe / wheel) to look around,
+     The bar under the picture always shows the scale and changes it (− / slider / +).
+     A click outside the picture, ×, or Esc closes. ---------- */
   let zoom = null;
   const openZoom = img => {
     if (!zoom) {
       zoom = document.createElement('dialog'); zoom.className = 'zoom';
-      zoom.innerHTML = '<img alt=""><button type="button" class="zoom-x" aria-label="닫기">×</button>';
-      zoom.addEventListener('click', () => zoom.close());
+      zoom.innerHTML = '<div class="zoom-box"><img alt="" draggable="false"></div><button type="button" class="zoom-x" aria-label="닫기">×</button>'
+        + '<div class="zoom-bar"><button type="button" data-step="-25" aria-label="축소">−</button><input type="range" min="100" max="500" step="5" aria-label="확대 비율"><button type="button" data-step="25" aria-label="확대">+</button><output></output></div>';
+      const box = zoom.firstChild, pic = box.firstChild;
+      const bar = zoom.querySelector('.zoom-bar'), range = bar.querySelector('input'), out = bar.querySelector('output');
+      let from = null, dragged = false, inBar = false, base = null;
+      zoom.unzoom = () => {
+        zoom.classList.remove('zoomed', 'dragging'); box.style.width = box.style.height = pic.style.width = '';
+        range.value = 100; out.textContent = '100%';
+      };
+      const setScale = (k, x, y) => {   // k times the fitted size, keeping the spot at (x, y) — or the middle — where it is
+        const r = pic.getBoundingClientRect(), o = box.getBoundingClientRect();
+        if (!zoom.classList.contains('zoomed')) base = { w: r.width, h: r.height };
+        if (x === undefined) { x = o.left + o.width / 2; y = o.top + o.height / 2; }
+        const w = base.w * k, h = base.h * k, fx = (x - r.left) / r.width, fy = (y - r.top) / r.height;
+        zoom.classList.add('zoomed');
+        pic.style.width = w + 'px';
+        box.style.width = Math.min(w, innerWidth * .94) + 'px';
+        box.style.height = Math.min(h, innerHeight - 144) + 'px';   // leave room for the bar
+        const b = box.getBoundingClientRect();
+        box.scrollLeft = fx * w - (x - b.left); box.scrollTop = fy * h - (y - b.top);
+        range.value = Math.round(k * 100); out.textContent = range.value + '%';
+      };
+      range.addEventListener('input', () => setScale(range.value / 100));
+      bar.addEventListener('click', e => {
+        const t = e.target.closest('[data-step]');
+        if (t) setScale(Math.min(500, Math.max(100, +range.value + +t.dataset.step)) / 100);
+      });
+      zoom.addEventListener('pointerdown', e => { inBar = bar.contains(e.target); });
+      zoom.addEventListener('click', e => {
+        if (bar.contains(e.target) || inBar) { inBar = false; return; }   // using the bar never closes the picture
+        if (dragged) { dragged = false; return; }   // the click that ends a drag does nothing
+        if (e.target !== pic) zoom.close();
+        else if (+range.value > 100) zoom.unzoom();
+        else setScale(innerWidth < 720 ? 3 : 2, e.clientX, e.clientY);
+      });
+      // mouse drag to pan; touch screens already pan by swiping the scroll box
+      box.addEventListener('pointerdown', e => {
+        dragged = false;
+        if (e.pointerType !== 'mouse' || e.button !== 0 || !zoom.classList.contains('zoomed')) return;
+        from = { x: e.clientX, y: e.clientY, l: box.scrollLeft, t: box.scrollTop }; e.preventDefault();
+      });
+      box.addEventListener('pointermove', e => {
+        if (!from) return;
+        const dx = e.clientX - from.x, dy = e.clientY - from.y;
+        if (!dragged) {
+          if (Math.hypot(dx, dy) < 5) return;
+          dragged = true; box.setPointerCapture(e.pointerId); zoom.classList.add('dragging');
+        }
+        box.scrollLeft = from.l - dx; box.scrollTop = from.t - dy;
+      });
+      const drop = () => { from = null; zoom.classList.remove('dragging'); };
+      box.addEventListener('pointerup', drop); box.addEventListener('pointercancel', drop);
       document.body.appendChild(zoom);
     }
-    const big = zoom.firstChild; big.src = img.currentSrc || img.src; big.alt = img.alt;
-    zoom.classList.toggle('pan', !!img.closest('.fig.slide'));   // whole slides: swipeable on phones (CSS)
-    zoom.showModal(); zoom.scrollLeft = 0;
+    zoom.unzoom();
+    const big = zoom.querySelector('img'); big.src = img.currentSrc || img.src; big.alt = img.alt;
+    zoom.showModal();
   };
   document.querySelectorAll('.fig img, .cs-cover img').forEach(img => {
     img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', (img.alt || '이미지') + ' — 크게 보기');
