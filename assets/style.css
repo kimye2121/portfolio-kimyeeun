@@ -86,7 +86,7 @@ a{color:inherit;text-decoration:none}
   -webkit-mask-image:linear-gradient(var(--ink) calc(100% - 120px),transparent);mask-image:linear-gradient(var(--ink) calc(100% - 120px),transparent)}
 .rail.joined{-webkit-mask-image:none;mask-image:none} /* runs on to the next section's circle instead of fading */
 .rail i{display:block;height:100%;background:var(--blue);transform:scaleY(var(--p,0));transform-origin:top}
-main,header,footer,section{position:relative}
+main,header,section{position:relative}
 main{overflow-x:clip}
 .on-top{position:relative;z-index:2}
 
@@ -244,7 +244,7 @@ main{overflow-x:clip}
 .card .role b{color:var(--blue);font-weight:600;margin-right:var(--s-2)}
 .card .role + .award{margin-top:2px}
 .mini{list-style:none;margin-top:auto;padding-top:24px;border-top:1px solid var(--rule);position:relative}
-.card .award + .mini,.card .sub + .mini{margin-top:24px}
+.card .award + .mini{margin-top:24px}
 .mini li{--dot:12px;display:grid;grid-template-columns:86px 1fr;gap:var(--s-3);align-items:baseline;padding:var(--s-1) 0 var(--s-1) var(--s-5);position:relative;font-size:15px}
 .mini li::before{content:"";position:absolute;left:0;top:var(--dot);width:12px;height:12px;border-radius:50%;background:var(--blue-300)}
 /* the line runs dot to dot (each item draws its piece down to the next dot), so a two-line item never pushes it past the last dot */
@@ -270,10 +270,9 @@ main{overflow-x:clip}
 .arc .arc-thumb:has(img){padding:0;border:0}   /* a real picture fills the whole square */
 .arc .arc-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .arc p{grid-column:2/-1;color:var(--ink-3);font-size:15px}
-.arc .arc-award{color:var(--ink-2);font-weight:600;font-size:14px}   /* order in a card: name, description, award, keywords */
 .arc .period{align-self:center}
 .arc .tags{grid-column:2/-1;display:flex;gap:var(--s-2);flex-wrap:wrap;margin-top:4px}
-.arc .tags span,.dummy-tag{display:inline-block;font-size:var(--tag-fs);font-weight:600;color:var(--blue);background:var(--blue-100);padding:var(--tag-y) var(--tag-x);border-radius:var(--pill)}
+.arc .tags span{display:inline-block;font-size:var(--tag-fs);font-weight:600;color:var(--blue);background:var(--blue-100);padding:var(--tag-y) var(--tag-x);border-radius:var(--pill)}
 
 /* ============ Contact / end ============ */
 .end{padding:var(--sec-y-lg) 0 clamp(72px,11vh,120px);text-align:center;position:relative}
@@ -559,7 +558,7 @@ main{overflow-x:clip}
   .card.open .peek{margin-top:var(--s-4)}
   .card .detail .role{margin-top:var(--s-4)}
   .card .mini{padding-top:var(--s-4)}
-  .card .award + .mini,.card .sub + .mini{margin-top:var(--s-4)}
+  .card .award + .mini{margin-top:var(--s-4)}
   .card .more{margin-top:var(--s-4)}
   /* About facts: tighter rhythm for a phone column */
   /* groups clearly apart (48), each item its own block (16 above/below, 4 between date · text · note) */
@@ -716,7 +715,7 @@ main{overflow-x:clip}
   .proj .award{display:none}
   .proj .card .meta-row{margin-bottom:var(--s-3)}
   .proj .mini{padding-top:var(--s-3)}
-  .proj .card .award + .mini,.proj .card .sub + .mini{margin-top:var(--s-3)}
+  .proj .card .award + .mini{margin-top:var(--s-3)}
   .proj .mini li{padding:2px 0 2px var(--s-5);font-size:14px}
   .proj .card .more{margin-top:12px}
   #projects .cards.overview .card .mini{display:none}

@@ -7,7 +7,7 @@
 <meta name="description" content="가족 시간 확보 및 소통 지원 서비스 잇다 기획과 홈 화면 UX 리뉴얼 케이스 스터디">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23376BFF'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="../assets/style.css?v=154">
+<link rel="stylesheet" href="../assets/style.css?v=155">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -25,20 +25,13 @@
   <div class="wrap">
     <a class="back" href="../index.html#archive">← 이전 프로젝트</a>
     <div class="sec-head" style="margin-bottom:0"><span class="node" data-flow></span>
-      <div class="meta-row" style="justify-content:flex-start;gap:var(--s-4)"><span class="pill">기획서 · 스토리보드 · 리뉴얼</span><span class="period">2024.03.27 – 2024.06.18 · 2025.12.01 – 2025.12.07 리뉴얼</span></div>
+      <div class="meta-row" style="justify-content:flex-start;gap:var(--s-4)"><span class="pill">기획서 · 리뉴얼</span><span class="period">2024.03.27 – 2024.06.18 · 2025.12.01 – 2025.12.07 리뉴얼</span></div>
     </div>
     <h1 class="cs-title">잇다</h1>
     <p class="cs-sub">가족 시간 확보 및 소통 지원 서비스 기획</p>
     <p class="cs-tagline">가족 구성원이 서로의 여유 시간을 찾고, 그 시간에 함께할 활동과 대화를 AI가 추천해 주는 서비스입니다.</p>
     <div class="cs-links">
-      <a class="btn primary" href="../assets/docs/itda-plan.pdf" download="잇다_기획서_요약.pdf">기획 요약본 PDF ↓ <small>10MB</small></a>
-      <a class="btn primary" href="../assets/docs/itda-storyboard.pdf" download="잇다_스토리보드.pdf">스토리보드 PDF ↓ <small>3MB</small></a>
-      <details class="doc-menu">
-        <summary class="btn">기타 자료 <small>1개</small></summary>
-        <ul class="menu">
-        <li><a href="../assets/docs/itda-redesign.pdf" download="잇다_홈화면_리뉴얼.pdf">홈 화면 리뉴얼<small>개인 UX 재설계 · 15쪽 · PDF 8MB</small></a></li>
-        </ul>
-      </details>
+      <a class="btn primary" href="../assets/docs/itda-plan.pdf" download="잇다_기획서.pdf">기획서 PDF ↓ <small>12MB</small></a>
     </div>
   </div>
 </section>
@@ -126,7 +119,6 @@
     </div>
     <div class="figs rv"><figure class="fig slide"><img src="../assets/img/itda-scenario.webp" width="1920" height="1080" alt="사용자 시나리오" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/itda-ia.webp" width="1920" height="1080" alt="잇다 정보구조도" loading="lazy"></figure></div>
     <div class="figs rv"><figure class="fig slide"><img src="../assets/img/itda-wireframe.webp" width="1920" height="1080" alt="홈 화면 와이어프레임 — 캘린더와 공통 시간 찾기" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/itda-storyboard.webp" width="1920" height="1080" alt="스토리보드 — 홈 화면 동작 정의" loading="lazy"></figure></div>
-    <div class="cs-links rv"><a class="btn" href="../assets/docs/itda-storyboard.pdf" download="잇다_스토리보드.pdf">스토리보드 PDF ↓ <small>3MB</small></a></div>
   </div>
 </section>
 
@@ -146,9 +138,14 @@
     <div class="figs one rv"><figure class="fig slide"><img src="../assets/img/itda-re-asis.webp" width="1920" height="1080" alt="홈 화면 개선 전과 후" loading="lazy"></figure></div>
     <div class="figs rv"><figure class="fig slide"><img src="../assets/img/itda-re-plan.webp" width="1920" height="1080" alt="개선 사항 3가지와 디자인 · 심리학적 근거" loading="lazy"></figure><figure class="fig slide"><img src="../assets/img/itda-re-screens.webp" width="1920" height="1080" alt="개선한 홈 화면과 공통 시간 찾기 시안" loading="lazy"></figure></div>
     <div class="prose rv">
-      <p>이 프로젝트의 중점은 가족의 공통 시간을 찾아 주는 서비스의 특징을 첫 화면에서 바로 읽히게 하는 것이었습니다.<br>기획에서는 인터뷰로 소통이 줄어든 원인을 찾아 기능을 정했고, 리뉴얼에서는 심리학적 근거를 들어 홈 화면의 표시 방식을 바꿨습니다.<br>기능을 갖추는 것만큼 서비스만의 특징이 첫 화면에서 전해지는지 살피는 기준을 얻었습니다.</p>
+      <p><b>다시 설계한 홈에서는 공통 시간을 찾고 약속을 잡는 일이 하나의 흐름으로 이어집니다.</b></p>
+      <ul>
+        <li><b>발견</b> — 홈을 열면 상단 알림과 캘린더의 날짜 표시로 가족의 공통 시간이 먼저 보임</li>
+        <li><b>비교</b> — 가족별 시간대 막대를 위아래로 놓고 모두가 비는 시간을 바로 확인</li>
+        <li><b>실행</b> — 그 시간에 할 활동을 추천받고 ‘일정 등록’까지 한 화면에서 연결</li>
+      </ul>
+      <p>이 프로젝트의 중점은 가족의 공통 시간을 찾아 주는 서비스의 특징을 첫 화면에서 바로 읽히게 하는 것이었습니다.<br>기획에서는 인터뷰로 소통이 줄어든 원인을 찾아 기능을 정했고, 리뉴얼에서는 심리학적 근거를 들어 홈 화면의 표시 방식을 바꿨습니다.<br>기능을 갖추는 것만큼 서비스만의 특징이 첫 화면에서 전해지는지 살피는 기준을 얻었습니다.<br>다음 설계에서는 화면을 그린 뒤 대표 기능이 첫 화면에서 보이는지부터 확인하겠습니다.</p>
     </div>
-    <div class="cs-links rv"><a class="btn" href="../assets/docs/itda-redesign.pdf" download="잇다_홈화면_리뉴얼.pdf">리뉴얼 PDF ↓ <small>8MB</small></a></div>
   </div>
 </section>
 
