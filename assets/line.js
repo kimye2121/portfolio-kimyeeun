@@ -425,13 +425,13 @@
     gTimer = setTimeout(settle, 70);
   }
   // the three projects (and the overview) hold on a little: one gesture = one of them. A flick that overshoots comes
-  // back to the neighbour; only a long, deliberate scroll (nearly two projects' worth) goes further. Input is never blocked.
+  // back to the neighbour; only a long, deliberate scroll (nearly three projects' worth) goes further. Input is never blocked.
   function projCap() {
     if (!proj || !pinned.matches) return null;
     const base = gFlickOn !== null ? gFlickOn : gStartOnStop ? gStartY : null;       // a separate flick during the ease counts on from where it was heading
     if (base === null) return null;
     const k = [...Array(stops()).keys()].find(i => Math.abs(stepTop(i) - base) < 12);
-    return k === undefined ? null : { k, base, reach: stepSpan() / stops() * 1.9 };
+    return k === undefined ? null : { k, base, reach: stepSpan() / stops() * 2.7 };
   }
   function settle() {
     if (gOwned || !gDir || performance.now() < glideUntil) return;
@@ -446,7 +446,7 @@
     const cap = projCap();
     if (cap && Math.abs(y - gStartY) <= cap.reach) {
       const n = cap.k + gDir;
-      if (gFlickOn === null && Math.abs(y - gStartY) < (gRode ? cap.reach / 2 : 80)) { to = cap.base; capped = true; }   // a mere brush (under 80px; a mouse notch is ~100px): stay
+      if (gFlickOn === null && Math.abs(y - gStartY) < (gRode ? stepSpan() / stops() * 0.95 : 80)) { to = cap.base; capped = true; }   // a mere brush (under 80px; a mouse notch is ~100px): stay
       else if (n >= 0 && n < stops()) { to = stepTop(n); capped = true; }
       else if (n < 0 && mg) { to = 0; capped = true; }
     }
