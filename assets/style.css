@@ -155,7 +155,6 @@ main{overflow-x:clip}
 .hero-doc{display:inline-flex;align-items:center;gap:var(--s-2);
   padding:var(--btn-sm-y) var(--btn-sm-x);border-radius:var(--pill);border:1px solid var(--blue);background:var(--blue);color:var(--on-blue);font-size:var(--btn-sm-fs);font-weight:600;transition:all .25s var(--ease)}
 @media (hover:hover){.hero-doc:hover{background:var(--blue-600);border-color:var(--blue-600)}}
-.hero-doc.soon{background:var(--surface);color:var(--ink-4);border-color:var(--rule)}
 .hero-steps{position:relative;height:min(78vh,760px);z-index:2}
 .hstep{position:absolute;display:block}
 .hstep .node{left:0;top:0}
@@ -342,7 +341,7 @@ main{overflow-x:clip}
 /* case studies: a bit more air between blocks (statement → text → list → pictures) */
 .cs-sec .prose{margin-top:var(--s-6)}
 .cs-sec .prose li{margin:12px 0}
-.cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links,.cs-sec .figs + .prose,.cs-sec .stat-row + .prose,.cs-sec .cs-links + .prose{margin-top:var(--s-8)}
+.cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links,.cs-sec .figs + .prose,.cs-sec .stat-row + .prose{margin-top:var(--s-8)}
 .cs-sec .figs.tight{margin-top:var(--s-5)}   /* a picture group tucked under a related one (video + stills): same gap as inside the grid */
 .statement{font-size:clamp(26px,2.8vw,40px);font-weight:800;letter-spacing:-.035em;line-height:1.35;max-width:900px}
 .statement em{font-style:normal;color:var(--blue)}
@@ -625,7 +624,7 @@ main{overflow-x:clip}
   .statement{font-size:clamp(22px,6.6vw,26px);text-wrap:balance}
   .statement br{display:none}   /* desktop line breaks leave one-word lines on a phone: let it wrap evenly */
   .figs{gap:var(--s-4);margin-top:var(--s-6)}
-  .cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links,.cs-sec .figs + .prose,.cs-sec .stat-row + .prose,.cs-sec .cs-links + .prose{margin-top:var(--s-7)}
+  .cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links,.cs-sec .figs + .prose,.cs-sec .stat-row + .prose{margin-top:var(--s-7)}
   .cs-sec .figs.tight{margin-top:var(--s-4)}
   .cs-sec .prose{margin-top:var(--s-5)}
   .cs-sec{padding-bottom:var(--s-7)}   /* phones: keep the gap between sections modest */
@@ -777,7 +776,7 @@ html:has(dialog.zoom[open]){overflow:hidden}
 }
 @media (min-width:900px) and (min-height:560px) and (max-height:820px){   /* laptops: tighter gaps so a section's start fits */
   .sec-head{margin-bottom:var(--s-6)}
-  .cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links,.cs-sec .figs + .prose,.cs-sec .stat-row + .prose,.cs-sec .cs-links + .prose{margin-top:var(--s-6)}
+  .cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links,.cs-sec .figs + .prose,.cs-sec .stat-row + .prose{margin-top:var(--s-6)}
   .cs-sec .prose{margin-top:var(--s-5)}
   .statement{font-size:clamp(26px,min(2.8vw,4.6vh),40px)}
 }
