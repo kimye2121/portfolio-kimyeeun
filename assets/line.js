@@ -1,6 +1,39 @@
 /* The line: Why → Decide → Validate in the hero, then a rail per section.
    Lines live only in the empty left gutter (or the hero's open space) and never
    cross content; between sections they fade out instead of cutting across. */
+/* The zoom control shared by the two viewers (pictures and documents): − 100% + and a list of levels, 50% to 200%. */
+function zoomPicker(pick) {
+  const STEPS = [50, 75, 100, 125, 150, 175, 200];
+  const el = document.createElement('div'); el.className = 'pv-zoom'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', '배율');
+  el.innerHTML = '<button type="button" data-zoom="-1" aria-label="축소 배율">−</button>'
+    + '<button type="button" class="pv-level" title="배율 고르기" aria-haspopup="menu" aria-expanded="false"></button><button type="button" data-zoom="1" aria-label="확대 배율">+</button>'
+    + '<div class="pv-levels" role="menu" aria-label="배율" hidden>' + STEPS.map(v => '<button type="button" role="menuitemradio" data-level="' + v + '">' + v + '%</button>').join('') + '</div>';
+  const level = el.querySelector('.pv-level'), list = el.querySelector('.pv-levels'), [less, more] = el.querySelectorAll('[data-zoom]');
+  let now = 100;
+  const open = on => { list.hidden = !on; level.setAttribute('aria-expanded', String(on)); };
+  const show = z => {                                        // the viewer tells what it is showing
+    now = z; level.textContent = z + '%';
+    [...list.children].forEach(b => b.setAttribute('aria-checked', String(+b.dataset.level === z)));
+    const held = document.activeElement;
+    less.disabled = z <= STEPS[0]; more.disabled = z >= STEPS[STEPS.length - 1];
+    if ((held === less || held === more) && held.disabled) level.focus({ preventScroll: true });   // a greyed-out button would drop the keys
+  };
+  const step = d => { const z = d > 0 ? STEPS.find(v => v > now) : [...STEPS].reverse().find(v => v < now); if (z) pick(z); };
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b === level) open(list.hidden);
+    else if (b.dataset.level) { open(false); pick(+b.dataset.level); }
+    else step(+b.dataset.zoom);
+  });
+  const key = e => {                                         // + − 0, and Esc closes the list first
+    if (e.key === '+' || e.key === '=') step(1); else if (e.key === '-') step(-1); else if (e.key === '0') pick(100);
+    else if (e.key === 'Escape' && !list.hidden) open(false); else return false;
+    e.preventDefault(); return true;
+  };
+  show(100);
+  return { el, show, open, key, isOpen: () => !list.hidden };
+}
+
 (function () {
   const NS = 'http://www.w3.org/2000/svg';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -607,21 +640,21 @@
   document.querySelectorAll('.rv').forEach(el => (el.querySelector('img') ? ioPic : io).observe(el));
 
   /* ---------- 8. Plain pictures (.fig, covers) open large on click (native <dialog>).
-     A click on the picture zooms in once, another click goes back; zoomed, drag (or swipe / wheel) to look around,
-     The bar under the picture always shows the scale and changes it (− / slider / +).
+     A click on the picture zooms to 200%, another click goes back; zoomed, drag (or swipe / wheel) to look around.
+     The control above the picture is the same as the document viewer's (− / level / +).
      A click outside the picture, ×, or Esc closes. ---------- */
   let zoom = null;
   const openZoom = img => {
     if (!zoom) {
       zoom = document.createElement('dialog'); zoom.className = 'zoom';
-      zoom.innerHTML = '<div class="zoom-box"><img alt="" draggable="false"></div><button type="button" class="zoom-x" aria-label="닫기">×</button>'
-        + '<div class="zoom-bar"><button type="button" data-step="-25" aria-label="축소">−</button><input type="range" min="100" max="500" step="5" aria-label="확대 비율"><button type="button" data-step="25" aria-label="확대">+</button><output></output></div>';
+      zoom.innerHTML = '<div class="zoom-box"><img alt="" draggable="false"></div><button type="button" class="zoom-x" aria-label="닫기">×</button>';
       const box = zoom.firstChild, pic = box.firstChild;
-      const bar = zoom.querySelector('.zoom-bar'), range = bar.querySelector('input'), out = bar.querySelector('output');
-      let from = null, dragged = false, inBar = false, base = null;
+      const zp = zoomPicker(z => { if (z === 100) zoom.unzoom(); else setScale(z / 100); });
+      const bar = zp.el; bar.classList.add('zoom-bar'); zoom.appendChild(bar);
+      let from = null, dragged = false, inBar = false, listWas = false, base = null, level = 100;
       zoom.unzoom = () => {
-        zoom.classList.remove('zoomed', 'dragging'); box.style.width = box.style.height = pic.style.width = '';
-        range.value = 100; out.textContent = '100%';
+        zoom.classList.remove('zoomed', 'small', 'dragging'); box.style.width = box.style.height = pic.style.width = '';
+        level = 100; zp.show(100); zp.open(false);
       };
       const setScale = (k, x, y) => {   // k times the fitted size, keeping the spot at (x, y) — or the middle — where it is
         const r = pic.getBoundingClientRect(), o = box.getBoundingClientRect();
@@ -634,21 +667,23 @@
         box.style.height = Math.min(h, innerHeight - 144) + 'px';   // leave room for the bar
         const b = box.getBoundingClientRect();
         box.scrollLeft = fx * w - (x - b.left); box.scrollTop = fy * h - (y - b.top);
-        range.value = Math.round(k * 100); out.textContent = range.value + '%';
+        zoom.classList.toggle('small', k < 1);
+        level = Math.round(k * 100); zp.show(level);
       };
-      range.addEventListener('input', () => setScale(range.value / 100));
-      bar.addEventListener('click', e => {
-        const t = e.target.closest('[data-step]');
-        if (t) setScale(Math.min(500, Math.max(100, +range.value + +t.dataset.step)) / 100);
+      zoom.addEventListener('pointerdown', e => {
+        inBar = bar.contains(e.target); listWas = !inBar && zp.isOpen();
+        if (listWas) zp.open(false);
       });
-      zoom.addEventListener('pointerdown', e => { inBar = bar.contains(e.target); });
       zoom.addEventListener('click', e => {
         if (bar.contains(e.target) || inBar) { inBar = false; return; }   // using the bar never closes the picture
+        if (listWas) { listWas = false; return; }   // a press outside an open list only closes the list
         if (dragged) { dragged = false; return; }   // the click that ends a drag does nothing
         if (e.target !== pic) zoom.close();
-        else if (+range.value > 100) zoom.unzoom();
-        else setScale(innerWidth < 720 ? 3 : 2, e.clientX, e.clientY);
+        else if (level !== 100) zoom.unzoom();
+        else setScale(2, e.clientX, e.clientY);
       });
+      zoom.addEventListener('keydown', e => { if (!e.ctrlKey && !e.metaKey && !e.altKey) zp.key(e); });
+      zoom.addEventListener('cancel', e => { if (zp.isOpen()) { e.preventDefault(); zp.open(false); } });
       // mouse drag to pan; touch screens already pan by swiping the scroll box
       box.addEventListener('pointerdown', e => {
         dragged = false;
@@ -670,7 +705,7 @@
     }
     zoom.unzoom();
     const big = zoom.querySelector('img'); big.src = img.currentSrc || img.src; big.alt = img.alt;
-    zoom.showModal();
+    zoom.showModal(); zoom.tabIndex = -1; zoom.focus();   // keys work at once, no ring on the × button
   };
   document.querySelectorAll('.fig img, .cs-cover img').forEach(img => {
     img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', (img.alt || '이미지') + ' — 크게 보기');
@@ -791,7 +826,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
   });
 });
 
-/* Every PDF opens in a popup on the page, with the download inside, one page at a time (arrows, keys, swipe, slider) with "which / how many". The pages are pictures made from the PDFs
+/* Every PDF opens in a popup on the page, with the download inside, one page at a time (buttons, keys, swipe, slider) with "which / how many". The pages are pictures made from the PDFs
    (assets/img/doc/<name>/<page>.webp): after changing a PDF run _tools/doc_images.py, fix DOCS below and raise V.
    Spreadsheets open the same way, as tables with sheet tabs (assets/sheets/<name>.js, made by _tools/sheet_preview.py;
    after changing one, run it and raise SHEET_V).
@@ -874,25 +909,20 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     document.head.appendChild(s);
   };
   /* zoom: 100% = the whole page fits the window */
-  const STEPS = [50, 75, 100, 125, 150, 200, 250, 300, 400];
-  let zoom = 100;
+  let zp = null;
   const setZoom = z => {
     const s = q('.pv-scroll'), cx = (s.scrollLeft + s.clientWidth / 2) / s.scrollWidth, cy = (s.scrollTop + s.clientHeight / 2) / s.scrollHeight;
-    zoom = z;
     pv.style.setProperty('--z', z / 100);
     pv.classList.toggle('zoomed', z > 100);
-    q('.pv-level').textContent = z + '%';
-    q('[data-zoom="-1"]').disabled = z === STEPS[0];
-    q('[data-zoom="1"]').disabled = z === STEPS[STEPS.length - 1];
+    zp.show(z);
     s.scrollLeft = cx * s.scrollWidth - s.clientWidth / 2; s.scrollTop = cy * s.scrollHeight - s.clientHeight / 2;   // stay on the same spot
   };
-  const stepZoom = d => setZoom(STEPS[Math.min(STEPS.length - 1, Math.max(0, STEPS.indexOf(zoom) + d))]);
   /* whole screen: the popup covers the window, and the browser goes full screen where it can (iPhones cannot) */
   let idle = null;
   const wake = () => {
     if (!pv.classList.contains('full')) return;
     pv.classList.remove('idle'); clearTimeout(idle);
-    idle = setTimeout(() => { if (!pv.querySelector('.pv-bar:hover, .pv-nav:hover, .pv-arrow:hover')) pv.classList.add('idle'); }, 2500);
+    idle = setTimeout(() => { if (q('.pv-levels').hidden && !pv.querySelector('.pv-bar:hover, .pv-nav:hover')) pv.classList.add('idle'); }, 2500);
   };
   const setFull = on => {
     if (on === pv.classList.contains('full')) return;
@@ -906,22 +936,20 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
   const make = () => {
     pv = document.createElement('dialog'); pv.className = 'pv';
     pv.innerHTML = '<div class="pv-win"><div class="pv-bar"><h2 id="pv-title"></h2>'
-      + '<div class="pv-zoom" role="group" aria-label="배율"><button type="button" data-zoom="-1" aria-label="축소 배율">−</button>'
-      + '<button type="button" class="pv-level" title="100%로 되돌리기"></button><button type="button" data-zoom="1" aria-label="확대 배율">+</button></div>'
-      + '<button type="button" class="pv-full" aria-pressed="false">전체화면</button>'
++ '<button type="button" class="pv-full" aria-pressed="false">전체화면</button>'
       + '<a class="btn primary pv-down">다운로드</a><button type="button" class="pv-x" aria-label="닫기">×</button></div>'
-      + '<div class="pv-body"><button type="button" class="pv-arrow pv-prev" data-go="-1" aria-label="이전 장">‹</button>'
-      + '<div class="pv-scroll" tabindex="0"><div class="pv-pages"></div></div>'
-      + '<button type="button" class="pv-arrow pv-next" data-go="1" aria-label="다음 장">›</button></div>'
+      + '<div class="pv-body"><div class="pv-scroll" tabindex="0"><div class="pv-pages"></div></div></div>'
       + '<div class="pv-tabs" role="tablist" aria-label="시트"></div>'
       + '<div class="pv-nav"><input type="range" class="pv-range" min="1" step="1" aria-label="장 이동">'
       + '<button type="button" data-go="-1">‹ 이전 장</button><output class="pv-count" aria-live="polite"></output><button type="button" data-go="1">다음 장 ›</button></div></div>';
     pv.setAttribute('aria-labelledby', 'pv-title');
-    pv.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => stepZoom(+b.dataset.zoom)));
-    q('.pv-level').addEventListener('click', () => setZoom(100));
+    zp = zoomPicker(z => { setZoom(z); q('.pv-scroll').focus({ preventScroll: true }); });
+    q('.pv-full').before(zp.el);
+    pv.addEventListener('pointerdown', e => { if (!e.target.closest('.pv-zoom')) zp.open(false); });   // a press anywhere else closes the list
+    pv.addEventListener('close', () => zp.open(false));
     q('.pv-full').addEventListener('click', () => setFull(!pv.classList.contains('full')));
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setFull(false); });   // left with Esc or the browser's own way
-    pv.addEventListener('cancel', e => { if (pv.classList.contains('full')) { e.preventDefault(); setFull(false); } });   // Esc shrinks first, closes next time
+    pv.addEventListener('cancel', e => { if (!q('.pv-levels').hidden) { e.preventDefault(); zp.open(false); } else if (pv.classList.contains('full')) { e.preventDefault(); setFull(false); } });   // Esc shrinks first, closes next time
     pv.addEventListener('close', () => setFull(false));
     ['pointermove', 'pointerdown', 'keydown'].forEach(t => pv.addEventListener(t, wake, { passive: true }));
     let grab = null;                                  // enlarged: drag the page around with the mouse
@@ -939,7 +967,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     pv.addEventListener('keydown', e => {
       if (pv.classList.contains('sheet') || e.ctrlKey || e.metaKey || e.altKey) return;   // a table scrolls with the keys as usual
       if (e.key === ' ' && e.target.matches('button,a')) return;                 // space presses the focused button
-      if (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '0') { e.preventDefault(); if (e.key === '0') setZoom(100); else stepZoom(e.key === '-' ? -1 : 1); return; }
+      if (zp.key(e)) return;
       if (e.key === 'Escape' && pv.classList.contains('full')) { e.preventDefault(); setFull(false); return; }
       const to = { ArrowLeft: at - 1, PageUp: at - 1, ArrowRight: at + 1, PageDown: at + 1, ' ': at + 1, Home: 1, End: doc.n }[e.key];
       if (to !== undefined) { e.preventDefault(); q('.pv-scroll').focus({ preventScroll: true }); go(to); }   // focus rests on the slide, which shows no ring
@@ -963,7 +991,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     const menu = a.closest('details.doc-menu'); if (menu) menu.open = false;
     if (!pv) make();
     base = m[1] + 'img/doc/'; key = m[2];
-    title = a.dataset.file.replace(/\.(pdf|xlsx)$/, '').replace(/^\d{4}_김예은_/, '').replace(/_/g, ' ');
+    title = a.dataset.file.replace(/\.(pdf|xlsx)$/, '').replace(/^김예은_/, '').replace(/_/g, ' ');
     const down = q('.pv-down'); down.href = a.getAttribute('href'); down.download = a.dataset.file;
     if (m[3] === 'xlsx') {
       pv.classList.remove('slide', 'paper', 'zoomed'); pv.classList.add('sheet');
@@ -972,7 +1000,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
       return;
     }
     doc = DOCS[key];
-    q('h2').textContent = title + ' · ' + doc.n + '장';
+    q('h2').textContent = title;
     pv.classList.remove('sheet');
     pv.classList.add('slide');
     pv.classList.toggle('paper', !doc.wide);

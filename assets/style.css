@@ -757,12 +757,10 @@ dialog.zoom.zoomed .zoom-box{overflow:auto;overscroll-behavior:contain;scrollbar
 dialog.zoom.zoomed .zoom-box::-webkit-scrollbar{display:none}
 dialog.zoom.zoomed img{max-width:none;max-height:none;cursor:grab}
 dialog.zoom.zoomed.dragging img{cursor:grabbing}
-/* the picture is capped at 100vh - 144px so this bar always has its own room under it */
-.zoom-bar{position:fixed;left:50%;bottom:var(--s-4);transform:translateX(-50%);display:flex;align-items:center;gap:var(--s-2);padding:var(--s-1) var(--s-4) var(--s-1) var(--s-2);border-radius:var(--pill);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-2);white-space:nowrap}
-.zoom-bar button{width:36px;height:36px;border:0;border-radius:var(--pill);background:transparent;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
-@media (hover:hover){.zoom-bar button:hover{background:var(--bg-2)}}
-.zoom-bar input{width:min(200px,36vw);accent-color:var(--blue);cursor:pointer}
-.zoom-bar output{min-width:5ch;text-align:right;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+/* the picture is capped at 100vh - 144px so the zoom control (the same one as the document viewer's) has its own room above it */
+dialog.zoom .zoom-bar{position:fixed;top:var(--s-4);left:50%;transform:translateX(-50%);color:var(--ink);box-shadow:var(--shadow-2)}
+dialog.zoom.zoomed.small img{cursor:zoom-in}
+dialog.zoom:focus{outline:none}
 html{scrollbar-gutter:stable}   /* the scrollbar's room is always kept: the page behind a popup must not shift sideways */
 html:has(dialog[open]){overflow:hidden}
 /* document preview: a popup window inside the screen; its own bar stays. PDF pages are shown one at a time and can be
@@ -773,7 +771,7 @@ dialog.pv::backdrop{background:color-mix(in srgb,var(--ink) 60%,transparent)}
 .pv-win{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:var(--surface)}
 .pv-bar{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-3) var(--s-4);border-bottom:1px solid var(--rule)}
 .pv-bar h2{margin:0 auto 0 0;min-width:0;font-size:16px;font-weight:700}
-.pv-zoom{display:flex;align-items:center;flex:none;border:1px solid var(--rule);border-radius:var(--pill);background:var(--surface)}
+.pv-zoom{position:relative;display:flex;align-items:center;flex:none;border:1px solid var(--rule);border-radius:var(--pill);background:var(--surface)}
 .pv-zoom button{height:38px;border:0;border-radius:var(--pill);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
 .pv-zoom [data-zoom]{width:36px;font-size:20px;line-height:1}
 .pv-zoom .pv-level{min-width:56px;padding:0;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -783,12 +781,16 @@ dialog.pv::backdrop{background:color-mix(in srgb,var(--ink) 60%,transparent)}
 .pv-bar .pv-down{height:40px;padding:0 var(--s-4);font-size:14px;white-space:nowrap}
 @media (hover:hover){.pv-full:hover,.pv-x:hover,.pv-zoom button:not(:disabled):hover{background:var(--bg-2)}}
 .pv-zoom button:disabled{opacity:.35;cursor:default}
+.pv-levels{position:absolute;top:calc(100% + var(--s-1));left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;padding:var(--s-1);min-width:96px;border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--surface);box-shadow:var(--shadow-2)}
+.pv-levels[hidden]{display:none}
+.pv-zoom .pv-levels button{flex:none;height:32px;width:100%;font-size:14px;font-weight:600;border-radius:var(--radius-sm)}
+.pv-zoom .pv-levels button[aria-checked="true"]{background:var(--blue);color:var(--on-blue)}
 .pv-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 .pv-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background:var(--bg-2)}
 .pv-page{position:relative;flex:none;background:var(--surface)}
 .pv-page img{display:block;width:100%;height:100%;object-fit:contain}
 .pv-page a{position:absolute}
-.pv-arrow,.pv-nav,.pv-tabs{display:none}
+.pv-nav,.pv-tabs{display:none}
 /* one page at a time: the page is as large as fits the stage (100%), times the chosen zoom */
 dialog.pv.slide{height:fit-content;width:min(1200px,100vw - 2 * var(--s-5),(100vh - 208px) * 16 / 9);width:min(1200px,100vw - 2 * var(--s-5),(100dvh - 208px) * 16 / 9);min-width:min(560px,100vw - 2 * var(--s-3))}
 .pv.slide .pv-win,.pv.slide .pv-body{flex:none}
@@ -802,16 +804,13 @@ dialog.pv.slide{height:fit-content;width:min(1200px,100vw - 2 * var(--s-5),(100v
 dialog.pv.slide.paper{width:min(640px,100vw - 2 * var(--s-5))}
 .pv.slide.paper .pv-scroll{aspect-ratio:auto;height:min(100vh - 208px,(min(640px,100vw - 48px)) * 1.414);height:min(100dvh - 208px,(min(640px,100vw - 48px)) * 1.414);padding:var(--s-3)}
 .pv.slide.paper .pv-page{width:calc(min(100cqw,100cqh * 1588 / 2244) * var(--z,1));aspect-ratio:1588/2244;box-shadow:var(--shadow-2)}
-.pv.slide .pv-arrow{display:block;position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:44px;height:44px;border-radius:var(--pill);border:1px solid var(--rule);background:var(--surface);color:var(--ink);font-size:26px;line-height:1;cursor:pointer;box-shadow:var(--shadow-2);opacity:.9}
-.pv-arrow.pv-prev{left:var(--s-3)}
-.pv-arrow.pv-next{right:var(--s-3)}
 .pv.slide .pv-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--s-2) var(--s-4);padding:var(--s-2) var(--s-4) var(--s-3);border-top:1px solid var(--rule)}
 .pv-range{flex:1 1 100%;accent-color:var(--blue);cursor:pointer}
 .pv.paper .pv-range{display:none}
 .pv-nav button{height:40px;padding:0 var(--s-4);border:1px solid var(--rule);border-radius:var(--pill);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .pv-count{min-width:9ch;text-align:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .pv [data-go]:disabled{opacity:.35;cursor:default}
-@media (hover:hover){.pv-nav button:not(:disabled):hover,.pv.slide .pv-arrow:not(:disabled):hover{background:var(--bg-2)}}
+@media (hover:hover){.pv-nav button:not(:disabled):hover{background:var(--bg-2)}}
 /* spreadsheets: the same window, a table that scrolls both ways and the sheet tabs under it */
 .pv.sheet .pv-zoom,.pv.sheet .pv-full{display:none}
 .pv.sheet .pv-scroll{background:var(--surface)}
@@ -834,9 +833,6 @@ dialog.pv:focus,.pv-scroll:focus,.pv-scroll:focus-visible,.pv-range:focus-visibl
   .pv-bar h2{order:-2}
   dialog.pv.slide,dialog.pv.slide.paper{width:calc(100vw - 2 * var(--s-3));height:fit-content}
   .pv.slide.paper .pv-scroll{height:min(100vh - 256px,(100vw - 24px) * 1.414);height:min(100dvh - 256px,(100vw - 24px) * 1.414)}
-  .pv.slide .pv-arrow{width:36px;height:36px;font-size:22px}
-  .pv.slide .pv-arrow.pv-prev{left:var(--s-1)}
-  .pv.slide .pv-arrow.pv-next{right:var(--s-1)}
 }
 /* whole screen: only the page, large. The controls float over it and fade while nothing moves. Esc or "축소" goes back. */
 dialog.pv.slide.full,dialog.pv.slide.paper.full{width:100vw;min-width:0;height:100vh;height:100dvh;border-radius:0;background:var(--ink)}
@@ -847,7 +843,7 @@ dialog.pv.slide.full,dialog.pv.slide.paper.full{width:100vw;min-width:0;height:1
 .pv.slide.full .pv-bar{top:var(--s-3);padding:var(--s-1) var(--s-2)}
 .pv.slide.full .pv-nav{bottom:var(--s-3);padding:var(--s-1) var(--s-2);gap:var(--s-2)}
 .pv.full .pv-bar h2,.pv.full .pv-down,.pv.full .pv-x,.pv.full .pv-range{display:none}
-.pv.slide.full.idle .pv-bar,.pv.slide.full.idle .pv-nav,.pv.slide.full.idle .pv-arrow{opacity:0;pointer-events:none}
+.pv.slide.full.idle .pv-bar,.pv.slide.full.idle .pv-nav{opacity:0;pointer-events:none}
 .pv.slide.full.idle .pv-scroll{cursor:none}
 
 /* ============ Laptops (short screens): list rows a notch tighter so Archive fits one screen ============ */
