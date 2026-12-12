@@ -629,6 +629,17 @@ main{overflow-x:clip}
   .cs-sec{padding-bottom:var(--s-7)}   /* phones: keep the gap between sections modest */
   .others{gap:var(--s-4)}
 }
+/* phone held sideways: a low window, so the title is sized by height and the buttons sit lower, never on top of it */
+@media (min-width:761px) and (max-height:500px){
+  .hero .wrap{padding-bottom:var(--s-7)}
+  .hero-title{font-size:clamp(28px,9vh,44px)}
+  .hero-docs{bottom:var(--s-7)}
+  .hero-contact{bottom:var(--s-4)}
+  .hero-steps{height:58vh;margin-top:var(--s-6)}   /* stays under the top bar */
+}
+/* a small phone held sideways keeps the stacked layout: give Why-Decide-Validate room so the labels do not collide */
+@media (max-width:760px) and (max-height:500px){.hero-steps{height:220px}}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .hero-title span,.js .rv{opacity:1;transform:none}
@@ -836,6 +847,15 @@ dialog.pv:focus,.pv-scroll:focus,.pv-scroll:focus-visible,.pv-range:focus-visibl
   .pv-bar h2{order:-2}
   dialog.pv.slide,dialog.pv.slide.paper{width:calc(100vw - 2 * var(--s-3));height:fit-content}
   .pv.slide.paper .pv-scroll{height:min(100vh - 256px,(100vw - 24px) * 1.414);height:min(100dvh - 256px,(100vw - 24px) * 1.414)}
+}
+/* low window (a phone held sideways): the popup fills the height and the page fits between the two bars */
+@media (max-height:520px){
+  dialog.pv.slide,dialog.pv.slide.paper{width:min(1200px,100vw - 2 * var(--s-4));min-width:0;height:calc(100vh - 2 * var(--s-2));height:calc(100dvh - 2 * var(--s-2))}
+  .pv.slide .pv-win,.pv.slide .pv-body{flex:1;min-height:0}
+  .pv.slide .pv-scroll,.pv.slide.paper .pv-scroll{flex:1;min-height:0;aspect-ratio:auto;height:auto}
+  .pv-bar{padding:var(--s-1) var(--s-3)}
+  .pv.slide .pv-nav{padding:var(--s-1) var(--s-3)}
+  .pv-range{display:none}
 }
 /* whole screen: only the page, large. The controls float over it and fade while nothing moves. Esc or "축소" goes back. */
 dialog.pv.slide.full,dialog.pv.slide.paper.full{width:100vw;min-width:0;height:100vh;height:100dvh;border-radius:0;background:var(--ink)}
