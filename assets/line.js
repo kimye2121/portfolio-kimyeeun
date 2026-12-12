@@ -233,7 +233,6 @@ function zoomPicker(pick) {
   const pinned = matchMedia('(min-width:900px) and (min-height:560px)');
   let active = -2;   // -2: nothing applied yet · -1: arriving (first project shown, closed)
   let busyUntil = 0, keyRide = -1;   // keyRide: the ride under way was started by a key or a dot
-  let hold = null;   // while one wheel gesture is under way: the only cards it may reach (see projCap)
   let aim = null;    // the card a wheel gesture is heading to: shown at once, not when the (invisible) scroll gets half-way there
   function projUpdate() {
     if (!proj) return;
@@ -242,7 +241,6 @@ function zoomPicker(pick) {
     if (mg && scrollY < stepStart() - 2) { setActive(-1); return; }   // still arriving: nothing open yet
     const p = Math.min(1, Math.max(0, (scrollY - stepStart()) / stepSpan()));
     let i = Math.min(stops() - 1, Math.floor(p * stops()));
-    if (hold && performance.now() < hold.until && Math.abs(scrollY - hold.y) <= hold.reach) i = Math.min(hold.hi, Math.max(hold.lo, i));   // no flash of a card the page will come back from
     if (aim) { if (performance.now() >= aim.until || (i - aim.i) * aim.dir >= 0) aim = null; else i = aim.i; }
     setActive(i);
   }
@@ -264,28 +262,26 @@ function zoomPicker(pick) {
   const stepSpan = () => proj.offsetHeight - innerHeight - intro();
   const stops = () => cards.length + 1;                                         // three projects + the overview
   const stepTop = k => stepStart() + (k + 0.5) / stops() * stepSpan();
-  const goTo = k => { aim = null; busyUntil = performance.now() + 750; setActive(k); glide(stepTop(k), Math.min(1100, 460 + Math.abs(stepTop(k) - scrollY) / innerHeight * 500), 'inout', true); keyRide = glideId; };
+  const goTo = k => { aim = null; busyUntil = performance.now() + 750; setActive(k); glide(stepTop(k), rideDur(Math.abs(stepTop(k) - scrollY)), 'inout', true); keyRide = glideId; };
   projSteps.forEach((s, k) => s.addEventListener('click', () => goTo(k)));
   let held = false;
   // from the cover, one gesture (or a click) winds the whole turn by itself, quickly, to the first project;
   // one gesture back up from the first project winds back to the cover
-  let glideUntil = 0, glideId = 0, glideSnap = false, glideTo = 0, glideFrom = 0, glideAdd = false;
+  let glideUntil = 0, glideId = 0, glideSnap = false, glideTo = 0, glideFrom = 0;
   // ease 'inout': gentle start and stop (cover → projects); 'out': picks up the hand's motion and settles (section snaps)
   const EASE = { inout: v => -(Math.cos(Math.PI * v) - 1) / 2, out: v => 1 - Math.pow(1 - v, 3) };
   // v0 (px/ms, optional): the page's speed right now — the ride starts at that speed, so it carries the hand's motion on
   // instead of stopping and starting again (cubic with h(0)=0, h'(0)=c, h(1)=1, h'(1)=0; c=0 is a plain ease in-out)
-  // the ride over the cover → projects turn (about four screens): quick, but long enough to watch the line swing
-  const turnDur = d => Math.min(2100, Math.max(900, d / innerHeight * 540));
-  // add: the ride owns the page. More wheel the same way doesn't move the page by itself (that got far too fast
-  // when the wheel was spun); it only hurries the ride, to RUSH times its own speed at most.
-  const RUSH = 1.3;
-  let pushAt = 0, restedAt = 0;   // when the hand last pushed a held ride along · when such a ride last arrived
-  function glide(to, dur, kind = 'inout', isSnap = false, v0 = null, add = false) {
+  // every screen-to-screen ride takes about the same time (≈0.95s, a little more for a longer way), so no one feels faster
+  const rideDur = d => Math.min(1100, 750 + d / innerHeight * 200);
+  // the ride over the cover → projects turn (about four screens): longer, to watch the line swing
+  const turnDur = d => Math.min(1500, Math.max(900, d / innerHeight * 380));
+  function glide(to, dur, kind = 'inout', isSnap = false, v0 = null) {
+    flowStop(); capStop();
     const html = document.documentElement, from = scrollY, t0 = performance.now(), id = ++glideId;
     if (dur === undefined) dur = turnDur(Math.abs(to - from));   // click / key / swipe on the cover: longer way = longer ride, never a jump
     if (reduce) dur = 0;
-    glideUntil = t0 + dur + 150; glideSnap = isSnap; glideTo = to; glideFrom = from; glideAdd = add;
-    let at = 0, prev = t0, rate = 1; pushAt = 0;
+    glideUntil = t0 + dur + 150; glideSnap = isSnap; glideTo = to; glideFrom = from;
     html.style.scrollBehavior = 'auto';
     let ease = EASE[kind];
     if (v0 !== null && to !== from) {
@@ -296,18 +292,15 @@ function zoomPicker(pick) {
       // stopped: the hand took over, or a new ride replaced this one. A new ride keeps CSS smooth scrolling off —
       // turning it back on here made every frame of that ride restart a smooth scroll: the page stood still for ~1s after reversing
       if (id !== glideId) { if (performance.now() >= glideUntil) html.style.scrollBehavior = ''; return; }
-      const dt = Math.max(0, now - prev); prev += dt;                  // a frame's timestamp can be a little before t0: never step back
-      if (add) rate += ((now - pushAt < 150 ? RUSH : 1) - rate) * Math.min(1, dt / 90);   // eased, so hurrying doesn't jerk
-      at += dt * rate;
-      const v = dur ? Math.min(1, at / dur) : 1, done = v >= 1;
+      const v = dur ? Math.min(1, Math.max(0, now - t0) / dur) : 1, done = v >= 1;   // a frame's timestamp can be a little before t0: never step back
       scrollTo(0, from + (to - from) * ease(v));
-      if (done && add) { restedAt = performance.now(); glideUntil = Math.min(glideUntil, restedAt + 150); }   // hurried rides arrive early
       if (!done) requestAnimationFrame(tick); else html.style.scrollBehavior = '';
     };
     requestAnimationFrame(tick);
   }
   // a newer input (opposite key, menu click) wins: drop the ride and whatever stop was still pending
   function stopRide() {
+    capStop(); flowStop();
     glideId++; glideUntil = busyUntil = 0; clearTimeout(gTimer); gDir = 0; aim = null;
     document.documentElement.style.scrollBehavior = '';
   }
@@ -381,7 +374,7 @@ function zoomPicker(pick) {
     return null;
   }
   const onStop = y => snapStops().some(o => Math.abs(o.y - y) < 12);
-  const snapGlide = (to, v0 = null) => { const d = Math.abs(to - scrollY); if (d > 2) glide(to, Math.min(1100, 460 + d / innerHeight * 500), 'inout', true, v0); };
+  const snapGlide = (to, v0 = null) => { const d = Math.abs(to - scrollY); if (d > 2) glide(to, rideDur(d), 'inout', true, v0); };
   // keys: move at once (no hand on a wheel to fight)
   // Space / PageDown / PageUp inside a section taller than the screen (no section start to ride to): the browser's own page jump
   // takes ~0.13s and looks like a cut; ride the same distance with the same easing as every other move
@@ -401,156 +394,181 @@ function zoomPicker(pick) {
     const to = snapTarget(scrollY, dir, onStop(scrollY));
     if (to !== null) { e.preventDefault(); snapGlide(to); keyRide = glideId; }
   }
-  // wheel / trackpad: the page follows the hand freely (the big turns excepted, see coverTurn); once the
-  // input stops (and a trackpad's coasting has died down), a short flick from a section start finishes at the next
-  // section start, and a stop just ahead is eased in. Any new input during that ease stops it: the hand leads.
-  // (Holding the wheel during and after each snap made scrolling stop-and-go, and a slow trackpad drag got stuck.)
-  let gStartY = 0, gStartOnStop = false, gDir = 0, gOwned = false, gTimer = 0, gSeq = 0, gLastT = 0, gPending = null, gFlickOn = null, gSum = 0, gNotch = false, gRode = false, gBack = 0, gBackFrom = null;
+  // Main page, wheel / trackpad: each screen (cover, projects, overview, Archive, About) is one page, and going from one
+  // to the next always takes about the same time. Keep scrolling and it carries on into the next page without stopping;
+  // spin fast and it goes only a little faster. A light touch of a trackpad stays where it is.
+  // From About down it is reading: the page follows the hand, with a top speed.
+  const PAGE_MS = 750, COVER_MS = 1200;                    // time at full speed for one page (plus ~0.2s to set off and stop)
+  const HURRY = 1.5, TOP_SPEED = 3.1;                      // fast wheel: at most this much faster · reading: px per ms
+  const aboutTop = () => { const h = document.querySelector('#about .sec-head'); return h ? Math.round(pageTop(h) - SNAP_GAP) : null; };
+  const pageFrom = (y, dir) => {                           // the next page's place from y
+    const about = aboutTop(), tops = snapStops().map(o => o.y).filter(t => t <= about + 4);
+    return dir > 0 ? tops.find(t => t > y + 4) : tops.findLast(t => t < y - 4);
+  };
+  let fTo = 0, fFrom = 0, fDir = 0, fNext = false, fPos = 0, fV = 0, fRaf = 0, fRode = false, fSum = 0, fBack = 0, fRecent = [];
+  const flowStop = () => { cancelAnimationFrame(fRaf); fRaf = 0; fNext = false; };
+  const inputSince = (now, from, to) => fRecent.reduce((n, r) => n + (now - r.t >= from && now - r.t < to ? r.px : 0), 0);
+  // a finger (or wheel) still moving, not a trackpad's coasting: coasting fades, a drag holds its pace
+  const stillPushing = now => { const last = inputSince(now, 0, 120), before = inputSince(now, 120, 240); return last >= 25 && before > 0 && last >= before * 0.85; };
+  function headFor(to) {
+    fFrom = fPos; fTo = to; fNext = false;
+    const k = [...Array(stops()).keys()].find(i => Math.abs(stepTop(i) - to) < 12);
+    if (k !== undefined && fPos >= stepStart() - 2) { busyUntil = 0; aim = { i: k, dir: fDir, until: performance.now() + 1200 }; setActive(k); }   // the card changes at once
+  }
+  function flowTick(prev) {
+    fRaf = requestAnimationFrame(now => {
+      const dt = Math.min(40, Math.max(0, now - prev));
+      if (Math.abs(scrollY - fPos) > 6) { flowStop(); return; }          // the scrollbar (or something else) took over
+      const left = (fTo - fPos) * fDir;
+      const fast = inputSince(performance.now(), 0, 200) >= 300;
+      const long = mg && Math.min(fTo, fFrom) < stepStart() - 2;         // the cover turn: a longer move
+      const top = Math.max(Math.abs(fTo - fFrom), innerHeight * 0.7) / (long ? COVER_MS : PAGE_MS) * (fast ? HURRY : 1);
+      const want = Math.max(0.06, fNext ? top : Math.min(top, Math.sqrt(2 * top / 220 * Math.max(0, left))));   // carrying on: don't slow down
+      fV += (want - fV) * Math.min(1, dt / (want > fV ? 110 : 40));
+      if (fV * dt < left) fPos += fDir * fV * dt;
+      else {
+        fPos = fTo;
+        if (!fNext) { scrollTo({ top: fPos, behavior: 'instant' }); restY = fPos; fRaf = 0; return; }
+        const next = pageFrom(fTo, fDir);
+        if (next === undefined) {                                        // past About: on into the reading part
+          scrollTo({ top: fPos, behavior: 'instant' }); restY = fPos; flowStop();
+          if (fDir > 0) capScroll(innerHeight * 0.2);
+          return;
+        }
+        headFor(next);
+      }
+      scrollTo({ top: fPos, behavior: 'instant' }); restY = fPos;
+      flowTick(prev + dt);
+    });
+  }
+  function flowWheel(e, newRun) {
+    const px = e.deltaY * (e.deltaMode === 1 ? 33 : 1), dir = Math.sign(px), mag = Math.abs(px), now = performance.now();
+    const about = aboutTop();
+    if (now < glideUntil) { glideId++; glideUntil = busyUntil = 0; aim = null; document.documentElement.style.scrollBehavior = ''; }   // a key's ride: the hand takes over
+    if (e.cancelable) e.preventDefault();
+    if (newRun) { fRode = false; fSum = fBack = 0; }
+    fRecent = fRecent.filter(r => now - r.t < 240); fRecent.push({ t: now, px: mag });
+    if (!fRaf && (dir > 0 ? scrollY >= about - 4 : scrollY > about + 4)) { fDir = dir; capScroll(px); return; }
+    capStop();
+    if (fRaf) {
+      if (dir === fDir) {   // still scrolling when the page is half-way there (or flicked again): carry on to the one after
+        fBack = 0;
+        if (newRun ? mag >= 40 : Math.abs(fPos - fFrom) >= 0.5 * Math.abs(fTo - fFrom) && (mag >= 50 || stillPushing(now))) fNext = true;
+      } else if ((fBack += mag) >= 24) {   // turned round (a trackpad's tiny bounce at the end doesn't count)
+        fDir = dir; fBack = 0; fV = 0; aim = null;
+        const to = pageFrom(fPos, dir);
+        if (to !== undefined) headFor(to); else flowStop();
+      }
+      return;
+    }
+    if (dir !== fDir) { fDir = dir; fSum = 0; fRode = false; }
+    fSum += mag;
+    // set off: a mouse notch or a clear drag. After a page in the same gesture, a fading trackpad tail must not move on.
+    if (fRode ? !(mag >= 50 || stillPushing(now)) : !(mag >= 50 || fSum >= 80)) return;
+    const to = pageFrom(scrollY, dir);
+    if (to === undefined) return;
+    fPos = scrollY; fV = 0; fRode = true; headFor(to); flowTick(now);
+  }
+  // Arrow keys, Space, PageUp / PageDown: the same pages as the wheel. Holding the key carries on like a long scroll.
+  function flowKey(dir, e) {
+    const about = proj && pinned.matches ? aboutTop() : null;
+    if (about === null || (e.key === ' ' && e.target.closest('button,a,summary,select,[contenteditable]'))) return false;
+    if (!fRaf && (dir > 0 ? scrollY >= about - 4 : scrollY > about + 4)) return false;   // the reading part: keys scroll as usual
+    e.preventDefault(); capStop();
+    if (performance.now() < glideUntil) { glideId++; glideUntil = busyUntil = 0; aim = null; document.documentElement.style.scrollBehavior = ''; }
+    if (fRaf && dir === fDir) {   // pressed again: one more · held down: carry on once half-way there
+      if (!e.repeat || Math.abs(fPos - fFrom) >= 0.5 * Math.abs(fTo - fFrom)) fNext = true;
+      return true;
+    }
+    if (!fRaf) { fPos = scrollY; }
+    const to = pageFrom(fPos, dir);
+    if (to === undefined) { flowStop(); return true; }
+    const running = fRaf; fDir = dir; fV = 0; aim = null; headFor(to);
+    if (!running) flowTick(performance.now());
+    return true;
+  }
+  // About and below: the page follows the hand, but a spun wheel can't race through it (TOP_SPEED).
+  // Never more than 0.3 screen ahead of what is shown, so it stops soon after the hand does. Going up it ends on About.
+  let capTo = 0, capPos = 0, capRaf = 0;
+  const capStop = () => { cancelAnimationFrame(capRaf); capRaf = 0; };
+  function capScroll(px) {
+    const dir = Math.sign(px);
+    if (!capRaf) capTo = capPos = scrollY;
+    if (Math.sign(capTo - capPos) === -dir) capTo = capPos;                          // turned round: drop what was left the other way
+    const lead = capPos + dir * innerHeight * 0.3;
+    if (dir > 0) capTo = Math.min(document.documentElement.scrollHeight - innerHeight, capTo + px, lead);
+    else capTo = Math.max(aboutTop() ?? 0, capTo + px, lead);
+    if (capRaf) return;
+    const id = glideId; let prev = performance.now();
+    const tick = now => {
+      const dt = Math.max(0, now - prev); prev += dt;
+      if (id !== glideId || Math.abs(scrollY - capPos) > 4) { capRaf = 0; return; }   // a ride, a key or the scrollbar took over
+      const left = capTo - capPos;
+      capPos += Math.sign(left) * Math.min(TOP_SPEED * dt, Math.abs(left) * (1 - Math.exp(-dt / 60)));
+      scrollTo({ top: capPos, behavior: 'instant' });
+      restY = capPos;                                                                // where the next gesture starts from
+      if (Math.abs(capTo - capPos) > 0.5) { capRaf = requestAnimationFrame(tick); return; }
+      capRaf = 0;
+      if (left < 0 && Math.abs(capPos - (aboutTop() ?? -99)) < 2) fRode = true;   // came up onto About: a wheel still going moves on
+    };
+    capRaf = requestAnimationFrame(tick);
+  }
+
+  // case-study pages, wheel / trackpad: the page follows the hand freely; once the input stops, a short flick from a
+  // section start finishes at the next section start, and a stop just ahead is eased in. Any new input stops that ease.
+  let gStartY = 0, gStartOnStop = false, gDir = 0, gTimer = 0, gLastT = 0, gPending = null, gBack = 0, gBackFrom = null;
   const gGaps = [];
   function wheelSnap(e, newRun) {
     if (!pinned.matches) return;
-    const tNow = performance.now(), dir = Math.sign(e.deltaY);
-    const keep = () => { if (e.cancelable) e.preventDefault(); };                    // the ride (or the stop) owns the page: see glide
-    if (tNow < glideUntil && glideAdd && Math.sign(glideTo - glideFrom) === dir) { keep(); pushAt = tNow; rideOn(dir, tNow); return; }   // more of the same only hurries it a little
-    // turned round inside one gesture (no pause in between): a new gesture the other way, counted from where the page
-    // was heading (during a ride) or is now — keeping the old start and direction carried it back the way it came
-    // (a trackpad often ends a swipe with a tiny bounce the other way: under 24px back it isn't a turn)
+    const tNow = performance.now(), dir = Math.sign(e.deltaY), mag = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1);
+    // turned round inside one gesture: a new gesture the other way (under 24px back is a trackpad's bounce, not a turn)
     const against = !newRun && gDir !== 0 && dir !== gDir;
     if (!against) gBack = 0;
-    else { if (!gBack) gBackFrom = tNow < glideUntil ? glideTo : null; gBack += Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1); }
-    if (against && gBack < 24) return;                                              // too little to count: leave the ride and the pending stop alone
-    const turned = against, fresh = newRun || turned;
-    const from = turned ? gBackFrom ?? scrollY : restY;
-    if (turned) gBack = 0;
-    if (aim && dir !== aim.dir) aim = null;
-    if (tNow < glideUntil && keyRide === glideId && Math.sign(glideTo - glideFrom) === -dir) {   // the wheel against a key's ride: turn it round, like the opposite key
-      const to = snapTarget(glideTo, dir, true) ?? glideFrom, d = Math.abs(to - scrollY);
-      stopRide(); keep();
-      glide(to, mg && Math.min(to, scrollY) < stepStart() - 2 ? turnDur(d) : Math.min(1100, 460 + d / innerHeight * 500), 'inout', true, null, true);
-      gBack = 0; rideOn(dir, tNow);
-      return;
-    }
+    else { if (!gBack) gBackFrom = tNow < glideUntil ? glideTo : null; gBack += mag; }
+    if (against && gBack < 24) return;
+    const fresh = newRun || against;
+    const from = against ? gBackFrom ?? scrollY : restY;
+    if (against) gBack = 0;
     let pend = null;
     if (tNow < glideUntil) {                                                         // the hand took over: stop easing
       glideId++; glideUntil = busyUntil = 0;
       if (Math.sign(glideTo - scrollY) === dir) pend = glideTo;                      // same way: a second flick means "and on"
     }
-    gSum = (fresh ? 0 : gSum) + Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1);
-    gNotch = (!fresh && gNotch) || Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1) >= 50;   // one big step = a mouse wheel notch, not a brush
-    if (fresh) { gRode = false; gStartY = from; gStartOnStop = onStop(from); gDir = dir; gOwned = false; gPending = pend; gFlickOn = pend; gGaps.length = 0; }   // restY: where the page sat before this input (it may already have moved)
+    if (fresh) { gStartY = from; gStartOnStop = onStop(from); gDir = dir; gPending = pend; gGaps.length = 0; }
     else { if (pend !== null) gPending = pend; gGaps.push(tNow - gLastT); if (gGaps.length > 6) gGaps.shift(); }
-    const cap = projCap();
-    hold = cap && { y: gStartY, reach: cap.reach, lo: Math.min(cap.k, cap.k + gDir), hi: Math.max(cap.k, cap.k + gDir), until: tNow + 1500 };
-    const turnTo = coverTurn(dir, Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1) >= 50);
-    if (turnTo === 'hold') { keep(); gLastT = tNow; gSeq++; clearTimeout(gTimer); return; }
-    if (turnTo !== null) {                                                           // cover ↔ projects: set off at once (waiting for the hand to stop read as a hitch)
-      const calm = turnTo > stepTop(0) + 12;                                         // overview ↔ Archive ↔ About, both ways: a calmer ride, it read as too fast
-      const d = Math.abs(turnTo - scrollY), dur = calm ? Math.max(1150, turnDur(d)) : turnDur(d);
-      keep(); glide(turnTo, dur, 'inout', true, dir * d / dur, true);
-      rideOn(dir, tNow);
-      return;
-    }
-    gLastT = tNow; gSeq++;
-    if (e.defaultPrevented) gOwned = true;                                           // the projects stepped: theirs
+    gLastT = tNow;
     // wait for the input to end. A slowly turned wheel has gaps between notches, so wait a bit longer than its rhythm
     const med = gGaps.length ? [...gGaps].sort((x, y) => x - y)[gGaps.length >> 1] : 0;
     clearTimeout(gTimer);
     gTimer = setTimeout(settle, Math.min(400, Math.max(70, med * 1.3)));
   }
-  // where Archive (the section after the projects) parks, or null
-  const afterProj = () => proj && pinned.matches ? snapStops().find(o => o.y > stepTop(stops() - 1) + 12)?.y ?? null : null;
-  // → where to ride now · 'hold': too light a touch to leave this stop (the page stays put) · null: not a turning point
-  // A wheel still spinning after a ride has arrived (step: one mouse notch, not a trackpad's fading tail) carries on to
-  // the next ride after a short breath, so a long spin travels section by section instead of racing down the page.
-  function coverTurn(dir, step) {
-    const breath = performance.now() - restedAt < 250, tail = gRode && (breath || !step);
-    // overview ↔ Archive is one long way too: ride it from the first input, so a few notches don't skip past Archive.
-    // Turning back down half-way up (gStartY between the two) rides to Archive as well.
-    const a = afterProj();
-    if (a !== null) {
-      const ov = stepTop(stops() - 1);
-      if (dir > 0 && gStartY >= ov - 12 && gStartY < a - 12 && scrollY < a - 2) return a;
-      if (dir < 0 && Math.abs(gStartY - a) <= 12 && scrollY > ov + 2) return tail || gSum < 48 ? 'hold' : ov;
-      // Archive ↔ About: the same ride, when Archive fits on the screen (nothing is skipped). A new gesture only —
-      // the tail of the ride that just arrived must not carry on. A light trackpad touch stays put.
-      const next = snapStops().find(o => o.y > a + 12)?.y;
-      if (next !== undefined && next - a <= innerHeight * 1.05) {
-        const meant = gRode ? !tail : gNotch || gSum >= 80;
-        if (dir > 0 && gRode && breath && Math.abs(gStartY - next) <= 12) return 'hold';   // just arrived at About: don't race on at once
-        if (dir > 0 && Math.abs(gStartY - a) <= 12 && scrollY < next - 2) return meant ? next : 'hold';
-        if (dir < 0 && Math.abs(gStartY - next) <= 12 && scrollY > a + 2) return meant ? a : 'hold';
-      }
-    }
-    if (!(proj && pinned.matches && mg) || gStartY > stepTop(0) + 12) return null;  // only gestures that began on the cover side
-    if (dir > 0) return scrollY < stepStart() - 2 && gStartY < stepStart() - 2 ? stepTop(0) : null;
-    return scrollY > 2 && scrollY <= stepTop(0) + 4 ? (gSum >= 48 ? 0 : 'hold') : null;   // a mere brush doesn't leave project 01
-  }
-  // while the ride is on, the gesture counts as starting where the ride ends: a trailing tail doesn't move on to project 02
-  function rideOn(dir, tNow) {
-    clearTimeout(gTimer);
-    gStartY = glideTo; gStartOnStop = true; gDir = dir; gOwned = false; gPending = gFlickOn = null; gGaps.length = 0; hold = null; gLastT = tNow; gSeq++; gRode = true;
-    gTimer = setTimeout(settle, 70);
-  }
-  // the three projects (and the overview) hold on a little: one gesture = one of them. A flick that overshoots comes
-  // back to the neighbour; only a long, deliberate scroll (nearly three projects' worth) goes further. Input is never blocked.
-  function projCap() {
-    if (!proj || !pinned.matches) return null;
-    const base = gFlickOn !== null ? gFlickOn : gStartOnStop ? gStartY : null;       // a separate flick during the ease counts on from where it was heading
-    if (base === null) return null;
-    const k = [...Array(stops()).keys()].find(i => Math.abs(stepTop(i) - base) < 12);
-    return k === undefined ? null : { k, base, reach: stepSpan() / stops() * 2.4 };
-  }
   function settle() {
-    if (gOwned || !gDir || performance.now() < glideUntil) return;
+    if (!gDir || performance.now() < glideUntil) return;
     const y = scrollY, now = performance.now();
     // how fast the page still moves (the browser's own wheel easing may still run): from the last two scroll events
     const v0 = now - sCur.t < 60 && sCur.t > sPrev.t ? (sCur.y - sPrev.y) / (sCur.t - sPrev.t) : 0;
     const short = Math.abs(y - gStartY) < innerHeight * 0.6;
-    let to = null;
-    if (gPending !== null && (gPending - y) * gDir > 0) to = snapTarget(gPending, gDir, true) ?? gPending;   // flicked again while easing in: on to the next start
-    else to = snapTarget(y, gDir, short && gStartOnStop);
-    let capped = false;
-    const cap = projCap();
-    if (cap && Math.abs(y - gStartY) <= cap.reach) {
-      const n = cap.k + gDir;
-      if (gFlickOn === null && Math.abs(y - gStartY) < (gRode ? stepSpan() / stops() * 0.95 : 80)) { to = cap.base; capped = true; }   // a mere brush (under 80px; a mouse notch is ~100px): stay
-      else if (n >= 0 && n < stops()) { to = stepTop(n); capped = true; }
-      else if (n < 0 && mg) { to = 0; capped = true; }
-    }
-    const a = afterProj();
-    if (a !== null) {
-      if (gDir > 0 && (gRode || gStartY < a - 12) && gStartY <= a + 12 && y > a - 3 && y - a < innerHeight * 0.9) { to = a; capped = true; }   // ran past Archive by under a screen: come back to it
-      else if (gDir < 0 && Math.abs(gStartY - a) <= 12 && a - y < 48) { to = a; capped = true; }   // a mere brush upward: stay on Archive
-    }
+    const to = gPending !== null && (gPending - y) * gDir > 0 ? snapTarget(gPending, gDir, true) ?? gPending
+      : snapTarget(y, gDir, short && gStartOnStop);
     gPending = null;
-    const inTurn = proj && pinned.matches && mg && y > 2 && y < stepStart() - 2;    // stopped half-way through the cover → projects turn: finish it
-    if (inTurn && (to === null || to > stepTop(0))) to = gDir > 0 ? stepTop(0) : 0;
-    if (to === null || Math.abs(to - y) < 2 || (!capped && Math.sign(to - y) !== gDir)) return;
-    const back = Math.sign(to - y) !== gDir;                                         // coming back from an overshoot: set off gently
-    const turn = proj && pinned.matches && mg && Math.min(y, to) < stepStart() - 2;
+    if (to === null || Math.abs(to - y) < 2 || Math.sign(to - y) !== gDir) return;
     // never start from a standstill (a stop, then a slow start, reads as a stutter): at least the ride's average speed
-    const d = Math.abs(to - y), dur = turn ? turnDur(d) : Math.min(1100, 460 + d / innerHeight * 500);
-    const k = capped && !back ? [...Array(stops()).keys()].find(i => Math.abs(stepTop(i) - to) < 12) : undefined;
-    if (k !== undefined && y >= stepStart() - 2 && (k - active) * gDir > 0) { aim = { i: k, dir: gDir, until: performance.now() + dur + 300 }; setActive(k); }
-    glide(to, dur, 'inout', true, back ? null : gDir * Math.min(1.5 * d / dur, Math.max(Math.abs(Math.sign(v0) === gDir ? v0 : 0), d / dur)));   // carry the hand on, but no faster than 1.5× the average
+    const d = Math.abs(to - y), dur = rideDur(d);
+    glide(to, dur, 'inout', true, gDir * Math.min(1.5 * d / dur, Math.max(Math.abs(Math.sign(v0) === gDir ? v0 : 0), d / dur)));
   }
   let sPrev = { t: 0, y: 0 }, sCur = { t: 0, y: 0 }, restY = scrollY;
   addEventListener('scroll', () => { const t = performance.now(); sPrev = sCur; sCur = { t, y: scrollY }; if (t - streamLast > 160) restY = scrollY; }, { passive: true });
 
-  // mouse wheel and trackpad: the page follows the hand, except over the few big turns (see coverTurn), where the ride runs
-  // at its own pace; see wheelSnap for what happens after.
-  // (Before, one gesture = one project/section and the wheel was swallowed meanwhile: long scrolls stopped and started,
-  // and a slow trackpad drag could get stuck.)
   let streamLast = 0;
   addEventListener('wheel', e => {
     if (document.querySelector('dialog[open]') || !e.deltaY || e.ctrlKey) return;   // ctrl + wheel is zoom: leave it
     const tNow = performance.now(), newRun = tNow - streamLast > 160;   // a pause over 160ms starts a new gesture
     streamLast = tNow;
-    wheelSnap(e, newRun);
+    if (proj && pinned.matches && aboutTop() !== null) flowWheel(e, newRun); else wheelSnap(e, newRun);
   }, { passive: false });
   addEventListener('keydown', e => {
     const d = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
-    if (d && !e.target.closest('input,textarea') && !document.querySelector('dialog[open]')) { const k = e.shiftKey && e.key === ' ' ? -1 : d; if (!turnKey(k, e)) { step(k, e, !e.repeat); snap(k, e); if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') pageStep(k, e); } }
+    if (d && !e.target.closest('input,textarea') && !document.querySelector('dialog[open]')) { const k = e.shiftKey && e.key === ' ' ? -1 : d; if (flowKey(k, e)) return; flowStop(); capStop(); if (!turnKey(k, e)) { step(k, e, !e.repeat); snap(k, e); if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') pageStep(k, e); } }
   });
   let ty = null;
   addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
