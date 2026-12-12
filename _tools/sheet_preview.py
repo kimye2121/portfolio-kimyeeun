@@ -50,6 +50,29 @@ def text(cell):
     return str(v).replace('\r\n', '\n').strip('\n')
 
 
+def cover_html(ws, theme):
+    """표지: 칸 너비를 따르지 않고 줄 순서대로 한 열에 담는다 (오른쪽 정렬 글이 좁은 칸에서 세로로 늘어지지 않게)."""
+    found = {r[0].row: [c for c in r if text(c) != ''] for r in ws.iter_rows()}
+    rows = [n for n, cells in found.items() if cells]
+    if not rows:   # 글상자만 있는 표지
+        return None
+    out = ['<table class="cover">']
+    for n in range(min(rows), max(rows) + 1):
+        style = []
+        if any(c.border.bottom.style == 'thick' for c in ws[n]):
+            style.append('border-bottom:3px solid var(--ink)')
+        value = ' '.join(text(c) for c in found.get(n, []))
+        if value:
+            cell = found[n][0]
+            if cell.font.b: style.append('font-weight:700')
+            if cell.font.sz and cell.font.sz >= 14: style.append(f'font-size:{min(round(cell.font.sz), 24)}px')
+            if cell.alignment.horizontal in ('center', 'right'): style.append('text-align:' + cell.alignment.horizontal)
+        attrs = f' style="{";".join(style)}"' if style else ''
+        out.append(f'<tr><td{attrs}>{html.escape(value, quote=False) or "&nbsp;"}</td></tr>')
+    out.append('</table>')
+    return ''.join(out)
+
+
 def sheet_html(ws, theme):
     widths = {}
     for dim in ws.column_dimensions.values():
@@ -133,7 +156,7 @@ for path in sorted(glob.glob('assets/docs/*.xlsx')):
     for ws in wb.worksheets:
         if ws.sheet_state != 'visible':
             continue
-        table = sheet_html(ws, theme)
+        table = cover_html(ws, theme) if '표지' in ws.title else sheet_html(ws, theme)
         if table:
             sheets.append({'name': ws.title, 'html': table})
     with open(f'assets/sheets/{name}.js', 'w', encoding='utf-8', newline='\n') as out:

@@ -13,9 +13,9 @@ function toast(msg, stay) {
   if (!stay) toastT = setTimeout(() => toastEl.classList.remove('show'), 2200);
 }
 
-/* The zoom control shared by the two viewers (pictures and documents): − 100% + and a list of levels, 50% to 200%. */
+/* The zoom control shared by the two viewers (pictures and documents): − 100% + and a list of levels, 50% to 200% (to 400% on touch screens, where a slide is small). */
 function zoomPicker(pick) {
-  const STEPS = [50, 75, 100, 125, 150, 175, 200];
+  const STEPS = [50, 75, 100, 125, 150, 175, 200, ...(matchMedia('(pointer:coarse)').matches ? [300, 400] : [])];
   const el = document.createElement('div'); el.className = 'pv-zoom'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', '배율');
   el.innerHTML = '<button type="button" data-zoom="-1" aria-label="축소 배율">−</button>'
     + '<button type="button" class="pv-level" title="배율 고르기" aria-haspopup="menu" aria-expanded="false"></button><button type="button" data-zoom="1" aria-label="확대 배율">+</button>'
@@ -728,7 +728,7 @@ function zoomPicker(pick) {
   document.querySelectorAll('.rv').forEach(el => (el.querySelector('img') ? ioPic : io).observe(el));
 
   /* ---------- 8. Plain pictures (.fig, covers) open large on click (native <dialog>).
-     A click on the picture zooms to 200%, another click goes back; zoomed, drag (or swipe / wheel) to look around.
+     A click on the picture does nothing (as in the document viewer): the zoom control changes the size; zoomed, drag (or swipe / wheel) to look around.
      The control above the picture is the same as the document viewer's (− / level / +).
      A click outside the picture, ×, or Esc closes. ---------- */
   let zoom = null;
@@ -767,8 +767,6 @@ function zoomPicker(pick) {
         if (listWas) { listWas = false; return; }   // a press outside an open list only closes the list
         if (dragged) { dragged = false; return; }   // the click that ends a drag does nothing
         if (e.target !== pic) zoom.close();
-        else if (level !== 100) zoom.unzoom();
-        else setScale(2, e.clientX, e.clientY);
       });
       zoom.addEventListener('keydown', e => { if (!e.ctrlKey && !e.metaKey && !e.altKey) zp.key(e); });
       zoom.addEventListener('cancel', e => { if (zp.isOpen()) { e.preventDefault(); zp.open(false); } });
@@ -916,7 +914,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
    Without scripts each button is a plain link to its PDF. */
 (function () {
   if (!window.HTMLDialogElement || !document.querySelector('a[data-file]')) return;
-  const V = 4, SHEET_V = 1;
+  const V = 5, SHEET_V = 2;
   const DOCS = {        // n: pages, wide: landscape deck, links: [page, url, left, top, width, height] in % of the page
     'banksalad-plan': {"n":53,"wide":1},
     'banksalad-report': {"n":99,"wide":1,"links":[[41,"https://platum.kr/archives/256106",16.2,49.1,13.38,1.99],[45,"https://www.sedaily.com/NewsView/22H870ZITD",16.81,49.45,21.82,2.21]]},
