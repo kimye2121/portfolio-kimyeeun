@@ -781,6 +781,8 @@ dialog.pv::backdrop{background:color-mix(in srgb,var(--ink) 60%,transparent)}
 .pv-page{position:relative;width:min(100%,794px);flex:none;background:var(--surface);box-shadow:var(--shadow-2)}
 .pv-page img{display:block;width:100%;height:auto}
 .pv-page a{position:absolute}
+dialog.pv,button,summary,.btn,.hero-doc,header,.kicker,img{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}   /* pressing fast must not paint things blue */
+img{-webkit-user-drag:none}   /* no ghost picture or blue patch when a picture is dragged */
 dialog.pv:focus,.pv-scroll:focus,.pv-scroll:focus-visible,.pv-range:focus-visible{outline:none}   /* no blue frame while turning slides with the keys */
 .pv-missing{display:grid;place-items:center;min-height:160px;height:100%;margin:0;padding:var(--s-5);text-align:center;color:var(--ink-3);font-size:14px}
 dialog.pv.real .pv-pages{width:max-content;min-width:100%}

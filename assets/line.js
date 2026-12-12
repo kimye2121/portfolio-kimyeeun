@@ -839,7 +839,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     at = Math.min(doc.n, Math.max(1, i));
     q('.pv-pages').replaceChildren(pageEl(at));
     q('.pv-scroll').scrollTo(0, 0);
-    q('.pv-count').textContent = at + ' / ' + doc.n + '장';
+    q('.pv-count').textContent = at + ' / ' + doc.n;
     q('.pv-range').value = at;
     pv.querySelectorAll('[data-go="-1"]').forEach(b => { b.disabled = at === 1; });
     pv.querySelectorAll('[data-go="1"]').forEach(b => { b.disabled = at === doc.n; });
