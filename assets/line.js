@@ -1,6 +1,18 @@
 /* The line: Why → Decide → Validate in the hero, then a rail per section.
    Lines live only in the empty left gutter (or the hero's open space) and never
    cross content; between sections they fade out instead of cutting across. */
+/* The small notice at the bottom of the screen ("복사했어요", "다운로드 중이에요"). With a popup open it goes inside the popup,
+   or it would be drawn underneath. "stay": keep it up until the next notice. */
+let toastEl = null, toastT = 0;
+function toast(msg, stay) {
+  if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'copied'; toastEl.setAttribute('role', 'status'); }
+  const home = document.querySelector('dialog.pv[open] .pv-win') || document.body;
+  if (toastEl.parentNode !== home) { home.appendChild(toastEl); toastEl.offsetWidth; }
+  toastEl.textContent = msg; toastEl.classList.add('show');
+  clearTimeout(toastT);
+  if (!stay) toastT = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
 /* The zoom control shared by the two viewers (pictures and documents): − 100% + and a list of levels, 50% to 200%. */
 function zoomPicker(pick) {
   const STEPS = [50, 75, 100, 125, 150, 175, 200];
@@ -264,13 +276,16 @@ function zoomPicker(pick) {
   // instead of stopping and starting again (cubic with h(0)=0, h'(0)=c, h(1)=1, h'(1)=0; c=0 is a plain ease in-out)
   // the ride over the cover → projects turn (about four screens): quick, but long enough to watch the line swing
   const turnDur = d => Math.min(2100, Math.max(900, d / innerHeight * 540));
-  // add: the hand's own scrolling in the same direction is added to the ride instead of being overwritten (cover ↔ projects)
+  // add: the ride owns the page. More wheel the same way doesn't move the page by itself (that got far too fast
+  // when the wheel was spun); it only hurries the ride, to RUSH times its own speed at most.
+  const RUSH = 1.3;
+  let pushAt = 0, restedAt = 0;   // when the hand last pushed a held ride along · when such a ride last arrived
   function glide(to, dur, kind = 'inout', isSnap = false, v0 = null, add = false) {
     const html = document.documentElement, from = scrollY, t0 = performance.now(), id = ++glideId;
     if (dur === undefined) dur = turnDur(Math.abs(to - from));   // click / key / swipe on the cover: longer way = longer ride, never a jump
     if (reduce) dur = 0;
     glideUntil = t0 + dur + 150; glideSnap = isSnap; glideTo = to; glideFrom = from; glideAdd = add;
-    let hand = 0, last = from, path = from;
+    let at = 0, prev = t0, rate = 1; pushAt = 0;
     html.style.scrollBehavior = 'auto';
     let ease = EASE[kind];
     if (v0 !== null && to !== from) {
@@ -281,18 +296,12 @@ function zoomPicker(pick) {
       // stopped: the hand took over, or a new ride replaced this one. A new ride keeps CSS smooth scrolling off —
       // turning it back on here made every frame of that ride restart a smooth scroll: the page stood still for ~1s after reversing
       if (id !== glideId) { if (performance.now() >= glideUntil) html.style.scrollBehavior = ''; return; }
-      const v = dur ? Math.min(1, Math.max(0, now - t0) / dur) : 1;   // a frame's timestamp can be a little before t0: never step back
-      let y = from + (to - from) * ease(v), done = v >= 1;
-      const inc = y - path; path = y;
-      if (add) {
-        hand += (scrollY - last) * (add === true ? 1 : add);   // a number below 1 = the hand speeds the ride up less
-        y += hand;
-        // the hand's notch has already moved the page: never pull it back (it shook up and down on every notch).
-        // Keep going the same way, slower, until the ride has caught up.
-        if ((y - scrollY - inc / 2) * (to - from) < 0) y = scrollY + inc / 2;
-        if ((y - to) * (to - from) >= 0) { y = (scrollY - to) * (to - from) > 0 ? scrollY : to; done = true; glideUntil = 0; }   // there (or the hand already went past)
-      }
-      scrollTo(0, y); last = scrollY;
+      const dt = Math.max(0, now - prev); prev += dt;                  // a frame's timestamp can be a little before t0: never step back
+      if (add) rate += ((now - pushAt < 150 ? RUSH : 1) - rate) * Math.min(1, dt / 90);   // eased, so hurrying doesn't jerk
+      at += dt * rate;
+      const v = dur ? Math.min(1, at / dur) : 1, done = v >= 1;
+      scrollTo(0, from + (to - from) * ease(v));
+      if (done && add) { restedAt = performance.now(); glideUntil = Math.min(glideUntil, restedAt + 150); }   // hurried rides arrive early
       if (!done) requestAnimationFrame(tick); else html.style.scrollBehavior = '';
     };
     requestAnimationFrame(tick);
@@ -392,16 +401,17 @@ function zoomPicker(pick) {
     const to = snapTarget(scrollY, dir, onStop(scrollY));
     if (to !== null) { e.preventDefault(); snapGlide(to); keyRide = glideId; }
   }
-  // wheel / trackpad: never hold the page while the hand is on it. The page follows the hand freely; once the
+  // wheel / trackpad: the page follows the hand freely (the big turns excepted, see coverTurn); once the
   // input stops (and a trackpad's coasting has died down), a short flick from a section start finishes at the next
   // section start, and a stop just ahead is eased in. Any new input during that ease stops it: the hand leads.
   // (Holding the wheel during and after each snap made scrolling stop-and-go, and a slow trackpad drag got stuck.)
-  let gStartY = 0, gStartOnStop = false, gDir = 0, gOwned = false, gTimer = 0, gSeq = 0, gLastT = 0, gPending = null, gFlickOn = null, gSum = 0, gRode = false, gBack = 0, gBackFrom = null;
+  let gStartY = 0, gStartOnStop = false, gDir = 0, gOwned = false, gTimer = 0, gSeq = 0, gLastT = 0, gPending = null, gFlickOn = null, gSum = 0, gNotch = false, gRode = false, gBack = 0, gBackFrom = null;
   const gGaps = [];
   function wheelSnap(e, newRun) {
     if (!pinned.matches) return;
     const tNow = performance.now(), dir = Math.sign(e.deltaY);
-    if (tNow < glideUntil && glideAdd && Math.sign(glideTo - glideFrom) === dir) { rideOn(dir, tNow); return; }   // turning the cover: more of the same only speeds it up
+    const keep = () => { if (e.cancelable) e.preventDefault(); };                    // the ride (or the stop) owns the page: see glide
+    if (tNow < glideUntil && glideAdd && Math.sign(glideTo - glideFrom) === dir) { keep(); pushAt = tNow; rideOn(dir, tNow); return; }   // more of the same only hurries it a little
     // turned round inside one gesture (no pause in between): a new gesture the other way, counted from where the page
     // was heading (during a ride) or is now — keeping the old start and direction carried it back the way it came
     // (a trackpad often ends a swipe with a tiny bounce the other way: under 24px back it isn't a turn)
@@ -415,8 +425,8 @@ function zoomPicker(pick) {
     if (aim && dir !== aim.dir) aim = null;
     if (tNow < glideUntil && keyRide === glideId && Math.sign(glideTo - glideFrom) === -dir) {   // the wheel against a key's ride: turn it round, like the opposite key
       const to = snapTarget(glideTo, dir, true) ?? glideFrom, d = Math.abs(to - scrollY);
-      stopRide();
-      glide(to, mg && Math.min(to, scrollY) < stepStart() - 2 ? turnDur(d) : Math.min(1100, 460 + d / innerHeight * 500), 'inout', true, null, 0.25);
+      stopRide(); keep();
+      glide(to, mg && Math.min(to, scrollY) < stepStart() - 2 ? turnDur(d) : Math.min(1100, 460 + d / innerHeight * 500), 'inout', true, null, true);
       gBack = 0; rideOn(dir, tNow);
       return;
     }
@@ -426,15 +436,17 @@ function zoomPicker(pick) {
       if (Math.sign(glideTo - scrollY) === dir) pend = glideTo;                      // same way: a second flick means "and on"
     }
     gSum = (fresh ? 0 : gSum) + Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1);
+    gNotch = (!fresh && gNotch) || Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1) >= 50;   // one big step = a mouse wheel notch, not a brush
     if (fresh) { gRode = false; gStartY = from; gStartOnStop = onStop(from); gDir = dir; gOwned = false; gPending = pend; gFlickOn = pend; gGaps.length = 0; }   // restY: where the page sat before this input (it may already have moved)
     else { if (pend !== null) gPending = pend; gGaps.push(tNow - gLastT); if (gGaps.length > 6) gGaps.shift(); }
     const cap = projCap();
     hold = cap && { y: gStartY, reach: cap.reach, lo: Math.min(cap.k, cap.k + gDir), hi: Math.max(cap.k, cap.k + gDir), until: tNow + 1500 };
-    const turnTo = coverTurn(dir);
+    const turnTo = coverTurn(dir, Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : 1) >= 50);
+    if (turnTo === 'hold') { keep(); gLastT = tNow; gSeq++; clearTimeout(gTimer); return; }
     if (turnTo !== null) {                                                           // cover ↔ projects: set off at once (waiting for the hand to stop read as a hitch)
-      const calm = turnTo > stepTop(0) + 12;                                         // overview ↔ Archive, both ways: a calmer ride, it read as too fast
+      const calm = turnTo > stepTop(0) + 12;                                         // overview ↔ Archive ↔ About, both ways: a calmer ride, it read as too fast
       const d = Math.abs(turnTo - scrollY), dur = calm ? Math.max(1150, turnDur(d)) : turnDur(d);
-      glide(turnTo, dur, 'inout', true, dir * d / dur, calm ? 0.25 : 0.5);
+      keep(); glide(turnTo, dur, 'inout', true, dir * d / dur, true);
       rideOn(dir, tNow);
       return;
     }
@@ -447,18 +459,31 @@ function zoomPicker(pick) {
   }
   // where Archive (the section after the projects) parks, or null
   const afterProj = () => proj && pinned.matches ? snapStops().find(o => o.y > stepTop(stops() - 1) + 12)?.y ?? null : null;
-  function coverTurn(dir) {
+  // → where to ride now · 'hold': too light a touch to leave this stop (the page stays put) · null: not a turning point
+  // A wheel still spinning after a ride has arrived (step: one mouse notch, not a trackpad's fading tail) carries on to
+  // the next ride after a short breath, so a long spin travels section by section instead of racing down the page.
+  function coverTurn(dir, step) {
+    const breath = performance.now() - restedAt < 250, tail = gRode && (breath || !step);
     // overview ↔ Archive is one long way too: ride it from the first input, so a few notches don't skip past Archive.
     // Turning back down half-way up (gStartY between the two) rides to Archive as well.
     const a = afterProj();
     if (a !== null) {
       const ov = stepTop(stops() - 1);
       if (dir > 0 && gStartY >= ov - 12 && gStartY < a - 12 && scrollY < a - 2) return a;
-      if (dir < 0 && Math.abs(gStartY - a) <= 12 && scrollY > ov + 2 && gSum >= 48) return ov;
+      if (dir < 0 && Math.abs(gStartY - a) <= 12 && scrollY > ov + 2) return tail || gSum < 48 ? 'hold' : ov;
+      // Archive ↔ About: the same ride, when Archive fits on the screen (nothing is skipped). A new gesture only —
+      // the tail of the ride that just arrived must not carry on. A light trackpad touch stays put.
+      const next = snapStops().find(o => o.y > a + 12)?.y;
+      if (next !== undefined && next - a <= innerHeight * 1.05) {
+        const meant = gRode ? !tail : gNotch || gSum >= 80;
+        if (dir > 0 && gRode && breath && Math.abs(gStartY - next) <= 12) return 'hold';   // just arrived at About: don't race on at once
+        if (dir > 0 && Math.abs(gStartY - a) <= 12 && scrollY < next - 2) return meant ? next : 'hold';
+        if (dir < 0 && Math.abs(gStartY - next) <= 12 && scrollY > a + 2) return meant ? a : 'hold';
+      }
     }
     if (!(proj && pinned.matches && mg) || gStartY > stepTop(0) + 12) return null;  // only gestures that began on the cover side
     if (dir > 0) return scrollY < stepStart() - 2 && gStartY < stepStart() - 2 ? stepTop(0) : null;
-    return scrollY > 2 && scrollY <= stepTop(0) + 4 && gSum >= 48 ? 0 : null;       // a mere brush doesn't leave project 01
+    return scrollY > 2 && scrollY <= stepTop(0) + 4 ? (gSum >= 48 ? 0 : 'hold') : null;   // a mere brush doesn't leave project 01
   }
   // while the ride is on, the gesture counts as starting where the ride ends: a trailing tail doesn't move on to project 02
   function rideOn(dir, tNow) {
@@ -512,16 +537,17 @@ function zoomPicker(pick) {
   let sPrev = { t: 0, y: 0 }, sCur = { t: 0, y: 0 }, restY = scrollY;
   addEventListener('scroll', () => { const t = performance.now(); sPrev = sCur; sCur = { t, y: scrollY }; if (t - streamLast > 160) restY = scrollY; }, { passive: true });
 
-  // mouse wheel and trackpad: the page always follows the hand (nothing is held back); see wheelSnap for what happens after.
+  // mouse wheel and trackpad: the page follows the hand, except over the few big turns (see coverTurn), where the ride runs
+  // at its own pace; see wheelSnap for what happens after.
   // (Before, one gesture = one project/section and the wheel was swallowed meanwhile: long scrolls stopped and started,
   // and a slow trackpad drag could get stuck.)
   let streamLast = 0;
   addEventListener('wheel', e => {
-    if (document.querySelector('dialog[open]') || !e.deltaY) return;
+    if (document.querySelector('dialog[open]') || !e.deltaY || e.ctrlKey) return;   // ctrl + wheel is zoom: leave it
     const tNow = performance.now(), newRun = tNow - streamLast > 160;   // a pause over 160ms starts a new gesture
     streamLast = tNow;
     wheelSnap(e, newRun);
-  }, { passive: true });
+  }, { passive: false });
   addEventListener('keydown', e => {
     const d = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
     if (d && !e.target.closest('input,textarea') && !document.querySelector('dialog[open]')) { const k = e.shiftKey && e.key === ' ' ? -1 : d; if (!turnKey(k, e)) { step(k, e, !e.repeat); snap(k, e); if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') pageStep(k, e); } }
@@ -714,12 +740,7 @@ function zoomPicker(pick) {
   });
 
   /* ---------- 7. Email / phone: a click copies instead of opening a mail app or dialer ---------- */
-  let toast = null, toastT = 0;
-  const say = msg => {
-    if (!toast) { toast = document.createElement('div'); toast.className = 'copied'; toast.setAttribute('role', 'status'); document.body.appendChild(toast); }
-    toast.textContent = msg; toast.classList.add('show');
-    clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove('show'), 1800);
-  };
+  const say = msg => toast(msg);
   const copy = async text => {
     try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
     const ta = document.createElement('textarea');                       // fallback where the clipboard API is blocked
@@ -934,6 +955,36 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     else if (document.fullscreenElement === win) document.exitFullscreen().catch(() => {});
     setZoom(100); q('.pv-scroll').focus({ preventScroll: true });
   };
+  /* the popup's own download button: say that it is coming and when it has arrived */
+  let saving = false;
+  const savePopupFile = async e => {
+    if (!window.fetch || !window.ReadableStream || e.metaKey || e.ctrlKey || e.shiftKey) return;   // the plain link does it
+    e.preventDefault();
+    if (saving) return;
+    saving = true;
+    const href = e.currentTarget.href, name = e.currentTarget.download;
+    toast('다운로드 중이에요', true);
+    try {
+      const r = await fetch(href);
+      if (!r.ok || !r.body) throw new Error(r.status);
+      const total = +r.headers.get('content-length') || 0, reader = r.body.getReader(), parts = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value); got += value.length;
+        if (total) toast(`다운로드 중이에요 ${Math.min(100, Math.round(got / total * 100))}%`, true);
+      }
+      const url = URL.createObjectURL(new Blob(parts, { type: r.headers.get('content-type') || 'application/octet-stream' }));
+      const t = document.createElement('a'); t.href = url; t.download = name;
+      document.body.appendChild(t); t.click(); t.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      toast('다운로드를 완료했어요');
+    } catch (err) {                        // network trouble: leave it to the browser
+      toast('다운로드를 다시 시도하고 있어요'); location.href = href;
+    }
+    saving = false;
+  };
   const make = () => {
     pv = document.createElement('dialog'); pv.className = 'pv';
     pv.innerHTML = '<div class="pv-win"><div class="pv-bar"><h2 id="pv-title"></h2>'
@@ -964,6 +1015,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     stage.addEventListener('pointermove', e => { if (grab) { stage.scrollLeft = grab[0] - e.clientX; stage.scrollTop = grab[1] - e.clientY; } });
     ['pointerup', 'pointercancel'].forEach(t => stage.addEventListener(t, () => { grab = null; stage.classList.remove('dragging'); }));
     q('.pv-x').addEventListener('click', () => pv.close());
+    q('.pv-down').addEventListener('click', savePopupFile);
     pv.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(at + +b.dataset.go)));
     q('.pv-range').addEventListener('input', e => go(+e.target.value));
     pv.addEventListener('click', e => { if (e.target === pv) pv.close(); });     // the dimmed screen around the window

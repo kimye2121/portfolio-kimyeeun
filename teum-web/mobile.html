@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>틈 TEUM</title>
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+@font-face{font-family:NationalPension;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2310@1.0/NPSfontBold.woff2') format('woff2');font-weight:700;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#1a1a1a;--sub:#474747;--faint:#7f7f7f;--lime:#73d369;--green:#499963;--mint:#8edc88;--soft:#f4fbee;--pink:#ff9696}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Pretendard,-apple-system,sans-serif;color:var(--ink);background:#fff;font-size:16px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.shell{max-width:560px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.08)}
+nav strong{display:block;padding:12px 20px 0;font-size:18px}
+nav strong::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--green);margin-right:6px}
+nav ul{display:flex;list-style:none;justify-content:space-between;padding:0 12px}
+nav a{display:block;padding:12px 8px;font-size:13px;font-weight:600;color:var(--sub);text-decoration:none;border-bottom:2px solid transparent}
+nav a[aria-current]{color:var(--green);border-bottom-color:var(--green)}
+section{padding:48px 20px}
+h2{font-size:23px;line-height:1.45;margin:4px 0 14px;letter-spacing:-.01em}
+h3{font-size:17px;line-height:1.45;margin:24px 0 6px}
+p{color:var(--sub)}
+.head p+p{margin-top:8px}
+em{font-style:normal;color:var(--green);font-weight:600}
+small,.note{display:block;font-size:13px;color:var(--faint);line-height:1.55;margin-top:8px}
+.label{display:inline-block;font-family:NationalPension,Pretendard,sans-serif;font-weight:700;font-size:16px;color:var(--lime)}
+.label.pink{color:var(--pink)}
+.center{text-align:center}
+.green{background:var(--mint)}
+.green .label{color:#fff}
+.green p,.green em{color:var(--ink)}
+.soft{background:var(--soft)}
+.hero{background:var(--mint);padding-top:32px}
+.hero .kicker{font-family:NationalPension,Pretendard,sans-serif;font-size:24px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.hero p{color:var(--ink)}
+.hero .tag{font-size:13px;text-align:right}
+img{display:block;width:100%;height:auto}
+.pic{display:block;margin-top:16px}
+.pic.card{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.07)}
+.pic.phone{max-width:320px;margin-left:auto;margin-right:auto}
+.pic.narrow{max-width:260px;margin-left:auto;margin-right:auto}
+.hint,.pic+.note{text-align:center;font-size:13px;color:var(--faint);margin-top:12px}
+.insight{padding:0;background:linear-gradient(rgba(40,80,45,.68),rgba(40,80,45,.68)),url(assets/main_planning_04.webp) center/cover}
+.insight div{padding:64px 24px;text-align:center}
+.insight h2,.insight .label{color:#fff}
+.insight .label{background:var(--green);border-radius:99px;padding:2px 14px;margin-bottom:8px}
+.voice{margin-top:32px}
+.voice .face{width:132px;margin:0 auto}
+.who{display:table;margin:-8px auto 12px;position:relative;background:var(--pink);color:#fff;font-size:13px;font-weight:600;border-radius:99px;padding:3px 12px}
+blockquote{background:#fff;border-radius:18px;padding:16px 18px;margin-top:10px;color:var(--faint);font-size:15px}
+blockquote b{display:block;color:var(--ink)}
+.second{margin-top:40px}
+.key{border:1.5px solid var(--pink);border-radius:28px;padding:18px 20px;font-size:18px;font-weight:700;color:var(--ink);margin-top:8px}
+.swipe{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px -20px 0;padding:0 20px 8px;scroll-padding:0 20px}
+.swipe .pic{flex:0 0 600px;scroll-snap-align:start;margin-top:8px}
+.video{aspect-ratio:3/2;margin-top:28px}
+iframe{width:100%;height:100%;border:0}
+.cards{list-style:none;margin-top:16px}
+.cards li{background:#fff;border-radius:16px;padding:18px 20px;margin-top:12px;box-shadow:0 2px 14px rgba(0,0,0,.07)}
+.cards b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pink);color:#fff;font-size:13px}
+.cards h3{margin:8px 0 4px}
+.cards p{font-size:15px}
+.panel{background:var(--mint);border-radius:18px;padding:22px 18px;margin-top:16px}
+.panel p{color:var(--ink);margin-top:8px}
+.panel.pale{background:var(--soft)}
+.chip{display:inline-block;background:#fff;color:var(--green);font-weight:600;font-size:13px;border-radius:99px;padding:3px 12px}
+.push{background:rgba(255,255,255,.92);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:14px}
+.push b{display:block;font-size:12px;color:var(--faint)}
+.box{background:#fff;border-radius:16px;padding:20px;margin-top:16px;box-shadow:0 2px 14px rgba(0,0,0,.07)}
+.box h3{margin-top:0}
+.bubble{background:var(--mint);border-radius:14px;padding:12px 14px;margin:14px 0;font-weight:600;color:var(--ink);text-align:center;font-size:15px}
+.tone{list-style:none;font-size:14px}
+.tone li{display:grid;grid-template-columns:60px 1fr 60px;gap:10px;align-items:center;margin-top:8px;color:#b2b2b2}
+.tone span:last-child{text-align:right}
+.tone .on{color:var(--ink);font-weight:600}
+.tone i{height:6px;border-radius:99px;background:linear-gradient(90deg,var(--lime) var(--v),#e8f7e4 var(--v))}
+dl{margin-top:14px}
+dt{color:var(--green);font-weight:700;border-top:1px solid #ebebeb;padding-top:12px}
+dd{color:var(--sub);font-size:15px;padding-bottom:12px}
+.words{font-size:14px;text-align:center}
+.en{color:var(--ink)}
+.soft .en:first-child{margin-top:0}
+.np{font-family:NationalPension,Pretendard,sans-serif;font-weight:700;font-size:22px;color:var(--ink);margin:4px 0 16px}
+.steps{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:20px 12px;margin-top:20px;text-align:center}
+.steps h3{font-size:14px;margin:0;min-height:2.9em;display:flex;align-items:flex-end;justify-content:center}
+.steps .pic{margin-top:8px}
+.row{list-style:none;align-items:flex-start;margin-top:16px}
+.row li{flex:0 0 var(--w);scroll-snap-align:start}
+.row .pic{margin-top:0}
+.row p{font-size:14px;text-align:center;margin-top:8px}
+.green .row p{color:var(--ink)}
+.notes{list-style:none;margin-top:16px}
+.notes li{position:relative;padding:8px 0 8px 18px;color:var(--sub);font-size:15px}
+.notes li::before{content:"";position:absolute;left:0;top:17px;width:8px;height:8px;border-radius:50%;background:var(--pink)}
+footer{padding:32px 20px 40px;border-top:1px solid #ebebeb;font-size:13px;color:var(--faint)}
+footer p{color:var(--faint);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav><strong>TEUM</strong><ul>
+<li><a href="#/" data-tab="">PLANNING</a></li><li><a href="#/design" data-tab="design">DESIGN SYSTEM</a></li>
+<li><a href="#/service" data-tab="service">SERVICE</a></li><li><a href="game/index.html">PREVIEW</a></li></ul></nav>
+<main data-page=""><section class="hero">
+<p class="kicker">우리가 만들어 가는 작은 공간</p>
+<p>1.5인 가구를 위한 라이프스타일 / 안심 기반 메이트 매칭부터 정산, 생활 구독, 피드백까지 스마트한 동거생활 관리 서비스.</p>
+<div class="pic "><img src="assets/main_cover_01.webp" width="1872" height="1448" alt="틈 앱 화면이 보이는 휴대폰 두 대" loading="lazy"></div>
+<p class="tag">Digital Media Design · TEUM UI/UX Planning</p>
+</section><section class="green center">
+<span class="label">Overview</span><h2>검증된 메이트 매칭부터 스마트한 공동생활 관리까지!</h2>
+<p>틈(TEUM)은 지인 관계에 의존하지 않아도, 꼭 맞는 메이트를 찾고 함께 생활하는 서비스입니다.</p>
+<p>메이트 매칭뿐만 아니라 공동생활 관리까지 누구나 안심하고 지속 가능한 1.5인 가구의 생활을 이어갈 수 있도록 돕습니다.</p>
+</section>
+<section><header class="head "><span class="label">Background</span><h2>1인 가구는 현재 어떤 문제를 겪고 있을까요?</h2><p>최근 청년 1인 가구는 외로움과 생활비 부담이 커지면서 함께 사는 삶에 관심을 가지기 시작했지만,</p><p>생활 패턴이나 신원 정보를 확인하기 어렵다는 점으로 인해 <em>공동생활은 여전히 지인 관계를 중심으로 이루어지고 있습니다.</em></p><p><small>*비친족 가구: 혈연이나 혼인 관계가 아닌 남남끼리(친구, 연인, 동료 등) 함께 사는 5인 이하의 가구</small></p></header><a class="pic card" href="mobile/chart-lonely.webp" target="_blank"><img src="mobile/chart-lonely.webp" width="806" height="747" alt="점차 증가하고 있는 청년 고독사 그래프" loading="lazy"></a><a class="pic card" href="mobile/chart-cost.webp" target="_blank"><img src="mobile/chart-cost.webp" width="806" height="747" alt="1인가구의 생활비 부담 증가 그래프" loading="lazy"></a><a class="pic card" href="mobile/chart-rate.webp" target="_blank"><img src="mobile/chart-rate.webp" width="806" height="747" alt="비친족 가구의 동거율 증가 그래프" loading="lazy"></a></section>
+<section><header class="head "><span class="label">Desk Research</span><h2>대부분의 매칭·중개 서비스는 ‘함께 살기 시작하는 것’만 집중하고 있었어요.</h2><p><em>대부분의 서비스는 매칭이나 매물 정보 제공에서 끝나고,</em> 원하는 사람과 원하는 지역에서 함께 살아갈 공간을 자유롭게 정하기 어려웠으며 함께 살아가는 과정에서 필요한 생활 관리 기능이 부재했습니다.</p></header><a class="pic card" href="mobile/analysis.webp" target="_blank"><img src="mobile/analysis.webp" width="1100" height="1000" alt="경쟁 서비스 비교표" loading="lazy"></a><a class="pic card" href="mobile/positioning.webp" target="_blank"><img src="mobile/positioning.webp" width="1100" height="1000" alt="포지셔닝 맵" loading="lazy"></a><p class="hint">그림을 누르면 크게 볼 수 있어요.</p></section>
+<section class="insight"><div><span class="label">Insight</span><h2>나와 꼭 맞는 사람과 시작한 공동생활이 오래 이어질 수 있도록 함께 살아가는 데 필요한 관리 기능을 제공합니다.</h2></div></section>
+<section><header class="head "><span class="label">User Research</span><h2>자취·동거 예정자들은 어떻게 생각하고 있을까요?</h2><p>자취, 동거 예정자 대상 설문조사 결과, 많은 이들이 생활비 부담과 외로움 외에도 <em>상대의 신원에 대한 불안감을</em> 큰 문제로 지목했습니다. 하지만 <em>상대방의 신원이 보장된다면 공동생활을 할 의향이 있다고</em> 답해, 동거에 대한 긍정적인 수요를 확인할 수 있었습니다.</p></header><a class="pic card" href="mobile/survey-1.webp" target="_blank"><img src="mobile/survey-1.webp" width="837" height="668" alt="설문 1: 1인 가구 생활에서 가장 큰 부담" loading="lazy"></a><a class="pic card" href="mobile/survey-2.webp" target="_blank"><img src="mobile/survey-2.webp" width="825" height="668" alt="설문 2: 타인과 동거할 의향" loading="lazy"></a><a class="pic card" href="mobile/survey-3.webp" target="_blank"><img src="mobile/survey-3.webp" width="829" height="668" alt="설문 3: 신원 보증 시 거주 의사" loading="lazy"></a><p class="note">구글 폼 설문조사, 26.03.25 ~ 04.01, 자취 혹은 동거 예정(중)인 자 대상으로 진행, 응답자 25명</p></section>
+<section class="green">
+<header class="head center"><span class="label">In Depth Interview</span><h2>자취 경험자, 동거 경험자, 공동생활 경험이 없는 사람들에게 직접 물어봤어요.</h2>
+<p>대부분 동거를 통해 얻는 경제적·심리적 장점에는 공감하고 있었지만, 타인에 대한 신뢰 문제와 반복되는 갈등 상황을 해결할 수 있는 장치가 필요하다고 느끼고 있었습니다.</p></header>
+<div class="voice"><div class="pic face"><img src="assets/main_interview_02.webp" width="954" height="954" alt="" loading="lazy"></div><span class="who">자취/동거 경험 無 2명</span>
+<blockquote>타인과 동거…? 지인이나 겹지인까지는 괜찮아도<b>모르는 사람과 동거는 정보가 없어서 좀 망설여지네요.</b></blockquote></div>
+<div class="voice"><div class="pic face"><img src="assets/main_interview_03.webp" width="1089" height="1089" alt="" loading="lazy"></div><span class="who">자취 중 2명</span>
+<blockquote>지인이면 좋겠지만 타인이어도 상관없습니다.<b>성향이 맞고, 다른 성별만 아니면 괜찮아요.</b></blockquote>
+<blockquote>현재 주거비를 10만 원 이상으로 절약할 수 있다면,<b>사용하지 않는 방을 공유하여 비용을 절약하고 싶어요.</b></blockquote></div>
+<div class="voice"><div class="pic face"><img src="assets/main_interview_01.webp" width="788" height="788" alt="" loading="lazy"></div><span class="who">동거 경험 有 3명</span>
+<blockquote>귀가 시간이나 청소 스타일이 맞지 않았지만 그래도 다투긴 싫어서 참고 넘어갈 때가 있었어요.<b>감정소모는 꽤 컸어요.</b></blockquote></div>
+</section>
+<section class="center"><span class="label pink">Pain point</span><h2>인터뷰와 설문조사를 통해 공동생활의 가장 큰 어려움은 함께 살아가는 과정에서 생기는 불안과 갈등이라는 점을 확인했어요.</h2>
+<span class="label pink second">Key Point</span><p class="key">신뢰할 수 있는 공동생활을 위해 데이터 기반 인증과 갈등을 조율하는 <em>AI 중재 시스템</em>을 구축할 거예요.</p></section>
+<section><header class="head "><span class="label">User Persona</span><h2>공동생활을 시작하는 이유와 방식에 따라 3명의 사용자를 선정했어요.</h2><p>공동생활을 원하는 이유와 동거를 시작하는 방식에 따라 3명의 사용자를 선정하고, 서로 다른 니즈와 거주 시나리오를 작성했습니다.</p></header><div class="swipe"><a class="pic " href="assets/main_planning_01.webp" target="_blank"><img src="assets/main_planning_01.webp" width="1455" height="1032" alt="사용자 페르소나 1" loading="lazy"></a><a class="pic " href="assets/main_planning_16.webp" target="_blank"><img src="assets/main_planning_16.webp" width="1455" height="1030" alt="사용자 페르소나 2" loading="lazy"></a><a class="pic " href="assets/main_planning_07.webp" target="_blank"><img src="assets/main_planning_07.webp" width="1455" height="1032" alt="사용자 페르소나 3" loading="lazy"></a></div><p class="hint">옆으로 밀어 보세요.</p>
+<div class="video"><iframe src="https://www.youtube.com/embed/_BCnm3V5C_k" title="틈 소개 영상" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div></section>
+<section><header class="head "><span class="label">Main Service</span><h2>함께 살아가는 일상 속 작은 틈까지 더 안전하고 편리하게 관리해요.</h2></header><ol class="cards"><li><b>1</b><h3>데이터 기반 사용자 안심 매칭</h3><p>인증, 주거 형태, 라이프스타일, 예산 범위 등 데이터를 기반으로 본인과 맞는 동성 메이트를 탐색 및 매칭</p></li><li><b>2</b><h3>로컬 생활 서비스 개인/공동 구독</h3><p>주거지 인근 반찬, 세탁, 청소 등 생활 서비스를 개인 또는 메이트와 함께 구독하고 비용 분담 가능</p></li><li><b>3</b><h3>비용 정산 및 지출 내역 분석</h3><p>월세와 공과금, 생활비를 자동으로 정산하고 미납 시 알림 제공, 지출 내역과 구독 서비스 데이터까지 함께 관리</p></li><li><b>4</b><h3>안정적인 주거 생활을 위한 공동생활 관리</h3><p>생활 규칙 설정과 가사 분담 체크, 리포트를 통해 메이트와의 생활을 안정적으로 유지할 수 있게 도움 제공</p></li></ol></section>
+<section class="soft"><header class="head "><span class="label">Service Point 1</span><h2>공동생활에서 가장 중요한 신뢰 문제를 해결하기 위해 데이터 기반 인증 시스템을 구축했어요.</h2></header><ol class="cards"><li><b>1</b><h3>동성 매칭 및 주거 인증</h3><p>동성 매칭과 임대인 주거 인증을 통해 신뢰할 수 있는 공동생활 환경 제공</p></li><li><b>2</b><h3>본인인증</h3><p>본인인증을 완료한 사용자만 서비스 이용과 매칭 가능</p></li><li><b>3</b><h3>정부24 연동</h3><p>정부24 전자증명서 연동을 통해 사용자 정보를 한 번 더 검증</p></li><li><b>4</b><h3>디지털 합의서</h3><p>보증금과 비용 분담 등의 내용을 디지털 합의서로 미리 정리해 분쟁 예방</p></li></ol></section>
+<section><header class="head "><span class="label">Service Point 2</span><h2>공동생활 속 불편함과 갈등을 줄일 수 있도록 틈이 미리 안내하고 함께 조율해드려요.</h2></header>
+<div class="panel"><span class="chip">알림 서비스</span><p>말하기 껄끄러운 정산이나 안건은 분쟁이 생기기 전 틈이 알림으로 먼저 알려드려요.</p>
+<div class="push"><b>틈 · 오후 9:18</b>강은지 님, 정산일이 다가오고 있어요!</div><div class="push"><b>틈 · 오후 9:18</b>이번 주 해야 할 일을 확인해보세요!</div><div class="pic "><img src="assets/main_planning_14.webp" width="1275" height="1065" alt="잠금 화면에 알림이 뜬 휴대폰" loading="lazy"></div></div>
+<div class="panel pale"><span class="chip">갈등 조율 서비스</span><p>의견 차이가 생기면 대화 내용을 바탕으로 AI가 서로의 의견을 조율할 수 있도록 도와줘요.</p><a class="pic narrow" href="assets/main_planning_10.webp" target="_blank"><img src="assets/main_planning_10.webp" width="1056" height="2175" alt="AI가 의견 조율을 돕는 화면" loading="lazy"></a></div></section>
+<section class="soft"><header class="head "><span class="label">UX Writing &amp; Service Naming</span><h2>공동생활에서의 거리감을 고려해 부드럽고 명확한 언어를 사용했어요.</h2></header>
+<div class="box"><h3>Tone &amp; Manner</h3><p>사용자 중심의 공감 어휘를 사용해 친근함을 전달하면서도 상대방의 영역을 침범하지 않는 다정한 거리감을 유지합니다.</p>
+<p class="bubble">모두 확인했어요. 서로를 배려한 따뜻한 달이었네요!</p>
+<ul class="tone"><li><span class="on">친근하게</span><i style="--v:38%"></i><span>정중하게</span></li><li><span class="on">사근하게</span><i style="--v:24%"></i><span>투박하게</span></li>
+<li><span>진지하게</span><i style="--v:63%"></i><span class="on">재밌게</span></li><li><span class="on">간결하게</span><i style="--v:39%"></i><span>꾸밈있게</span></li></ul></div>
+<div class="box"><h3>Service Naming</h3><p>‘틈’이라는 브랜드명과 공동생활에서 자주 사용하는 표현을 활용해 친근하고 쉽게 이해할 수 있는 서비스명을 구성했습니다.</p>
+<dl><dt>골목 생활</dt><dd>우리 동네 골목 상권과 만나 더 풍요로워지는 생활 구독</dd><dt>우리 규칙</dt><dd>함께 살아가기 위해 생활 규칙을 함께 정하고 기록하는 규칙서</dd>
+<dt>우리 달력</dt><dd>모두의 배려를 위한 가사 분담 관리 / 일정 공유 달력</dd><dt>틈새살림</dt><dd>생활비와 피드백을 함께 기록하고 관리하는 살림 서비스</dd></dl>
+<p class="words">동거 생활 → <em>틈새살이</em> · 동거인 → <em>메이트</em></p></div></section></main>
+<main data-page="design" hidden><section class="hero">
+<p class="kicker">우리가 만들어 가는 작은 공간</p>
+<p>1.5인 가구를 위한 라이프스타일 / 안심 기반 메이트 매칭부터 정산, 생활 구독, 피드백까지 스마트한 동거생활 관리 서비스.</p>
+<div class="pic "><img src="assets/main_cover_01.webp" width="1872" height="1448" alt="틈 앱 화면이 보이는 휴대폰 두 대" loading="lazy"></div>
+<p class="tag">Digital Media Design · TEUM UI/UX Branding</p>
+</section><section class="green center">
+<span class="label">Overview</span><h2>메이트 매칭과 공동생활 관리를 나에게 맞춰 더 간편하게</h2>
+<p>틈(TEUM)은 지인 관계라는 좁은 틀을 넘어, 검증된 데이터로 나에게 꼭 맞는 메이트를 찾고 동거 생활 전반을 관리합니다.</p>
+<p>1.5인 가구 일상의 지속 가능과 유지를 위해 관리 서비스를 편하게 쓸 수 있도록 화면을 구성하였습니다.</p></section>
+<section class="soft"><h3 class="en">Mission</h3><p><b>“지인 기반의 한계를 뛰어넘어, 지속 가능한 동거로”</b><br>누구나 안심하고 지속 가능한 1.5인 가구의 삶을 누릴 수 있는 환경을 구축한다.</p>
+<h3 class="en">Vision</h3><p><b>“자신의 삶과 함께의 삶을 가치 있게”</b><br>독립 이후에도 사회적 연결망을 지속적으로 이어 더 질적으로 가치 있는 삶을 살 수 있도록 도와준다.</p>
+<h3 class="en">Core Value</h3><p>Harmony (조화) - 각자의 개성을 조화롭게<br>Connecting (연결) - 서로를 연결해주는<br>Reliable (신뢰) - 믿을 수 있는 생활관리 파트너</p><div class="pic "><img src="mobile/mission.webp" width="1100" height="954" alt="달력 화면이 보이는 휴대폰" loading="lazy"></div></section>
+<section><header class="head "><span class="label">Logo</span><h2>우리가 만들어가는 작은 공간, 틈</h2><p><em>각자의 개성을 조화롭게 연결하고, 믿을 수 있는 생활관리 파트너</em>라는 핵심 가치를 담아 작지만 집 안의 분위기를 환기해주는 식물을 심볼로 제작했습니다.</p><p>신뢰의 의미인 사각형 그리드와 개성을 뜻하는 원, 평면도 선을 결합해 가치를 담았습니다.</p></header><a class="pic card" href="mobile/logo-photo.webp" target="_blank"><img src="mobile/logo-photo.webp" width="1100" height="1245" alt="틈 심볼 모양의 소품이 놓인 책상" loading="lazy"></a><a class="pic card" href="mobile/logo-symbol.webp" target="_blank"><img src="mobile/logo-symbol.webp" width="1080" height="1163" alt="심볼과 로고의 구성 원리" loading="lazy"></a></section>
+<section><span class="label">Logo type</span><a class="pic card" href="mobile/logotype.webp" target="_blank"><img src="mobile/logotype.webp" width="1050" height="1050" alt="틈 로고" loading="lazy"></a><a class="pic card" href="mobile/app-icon.webp" target="_blank"><img src="mobile/app-icon.webp" width="1100" height="778" alt="휴대폰에 놓인 틈 앱 아이콘" loading="lazy"></a><a class="pic card" href="mobile/storefront.webp" target="_blank"><img src="mobile/storefront.webp" width="1600" height="688" alt="틈 제휴 매장 유리창" loading="lazy"></a></section>
+<section><header class="head "><span class="label">Typography &amp; Components</span><h2>동글동글 부드러운 서체로 더 편안한 틈새 생활!</h2></header>
+<div class="box"><small>Header · 국민 연금체 Bold</small><p class="np">이제 메이트와 함께<br>틈새살이를 시작해보세요!</p><small>Body · Pretendard</small>
+<p><span style="font-weight:300">Light</span> Regular <span style="font-weight:500">Medium</span> <span style="font-weight:600">SemiBold</span> <b>Bold</b></p></div><a class="pic card" href="mobile/type-phone.webp" target="_blank"><img src="mobile/type-phone.webp" width="1100" height="527" alt="서체를 적용한 홈 화면" loading="lazy"></a><a class="pic card" href="mobile/components-1.webp" target="_blank"><img src="mobile/components-1.webp" width="1100" height="773" alt="버튼, 내비게이션, 입력창 컴포넌트" loading="lazy"></a><a class="pic card" href="mobile/components-2.webp" target="_blank"><img src="mobile/components-2.webp" width="1100" height="773" alt="아이콘, 채팅, 콘텐츠 컴포넌트" loading="lazy"></a></section>
+<section><header class="head "><span class="label">Color</span><h2>일상의 편안함을 틈에서 즐겨보세요</h2><p>메인 컬러는 개인의 개성을 뜻하는 라임입니다. 여기에 공간을 정화하는 식물의 그린과 연결의 핑크, 일상을 적는 노트의 화이트를 세미 컬러로 정해 <em>사용자가 편안함을 느끼도록 디자인</em>했습니다.</p></header><a class="pic card" href="mobile/colors.webp" target="_blank"><img src="mobile/colors.webp" width="1600" height="408" alt="틈의 색상표: Iconic Lime, Palm Pink, With time Green, Daily Sketch White와 회색 단계" loading="lazy"></a></section>
+<section><header class="head "><span class="label">Design System</span><h2>유동적이고 자유로운 위젯을 제작했어요</h2><p><em>홈 화면은 사용자 취향에 맞춰 자유롭게 커스텀할 수 있는 유동적 위젯 시스템으로 설계</em>했습니다. 규칙, 생활 관리에 필요한 핵심 기능의 위치와 크기를 직접 조절하여 개인에게 최적화된 편리한 앱 사용 환경을 제공하는 위젯 및 인터페이스를 디자인했습니다.</p></header><a class="pic phone" href="mobile/widget-phone.webp" target="_blank"><img src="mobile/widget-phone.webp" width="832" height="1747" alt="위젯으로 구성한 홈 화면" loading="lazy"></a><a class="pic card" href="mobile/widgets.webp" target="_blank"><img src="mobile/widgets.webp" width="1100" height="936" alt="예약, 전등, 메이트 관리, 정산 위젯" loading="lazy"></a><a class="pic card" href="mobile/desk-photo.webp" target="_blank"><img src="mobile/desk-photo.webp" width="1600" height="1198" alt="합의서 화면을 띄운 휴대폰" loading="lazy"></a></section>
+<section><header class="head "><h2>복잡한 과정도 더 알아보기 쉽게</h2><p>체크리스트와 규칙 등 현재 상태와 상황에 따라 인터페이스를 다양하게 제작해 빠르게 확인할 수 있습니다.</p><p>법적 소재를 다루는 합의서 등 <em>이해에 어려움을 주는 부분도 누구나 쉽게 이용</em>할 수 있도록 제작했습니다.</p></header><a class="pic card" href="mobile/interface-chat.webp" target="_blank"><img src="mobile/interface-chat.webp" width="1100" height="1015" alt="대화 중인 두 사람과 채팅 화면" loading="lazy"></a><a class="pic card" href="mobile/interface-sheet.webp" target="_blank"><img src="mobile/interface-sheet.webp" width="1100" height="1019" alt="합의서 확인 화면" loading="lazy"></a><a class="pic card" href="mobile/collage.webp" target="_blank"><img src="mobile/collage.webp" width="1600" height="1375" alt="여러 화면 모음" loading="lazy"></a></section></main>
+<main data-page="service" hidden><section class="hero">
+<p class="kicker">우리가 만들어 가는 작은 공간</p>
+<p>1.5인 가구를 위한 라이프스타일 / 안심 기반 메이트 매칭부터 정산, 생활 구독, 피드백까지 스마트한 동거생활 관리 서비스.</p>
+<div class="pic "><img src="assets/main_cover_01.webp" width="1872" height="1448" alt="틈 앱 화면이 보이는 휴대폰 두 대" loading="lazy"></div>
+<p class="tag">Digital Media Design · TEUM Service System</p>
+</section><section><header class="head center"><span class="label">Onboarding</span><h2>안심 인증부터 맞춤형 홈화면까지, 3단계 온보딩 시스템</h2><p>본인인증 후 목적에 맞는 홈화면(개인 매칭·집 공유·관리)을 맞춤 설정하고, 주거 형태와 라이프스타일 질문을 통한 세부 취향 분석을 거쳐 개인화된 홈화면에서 서비스를 시작합니다.</p></header><ul class="steps"><li><h3>나만의 맞춤 서비스 시작!</h3><a class="pic phone" href="mobile/onboarding-1.webp" target="_blank"><img src="mobile/onboarding-1.webp" width="483" height="998" alt="나만의 맞춤 서비스 시작!" loading="lazy"></a></li><li><h3>본인인증 / 성별 확인</h3><a class="pic phone" href="mobile/onboarding-2.webp" target="_blank"><img src="mobile/onboarding-2.webp" width="483" height="998" alt="본인인증 / 성별 확인" loading="lazy"></a></li><li><h3>디테일한 취향 분석</h3><a class="pic phone" href="mobile/onboarding-3.webp" target="_blank"><img src="mobile/onboarding-3.webp" width="483" height="998" alt="디테일한 취향 분석" loading="lazy"></a></li><li><h3>맞춤형 메이트 찾기</h3><a class="pic phone" href="mobile/onboarding-4.webp" target="_blank"><img src="mobile/onboarding-4.webp" width="483" height="998" alt="맞춤형 메이트 찾기" loading="lazy"></a></li></ul></section>
+<section class="soft"><header class="head "><span class="label">Finding a mate</span><h2>개인, 그룹, 주거 형태에 따라 원하는 메이트를 살펴보세요</h2><p>개인, 그룹으로 이뤄진 메이트를 찾을 수 있을 뿐만 아니라 직접 메이트의 집으로 입주할 수 있습니다.</p></header><ul class="swipe row" style="--w:250px"><li><a class="pic " href="mobile/find-list.webp" target="_blank"><img src="mobile/find-list.webp" width="573" height="1176" alt="그룹 찾기" loading="lazy"></a><p>그룹 찾기</p></li><li><a class="pic " href="mobile/find-detail.webp" target="_blank"><img src="mobile/find-detail.webp" width="471" height="1122" alt="메이트 소개와 희망 주거 범위" loading="lazy"></a><p>메이트 소개와 희망 주거 범위</p></li><li><a class="pic " href="mobile/find-rules.webp" target="_blank"><img src="mobile/find-rules.webp" width="474" height="792" alt="메이트가 원하는 메이트 유형・규칙을 확인할 수 있어요." loading="lazy"></a><p>메이트가 원하는 메이트 유형・규칙을 확인할 수 있어요.</p></li></ul><p class="hint">옆으로 밀어 보세요.</p></section>
+<section class="green"><header class="head "><span class="label">Authentication Service</span><h2>확실한 본인인증과 정부24 연동으로 신뢰되는 메이트를 만나보세요</h2><p>필수 본인인증부터 정부24 데이터 연동까지, 꼼꼼한 2단계 검증을 거칩니다.</p><p>나와 메이트 모두 상호 인증하여, 처음 만나는 메이트와도 안전하고 신뢰할 수 있는 동거 생활을 시작할 수 있습니다.</p></header><a class="pic " href="mobile/auth-phones.webp" target="_blank"><img src="mobile/auth-phones.webp" width="1100" height="1042" alt="마이 화면과 정부24 연동 동의 화면" loading="lazy"></a><a class="pic " href="mobile/auth-profiles.webp" target="_blank"><img src="mobile/auth-profiles.webp" width="1100" height="1002" alt="본인인증과 연동을 마친 메이트 소개" loading="lazy"></a></section>
+<section class="green"><header class="head "><span class="label">Mate matching</span><h2>나와 꼭 맞는 메이트를 찾고 동거를 제안할 수 있어요</h2><p>설정한 라이프스타일을 토대로 꼭 맞는 메이트를 추천합니다. 원하는 메이트와 약속을 잡고 동거를 제안해보세요.</p></header><ul class="swipe row" style="--w:250px"><li><a class="pic " href="mobile/match-1.webp" target="_blank"><img src="mobile/match-1.webp" width="618" height="1287" alt="1. 원하는 메이트나 입주지를 찾습니다." loading="lazy"></a><p>1. 원하는 메이트나 입주지를 찾습니다.</p></li><li><a class="pic " href="mobile/match-2.webp" target="_blank"><img src="mobile/match-2.webp" width="618" height="1287" alt="2. 메이트에게 동거를 제안합니다." loading="lazy"></a><p>2. 메이트에게 동거를 제안합니다.</p></li><li><a class="pic " href="mobile/match-3.webp" target="_blank"><img src="mobile/match-3.webp" width="618" height="1287" alt="3. 메이트 등록이 끝나면 틈새살이 관리가 시작됩니다." loading="lazy"></a><p>3. 메이트 등록이 끝나면 틈새살이 관리가 시작됩니다.</p></li></ul><p class="hint">옆으로 밀어 보세요.</p></section>
+<section class="soft"><header class="head "><span class="label">Agreement Service</span><h2>처음부터 함께 살 집을 구하며 ‘합의서 작성’으로 첫 약속을 시작해요</h2><p>메이트와 보증금을 분담하여 새로운 집을 계약할 때 진행하는 합의서입니다.</p><p>필수 단계로, 보증금 분담 비율과 생활 규칙을 문서화하여 상호 신뢰를 구축합니다.</p></header><ul class="swipe row" style="--w:250px"><li><a class="pic " href="mobile/new-1.webp" target="_blank"><img src="mobile/new-1.webp" width="501" height="1042" alt="보증금 분담 합의" loading="lazy"></a><p>보증금 분담 합의</p></li><li><a class="pic " href="mobile/new-2.webp" target="_blank"><img src="mobile/new-2.webp" width="435" height="933" alt="중도 퇴거 위약금 및 합의 사항" loading="lazy"></a><p>중도 퇴거 위약금 및 합의 사항</p></li><li><a class="pic " href="mobile/new-3.webp" target="_blank"><img src="mobile/new-3.webp" width="432" height="933" alt="합의서 최종 확인" loading="lazy"></a><p>합의서 최종 확인</p></li></ul><p class="hint">옆으로 밀어 보세요.</p></section>
+<section class="soft"><header class="head "><span class="label">Agreement Service</span><h2>메이트의 집으로 들어가는 순간에도 합의서로 신뢰를 더해요</h2><p>기존 거주자의 집에 새로운 메이트가 입주할 때 작성하는 합의서입니다.</p><p>전대차 조건과 세부 생활 규칙을 문서화하여, 지인 관계가 아니어도 안심하고 함께 사는 환경을 만듭니다.</p></header><ul class="swipe row" style="--w:250px"><li><a class="pic " href="mobile/join-1.webp" target="_blank"><img src="mobile/join-1.webp" width="483" height="1006" alt="법적 증빙 서류 등록" loading="lazy"></a><p>법적 증빙 서류 등록</p></li><li><a class="pic " href="mobile/join-2.webp" target="_blank"><img src="mobile/join-2.webp" width="438" height="936" alt="주거 손상 책임 분담" loading="lazy"></a><p>주거 손상 책임 분담</p></li><li><a class="pic " href="mobile/join-3.webp" target="_blank"><img src="mobile/join-3.webp" width="438" height="936" alt="합의서 최종 확인" loading="lazy"></a><p>합의서 최종 확인</p></li></ul><p class="hint">옆으로 밀어 보세요.</p></section>
+<section><header class="head "><span class="label">Home</span><h2>이제 메이트와 함께 동거 생활을 시작해보세요!</h2><p>메이트 등록이 완료되면 생활 관리 화면으로 바뀝니다. 일정과 규칙, 정산 등 모든 관리를 홈에서 빠르게 실행할 수 있습니다.</p></header><a class="pic phone" href="mobile/home-phone.webp" target="_blank"><img src="mobile/home-phone.webp" width="1005" height="3015" alt="생활 관리 홈 화면" loading="lazy"></a>
+<ul class="notes"><li>동거 중 발생한 문제를 안건 기능으로 의견을 제시할 수 있어요.</li><li>서로 간 당일 해야 할 일이나, 스케줄을 공유해 확인해요.</li>
+<li>내 스마트 기기들을 추가하고, 휴대폰으로 쉽게 조작해보세요.</li><li>이번 달 정산 금액을 빠르게 체크하고, 메이트에게 송금할 수 있어요.</li></ul><ul class="swipe row" style="--w:260px"><li><a class="pic " href="mobile/home-mate.webp" target="_blank"><img src="mobile/home-mate.webp" width="492" height="669" alt="현재 내 메이트의 입주와 이사 상태를 관리하고, 새로운 메이트를 구할 수 있어요." loading="lazy"></a><p>현재 내 메이트의 입주와 이사 상태를 관리하고, 새로운 메이트를 구할 수 있어요.</p></li><li><a class="pic " href="mobile/home-rules.webp" target="_blank"><img src="mobile/home-rules.webp" width="489" height="642" alt="동거 중 꼭 지켜야 할 가사, 생활 규칙을 체크리스트로 빠르게 관리해요." loading="lazy"></a><p>동거 중 꼭 지켜야 할 가사, 생활 규칙을 체크리스트로 빠르게 관리해요.</p></li><li><a class="pic " href="mobile/home-space.webp" target="_blank"><img src="mobile/home-space.webp" width="498" height="501" alt="공용공간을 예약해 서로 간의 이용 시간을 존중해요." loading="lazy"></a><p>공용공간을 예약해 서로 간의 이용 시간을 존중해요.</p></li></ul><p class="hint">옆으로 밀어 보세요.</p></section>
+<section class="soft"><header class="head "><span class="label">Chatting &amp; Opinion</span><h2>메이트와 메시지를 나누고, 분쟁을 투표와 안건으로 해결해요</h2><p>채팅으로 메이트와 대화하고 투표, 안건을 등록할 수 있습니다. 갈등이나 의견이 발생했을 경우, AI가 대화 데이터를 바탕으로 의견 조율에 도움을 줍니다.</p></header><a class="pic phone" href="mobile/chat-phone.webp" target="_blank"><img src="mobile/chat-phone.webp" width="690" height="1500" alt="메이트와의 채팅 화면" loading="lazy"></a><ul class="swipe row" style="--w:290px"><li><a class="pic " href="mobile/chat-agenda.webp" target="_blank"><img src="mobile/chat-agenda.webp" width="597" height="810" alt="중요한 문제가 생겼을 때 안건으로 등록해서 의견을 나눠요. AI 도우미를 이용해 의견 충돌을 방지하고, 해결안을 제시할 수 있어요." loading="lazy"></a><p>중요한 문제가 생겼을 때 안건으로 등록해서 의견을 나눠요. AI 도우미를 이용해 의견 충돌을 방지하고, 해결안을 제시할 수 있어요.</p></li><li><a class="pic " href="mobile/chat-vote.webp" target="_blank"><img src="mobile/chat-vote.webp" width="597" height="633" alt="가사 분담, 생활 규칙을 투표를 통해 결정해보세요." loading="lazy"></a><p>가사 분담, 생활 규칙을 투표를 통해 결정해보세요.</p></li></ul><p class="hint">옆으로 밀어 보세요.</p></section>
+<section><header class="head "><span class="label">Store Subscription</span><h2>나의 동네에서 생활 서비스를 구독해보세요</h2><p>집 주위 연계된 가게에서 제공하는 생활 서비스를 메이트와 함께 구독하여 생활비를 절약할 수 있습니다.</p><p>원하는 구독권을 선택해서 혼자 혹은 메이트와 함께 구독할 수 있어요.</p></header><a class="pic card" href="mobile/store-map.webp" target="_blank"><img src="mobile/store-map.webp" width="785" height="862" alt="골목 생활 지도 화면" loading="lazy"></a><a class="pic card" href="mobile/store-cards.webp" target="_blank"><img src="mobile/store-cards.webp" width="1100" height="1385" alt="정기 반찬 구독권 화면" loading="lazy"></a></section>
+<section class="soft"><header class="head "><span class="label">Management System</span><h2>정산과 리포트로 더 나은 동거 생활을 가꿔가요!</h2><p>이번 달 생활비를 정산하고, 어떤 생활을 보냈는지 리포트로 확인합니다.</p><p>보다 더 나은 동거 생활을 위해 서로 간 피드백을 주고받을 수 있습니다.</p></header><h3>금액 정산</h3><p>공과금을 등록하면 1/N 계산하여 정산서를 발행합니다. 지출 변동 추이와 구독 서비스 데이터를 체계적으로 분석합니다.</p><a class="pic " href="mobile/manage-money.webp" target="_blank"><img src="mobile/manage-money.webp" width="1100" height="995" alt="금액 정산 화면" loading="lazy"></a><h3>동거 리포트 &amp; 피드백</h3><p>한 달간의 생활 데이터를 정리해 매너 지수로 보여줍니다. 서로의 좋은 점과 아쉬운 점을 피드백하며 부담 없이 소통합니다.</p><a class="pic " href="mobile/manage-report.webp" target="_blank"><img src="mobile/manage-report.webp" width="1100" height="997" alt="틈새살이 리포트 화면" loading="lazy"></a></section>
+<section><header class="head "><span class="label">Push Notification</span><h2>말하기 어려운 순간도 ‘다정한 알림 서비스’가 먼저 챙겨드려요</h2><p>정산 송금이나 조율이 필요한 안건 등 자칫 놓치기 쉽거나 직접 말하기 예민한 순간들을 제때 알립니다.</p><p>감정 소모 없이 투명하게 소통하며 분쟁을 미리 방지합니다.</p></header><a class="pic " href="mobile/push.webp" target="_blank"><img src="mobile/push.webp" width="1600" height="883" alt="잠금 화면에 뜬 정산 알림" loading="lazy"></a></section></main>
+<footer><strong>TEUM</strong><p>Ⓒ 2026 Ready_Set. All Rights Reserved.</p>
+<p>Team. Ready_Set | Planner. Yoo Yerin | Planner. Kim Yeeun | Designer. Seong Ahyun</p>
+<p>이미지와 영상은 ‘ChatGPT’, ‘Google Flow’, ‘Adobe Firefly’를 사용해 제작하였습니다.</p></footer>
+</div>
+<script>
+(function () {
+  var pages = document.querySelectorAll('main'), tabs = document.querySelectorAll('nav a');
+  function show() {
+    var h = location.hash.replace(/^#\/?/, '');
+    if (h === 'game') { location.replace('game/index.html'); return; }
+    if (h !== 'design' && h !== 'service') h = '';
+    pages.forEach(function (p) { p.hidden = p.dataset.page !== h; });
+    tabs.forEach(function (t) { if (t.dataset.tab === h) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+    scrollTo(0, 0);
+  }
+  addEventListener('hashchange', show); show();
+  // a wider window gets the desktop page
+  var wide = matchMedia('(min-width: 900px)');
+  function back() { if (wide.matches && !/[?&]stay/.test(location.search)) location.replace('TEUM_website.html' + location.hash); }
+  back(); if (wide.addEventListener) wide.addEventListener('change', back);
+})();
+</script>
+</body>
+</html>

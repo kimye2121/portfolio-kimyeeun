@@ -294,6 +294,7 @@ main{overflow-x:clip}
 @media (hover:hover){.btn:hover{border-color:var(--blue);color:var(--blue)}}
 .copied{position:fixed;left:50%;bottom:32px;transform:translate(-50%,12px);background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;padding:var(--s-3) var(--s-4);border-radius:var(--pill);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease);z-index:50}
 .copied.show{opacity:1;transform:translate(-50%,0)}
+.pv-win{position:relative}.pv-win .copied{position:absolute;bottom:88px;white-space:nowrap}   /* inside a popup: above its page buttons */
 .btn.primary{background:var(--blue);color:var(--on-blue);border-color:var(--blue)}
 .btn.busy,.btn.primary.busy:hover{cursor:progress;color:var(--on-blue);justify-content:center;background:linear-gradient(90deg,var(--blue-600) var(--p,0%),var(--blue) 0)}   /* download in progress: the darker fill grows with --p */
 .btn.done{background:var(--blue-600);border-color:var(--blue-600)}
@@ -329,7 +330,7 @@ main{overflow-x:clip}
 .cs-meta .m-half{grid-column:span 2;border-top:1px solid var(--rule)}   /* two short blocks share the second row */
 .cs-meta .m-half dd.list{flex-direction:column;gap:var(--s-1)}                /* skills, awards, deliverables: a full-width line under the first row */
 .cs-meta dd.tags{display:flex;flex-wrap:wrap;gap:var(--s-2)}
-.cs-meta dd.tags i{font-style:normal;font-size:14px;font-weight:500;color:var(--ink-2);background:var(--surface);border:1px solid var(--rule);padding:var(--s-1) var(--s-3);border-radius:var(--pill)}
+.cs-meta dd.tags i{font-style:normal;font-size:14px;font-weight:500;color:var(--ink-2);background:var(--rule);padding:var(--s-1) var(--s-3);border-radius:var(--pill)}   /* keyword chips: filled, no border, so they do not read as buttons */
 .cs-meta dd.list{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-5)}
 .cs-meta dd.list span+span{margin-top:0}
 .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5);margin-top:var(--s-7)}
