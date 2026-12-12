@@ -873,23 +873,65 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     s.onerror = () => { if (key === want) say('이 화면에서는 표를 불러올 수 없어요. 위의 다운로드로 확인해 주세요.'); };
     document.head.appendChild(s);
   };
-  const setReal = on => {
-    pv.classList.toggle('real', on);
-    const b = q('.pv-size'); b.setAttribute('aria-pressed', String(on));
-    b.textContent = on ? '맞춤' : doc.wide ? '확대' : '원본 크기';
+  /* zoom: 100% = the whole page fits the window */
+  const STEPS = [50, 75, 100, 125, 150, 200, 250, 300, 400];
+  let zoom = 100;
+  const setZoom = z => {
+    const s = q('.pv-scroll'), cx = (s.scrollLeft + s.clientWidth / 2) / s.scrollWidth, cy = (s.scrollTop + s.clientHeight / 2) / s.scrollHeight;
+    zoom = z;
+    pv.style.setProperty('--z', z / 100);
+    pv.classList.toggle('zoomed', z > 100);
+    q('.pv-level').textContent = z + '%';
+    q('[data-zoom="-1"]').disabled = z === STEPS[0];
+    q('[data-zoom="1"]').disabled = z === STEPS[STEPS.length - 1];
+    s.scrollLeft = cx * s.scrollWidth - s.clientWidth / 2; s.scrollTop = cy * s.scrollHeight - s.clientHeight / 2;   // stay on the same spot
+  };
+  const stepZoom = d => setZoom(STEPS[Math.min(STEPS.length - 1, Math.max(0, STEPS.indexOf(zoom) + d))]);
+  /* whole screen: the popup covers the window, and the browser goes full screen where it can (iPhones cannot) */
+  let idle = null;
+  const wake = () => {
+    if (!pv.classList.contains('full')) return;
+    pv.classList.remove('idle'); clearTimeout(idle);
+    idle = setTimeout(() => { if (!pv.querySelector('.pv-bar:hover, .pv-nav:hover, .pv-arrow:hover')) pv.classList.add('idle'); }, 2500);
+  };
+  const setFull = on => {
+    if (on === pv.classList.contains('full')) return;
+    pv.classList.toggle('full', on); pv.classList.remove('idle'); clearTimeout(idle);
+    const b = q('.pv-full'); b.textContent = on ? '축소' : '전체화면'; b.setAttribute('aria-pressed', String(on));
+    const win = q('.pv-win');
+    if (on) { if (win.requestFullscreen) win.requestFullscreen().catch(() => {}); wake(); }
+    else if (document.fullscreenElement === win) document.exitFullscreen().catch(() => {});
+    setZoom(100); q('.pv-scroll').focus({ preventScroll: true });
   };
   const make = () => {
     pv = document.createElement('dialog'); pv.className = 'pv';
-    pv.innerHTML = '<div class="pv-bar"><h2 id="pv-title"></h2><button type="button" class="pv-size"></button>'
+    pv.innerHTML = '<div class="pv-win"><div class="pv-bar"><h2 id="pv-title"></h2>'
+      + '<div class="pv-zoom" role="group" aria-label="배율"><button type="button" data-zoom="-1" aria-label="축소 배율">−</button>'
+      + '<button type="button" class="pv-level" title="100%로 되돌리기"></button><button type="button" data-zoom="1" aria-label="확대 배율">+</button></div>'
+      + '<button type="button" class="pv-full" aria-pressed="false">전체화면</button>'
       + '<a class="btn primary pv-down">다운로드</a><button type="button" class="pv-x" aria-label="닫기">×</button></div>'
       + '<div class="pv-body"><button type="button" class="pv-arrow pv-prev" data-go="-1" aria-label="이전 장">‹</button>'
       + '<div class="pv-scroll" tabindex="0"><div class="pv-pages"></div></div>'
       + '<button type="button" class="pv-arrow pv-next" data-go="1" aria-label="다음 장">›</button></div>'
       + '<div class="pv-tabs" role="tablist" aria-label="시트"></div>'
       + '<div class="pv-nav"><input type="range" class="pv-range" min="1" step="1" aria-label="장 이동">'
-      + '<button type="button" data-go="-1">‹ 이전 장</button><output class="pv-count" aria-live="polite"></output><button type="button" data-go="1">다음 장 ›</button></div>';
+      + '<button type="button" data-go="-1">‹ 이전 장</button><output class="pv-count" aria-live="polite"></output><button type="button" data-go="1">다음 장 ›</button></div></div>';
     pv.setAttribute('aria-labelledby', 'pv-title');
-    q('.pv-size').addEventListener('click', () => setReal(!pv.classList.contains('real')));
+    pv.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => stepZoom(+b.dataset.zoom)));
+    q('.pv-level').addEventListener('click', () => setZoom(100));
+    q('.pv-full').addEventListener('click', () => setFull(!pv.classList.contains('full')));
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setFull(false); });   // left with Esc or the browser's own way
+    pv.addEventListener('cancel', e => { if (pv.classList.contains('full')) { e.preventDefault(); setFull(false); } });   // Esc shrinks first, closes next time
+    pv.addEventListener('close', () => setFull(false));
+    ['pointermove', 'pointerdown', 'keydown'].forEach(t => pv.addEventListener(t, wake, { passive: true }));
+    let grab = null;                                  // enlarged: drag the page around with the mouse
+    const stage = q('.pv-scroll');
+    stage.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || !pv.classList.contains('zoomed')) return;
+      grab = [e.clientX + stage.scrollLeft, e.clientY + stage.scrollTop]; stage.setPointerCapture(e.pointerId); stage.classList.add('dragging');
+    });
+    stage.addEventListener('pointermove', e => { if (grab) { stage.scrollLeft = grab[0] - e.clientX; stage.scrollTop = grab[1] - e.clientY; } });
+    ['pointerup', 'pointercancel'].forEach(t => stage.addEventListener(t, () => { grab = null; stage.classList.remove('dragging'); }));
     q('.pv-x').addEventListener('click', () => pv.close());
     pv.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(at + +b.dataset.go)));
     q('.pv-range').addEventListener('input', e => go(+e.target.value));
@@ -897,13 +939,15 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     pv.addEventListener('keydown', e => {
       if (pv.classList.contains('sheet') || e.ctrlKey || e.metaKey || e.altKey) return;   // a table scrolls with the keys as usual
       if (e.key === ' ' && e.target.matches('button,a')) return;                 // space presses the focused button
+      if (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '0') { e.preventDefault(); if (e.key === '0') setZoom(100); else stepZoom(e.key === '-' ? -1 : 1); return; }
+      if (e.key === 'Escape' && pv.classList.contains('full')) { e.preventDefault(); setFull(false); return; }
       const to = { ArrowLeft: at - 1, PageUp: at - 1, ArrowRight: at + 1, PageDown: at + 1, ' ': at + 1, Home: 1, End: doc.n }[e.key];
       if (to !== undefined) { e.preventDefault(); q('.pv-scroll').focus({ preventScroll: true }); go(to); }   // focus rests on the slide, which shows no ring
     });
     let from = null;                                  // swipe on a phone (not while enlarged: there the finger moves around the slide)
     q('.pv-scroll').addEventListener('touchstart', e => { from = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
     q('.pv-scroll').addEventListener('touchend', e => {
-      if (!from || pv.classList.contains('real') || pv.classList.contains('sheet')) return;
+      if (!from || pv.classList.contains('zoomed') || pv.classList.contains('sheet')) return;
       const dx = e.changedTouches[0].clientX - from[0], dy = e.changedTouches[0].clientY - from[1];
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(at - Math.sign(dx));
       from = null;
@@ -922,7 +966,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     title = a.dataset.file.replace(/\.(pdf|xlsx)$/, '').replace(/^\d{4}_김예은_/, '').replace(/_/g, ' ');
     const down = q('.pv-down'); down.href = a.getAttribute('href'); down.download = a.dataset.file;
     if (m[3] === 'xlsx') {
-      pv.classList.remove('slide', 'paper', 'real'); pv.classList.add('sheet');
+      pv.classList.remove('slide', 'paper', 'zoomed'); pv.classList.add('sheet');
       q('h2').textContent = title; q('.pv-pages').replaceChildren();
       pv.showModal(); openSheets(m[1]); q('.pv-scroll').focus();
       return;
@@ -932,8 +976,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     pv.classList.remove('sheet');
     pv.classList.add('slide');
     pv.classList.toggle('paper', !doc.wide);
-    setReal(false);
-    q('.pv-range').max = doc.n; pv.showModal(); go(1); q('.pv-scroll').focus();
+    q('.pv-range').max = doc.n; pv.showModal(); go(1); setZoom(100); q('.pv-scroll').focus();
   });
 })();
 
