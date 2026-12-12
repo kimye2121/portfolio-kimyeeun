@@ -793,10 +793,12 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
 
 /* Every PDF opens in a popup on the page, with the download inside, one page at a time (arrows, keys, swipe, slider) with "which / how many". The pages are pictures made from the PDFs
    (assets/img/doc/<name>/<page>.webp): after changing a PDF run _tools/doc_images.py, fix DOCS below and raise V.
+   Spreadsheets open the same way, as tables with sheet tabs (assets/sheets/<name>.js, made by _tools/sheet_preview.py;
+   after changing one, run it and raise SHEET_V).
    Without scripts each button is a plain link to its PDF. */
 (function () {
   if (!window.HTMLDialogElement || !document.querySelector('a[data-file]')) return;
-  const V = 1;
+  const V = 1, SHEET_V = 1;
   const DOCS = {        // n: pages, wide: landscape deck, links: [page, url, left, top, width, height] in % of the page
     'banksalad-plan': {"n":53,"wide":1},
     'banksalad-report': {"n":99,"wide":1,"links":[[41,"https://platum.kr/archives/256106",16.2,49.1,13.38,1.99],[45,"https://www.sedaily.com/NewsView/22H870ZITD",16.81,49.45,21.82,2.21]]},
@@ -845,6 +847,32 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     pv.querySelectorAll('[data-go="1"]').forEach(b => { b.disabled = at === doc.n; });
     [at + 1, at + 2, at - 1].forEach(n => { if (n >= 1 && n <= doc.n) new Image().src = url(n); });   // the neighbours, ready
   };
+  /* spreadsheets: the tables come in a small script file, loaded when first opened (works wherever the page is served) */
+  const showSheet = i => {
+    const list = window.SHEETS[key];
+    q('.pv-pages').innerHTML = list[i].html;          // our own file, made from the workbook (text is escaped there)
+    q('.pv-scroll').scrollTo(0, 0);
+    [...q('.pv-tabs').children].forEach((b, n) => b.setAttribute('aria-selected', String(n === i)));
+  };
+  const openSheets = root => {
+    const want = key, say = t => { const p = document.createElement('p'); p.className = 'pv-missing'; p.textContent = t; q('.pv-pages').replaceChildren(p); };
+    const ready = () => {
+      if (key !== want) return;                        // another file was opened meanwhile
+      q('.pv-tabs').replaceChildren(...window.SHEETS[want].map((s, n) => {
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.textContent = s.name;
+        b.addEventListener('click', () => showSheet(n));
+        return b;
+      }));
+      showSheet(0);
+    };
+    q('.pv-tabs').replaceChildren();
+    if (window.SHEETS && window.SHEETS[want]) return ready();
+    say('표를 불러오는 중이에요.');
+    const s = document.createElement('script'); s.src = root + 'sheets/' + want + '.js?v=' + SHEET_V;
+    s.onload = ready;
+    s.onerror = () => { if (key === want) say('이 화면에서는 표를 불러올 수 없어요. 위의 다운로드로 확인해 주세요.'); };
+    document.head.appendChild(s);
+  };
   const setReal = on => {
     pv.classList.toggle('real', on);
     const b = q('.pv-size'); b.setAttribute('aria-pressed', String(on));
@@ -857,6 +885,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
       + '<div class="pv-body"><button type="button" class="pv-arrow pv-prev" data-go="-1" aria-label="이전 장">‹</button>'
       + '<div class="pv-scroll" tabindex="0"><div class="pv-pages"></div></div>'
       + '<button type="button" class="pv-arrow pv-next" data-go="1" aria-label="다음 장">›</button></div>'
+      + '<div class="pv-tabs" role="tablist" aria-label="시트"></div>'
       + '<div class="pv-nav"><input type="range" class="pv-range" min="1" step="1" aria-label="장 이동">'
       + '<button type="button" data-go="-1">‹ 이전 장</button><output class="pv-count" aria-live="polite"></output><button type="button" data-go="1">다음 장 ›</button></div>';
     pv.setAttribute('aria-labelledby', 'pv-title');
@@ -866,7 +895,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     q('.pv-range').addEventListener('input', e => go(+e.target.value));
     pv.addEventListener('click', e => { if (e.target === pv) pv.close(); });     // the dimmed screen around the window
     pv.addEventListener('keydown', e => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (pv.classList.contains('sheet') || e.ctrlKey || e.metaKey || e.altKey) return;   // a table scrolls with the keys as usual
       if (e.key === ' ' && e.target.matches('button,a')) return;                 // space presses the focused button
       const to = { ArrowLeft: at - 1, PageUp: at - 1, ArrowRight: at + 1, PageDown: at + 1, ' ': at + 1, Home: 1, End: doc.n }[e.key];
       if (to !== undefined) { e.preventDefault(); q('.pv-scroll').focus({ preventScroll: true }); go(to); }   // focus rests on the slide, which shows no ring
@@ -874,7 +903,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     let from = null;                                  // swipe on a phone (not while enlarged: there the finger moves around the slide)
     q('.pv-scroll').addEventListener('touchstart', e => { from = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
     q('.pv-scroll').addEventListener('touchend', e => {
-      if (!from || pv.classList.contains('real')) return;
+      if (!from || pv.classList.contains('real') || pv.classList.contains('sheet')) return;
       const dx = e.changedTouches[0].clientX - from[0], dy = e.changedTouches[0].clientY - from[1];
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(at - Math.sign(dx));
       from = null;
@@ -884,15 +913,23 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
   document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[data-file]');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;     // "open in a new tab" still opens the PDF
-    const m = a.getAttribute('href').match(/^(.*?)docs\/([^/]+)\.pdf$/);
-    if (!m || !DOCS[m[2]]) return;                              // unknown file: the link works as it is
+    const m = a.getAttribute('href').match(/^(.*?)docs\/([^/]+)\.(pdf|xlsx)$/);
+    if (!m || (m[3] === 'pdf' && !DOCS[m[2]])) return;          // unknown file: the link works as it is
     e.preventDefault();
     const menu = a.closest('details.doc-menu'); if (menu) menu.open = false;
     if (!pv) make();
-    base = m[1] + 'img/doc/'; key = m[2]; doc = DOCS[key];
-    title = a.dataset.file.replace(/\.pdf$/, '').replace(/^\d{4}_김예은_/, '').replace(/_/g, ' ');
-    q('h2').textContent = title + ' · ' + doc.n + '장';
+    base = m[1] + 'img/doc/'; key = m[2];
+    title = a.dataset.file.replace(/\.(pdf|xlsx)$/, '').replace(/^\d{4}_김예은_/, '').replace(/_/g, ' ');
     const down = q('.pv-down'); down.href = a.getAttribute('href'); down.download = a.dataset.file;
+    if (m[3] === 'xlsx') {
+      pv.classList.remove('slide', 'paper', 'real'); pv.classList.add('sheet');
+      q('h2').textContent = title; q('.pv-pages').replaceChildren();
+      pv.showModal(); openSheets(m[1]); q('.pv-scroll').focus();
+      return;
+    }
+    doc = DOCS[key];
+    q('h2').textContent = title + ' · ' + doc.n + '장';
+    pv.classList.remove('sheet');
     pv.classList.add('slide');
     pv.classList.toggle('paper', !doc.wide);
     setReal(false);
