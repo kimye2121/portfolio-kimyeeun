@@ -796,7 +796,7 @@ function zoomPicker(pick) {
     zoom.showModal(); zoom.tabIndex = -1; zoom.focus();   // keys work at once, no ring on the × button
   };
   document.querySelectorAll('.fig img, .cs-cover img').forEach(img => {
-    img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', (img.alt || '이미지') + ' — 크게 보기');
+    img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', (img.alt || '이미지') + ', 크게 보기');
     img.addEventListener('click', () => openZoom(img));
     img.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openZoom(img); } });
   });

@@ -112,7 +112,7 @@ main{overflow-x:clip}
 .sec-head .node{left:calc(var(--node-x) - var(--gutter));top:15px}
 .sec-head{z-index:3}
 .kicker{display:inline-block;color:var(--blue);font-weight:700;font-size:17px;letter-spacing:0;margin-bottom:24px}
-.kicker .step{color:var(--ink-4);font-weight:600;margin-right:8px}
+.kicker .step{color:var(--ink-3);font-weight:600;margin-right:8px}
 .h1{font-size:clamp(30px,3.6vw,52px);line-height:1.28;font-weight:800;letter-spacing:-.035em}
 .lead{color:var(--ink-3);font-size:18px;margin-top:var(--s-5);max-width:640px}
 
@@ -166,7 +166,6 @@ main{overflow-x:clip}
 .hstep.s2{left:30%;top:47%}
 .hstep.s3{left:54%;top:80%}
 .hstep .node.current + .lbl b,.hstep .node.current + .lbl small{color:var(--blue)}
-.scroll-cue{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);font-size:12px;letter-spacing:.14em;color:var(--ink-4);z-index:2}
 @keyframes rise{to{opacity:1;transform:none}}
 
 /* ============ About ============ */
@@ -192,8 +191,8 @@ main{overflow-x:clip}
 .facts h3{font-size:17px;font-weight:700;margin-bottom:var(--s-3)}
 .facts ul{list-style:none}
 .facts li{display:grid;grid-template-columns:136px 1fr;gap:16px;padding:12px 0;border-top:1px solid var(--rule);font-size:16px;color:var(--ink-2)}
-.facts li time{color:var(--ink-4);font-variant-numeric:tabular-nums}
-.facts li small{display:block;color:var(--ink-4);font-size:14px}
+.facts li time{color:var(--ink-3);font-variant-numeric:tabular-nums}
+.facts li small{display:block;color:var(--ink-3);font-size:14px}
 .facts .skills{grid-column:1/-1}
 .facts .skills li{align-items:baseline}
 .facts .skills li b{font-weight:600;color:var(--ink-2)}
@@ -217,7 +216,7 @@ main{overflow-x:clip}
 .lg-stitch::before{background:url(img/logos/stitch.webp) center/contain no-repeat;border-radius:3px}
 .lg-flow::before{background:url(img/logos/flow.webp) center/contain no-repeat;border-radius:3px}
 .lg-antigravity::before{background:url(img/logos/antigravity.webp) center/contain no-repeat}
-.facts li b{color:var(--ink-4);font-weight:400}
+.facts li b{color:var(--ink-3);font-weight:400}
 
 /* ============ Project cards ============ */
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5)}
@@ -234,7 +233,7 @@ main{overflow-x:clip}
 .meta-row{display:flex;justify-content:space-between;align-items:center;gap:var(--s-3);margin-bottom:var(--s-4)}
 .pill{display:inline-block;background:var(--blue);color:var(--on-blue);font-size:13px;font-weight:500;padding:var(--s-1) var(--s-3);border-radius:var(--pill);white-space:nowrap}
 .pill.ghost{background:var(--blue-100);color:var(--blue)}
-.period{font-size:13px;color:var(--ink-4);font-variant-numeric:tabular-nums;white-space:nowrap}
+.period{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
 .card h3{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
 .card h3 small{font-size:18px;font-weight:700;color:var(--ink-2)}
 .card .sub{font-weight:600;color:var(--ink-2);margin-top:var(--s-2);font-size:16px}
@@ -319,7 +318,7 @@ main{overflow-x:clip}
 .cs-cover img{width:auto;max-width:100%;height:auto;border-radius:var(--radius);box-shadow:var(--shadow-cover)}   /* shown at most at the file's own size: never scaled up */
 .cs-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-5);margin-top:var(--s-7)}
 .cs-meta div{border-top:2px solid var(--ink);padding-top:var(--s-3)}
-.cs-meta dt{font-size:13px;color:var(--ink-4);font-weight:600;letter-spacing:.04em;margin-bottom:var(--s-2)}
+.cs-meta dt{font-size:13px;color:var(--ink-3);font-weight:600;letter-spacing:.04em;margin-bottom:var(--s-2)}
 .cs-meta dd{font-size:16px;color:var(--ink-2);line-height:1.45}
 .cs-meta dd span{display:block}
 .cs-meta dd span+span{margin-top:var(--s-3)}
@@ -403,7 +402,7 @@ main{overflow-x:clip}
 @media (hover:hover){.v-more>summary:hover{background:color-mix(in srgb,var(--ink) 75%,transparent)}}
 .v-more .menu{position:absolute;right:0;top:calc(100% + var(--s-2));min-width:180px;display:grid;padding:var(--s-2);
   background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-sm);box-shadow:var(--shadow-2)}
-.v-more .menu b{padding:var(--s-1) var(--s-3) var(--s-2);font-size:13px;font-weight:600;color:var(--ink-4)}
+.v-more .menu b{padding:var(--s-1) var(--s-3) var(--s-2);font-size:13px;font-weight:600;color:var(--ink-3)}
 .v-more .menu button+b,.v-more .menu .rates+b{margin-top:var(--s-2);padding-top:var(--s-3);border-top:1px solid var(--rule)}   /* a line between groups */
 .v-more .rates{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-1)}   /* playback speeds side by side */
 .v-more .rates button{grid-template-columns:1fr;justify-items:center;padding:var(--s-2) var(--s-1)}
@@ -416,7 +415,7 @@ main{overflow-x:clip}
 .v-more .menu button{display:grid;grid-template-columns:var(--s-4) 1fr auto;align-items:baseline;gap:var(--s-2);font:inherit;font-size:15px;font-weight:600;color:var(--ink-2);text-align:left;
   padding:var(--s-2) var(--s-3);border:0;border-radius:var(--radius-sm);background:none;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease)}
 .v-more .menu button::before{content:""}
-.v-more .menu button small{color:var(--ink-4);font-weight:500;font-size:13px}
+.v-more .menu button small{color:var(--ink-3);font-weight:500;font-size:13px}
 .v-more .menu button[aria-pressed="true"]{color:var(--blue)}
 .v-more .menu button[aria-pressed="true"]::before{content:"✓"}
 @media (hover:hover){.v-more .menu button:hover{background:var(--blue-50);color:var(--blue)}}
@@ -434,7 +433,7 @@ main{overflow-x:clip}
 .doc-menu .menu{position:absolute;left:0;top:calc(100% + var(--s-2));z-index:30;width:max-content;min-width:300px;max-width:calc(100vw - 2*var(--s-5));
   list-style:none;margin:0;padding:var(--s-2);background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius-sm);box-shadow:var(--shadow-2)}
 .doc-menu .menu a{display:block;position:relative;padding:var(--s-3) var(--s-7) var(--s-3) var(--s-4);border-radius:var(--radius-sm);font-weight:600;font-size:15px;transition:background .2s var(--ease),color .2s var(--ease)}
-.doc-menu .menu a small{display:block;color:var(--ink-4);font-weight:500;font-size:13px}
+.doc-menu .menu a small{display:block;color:var(--ink-3);font-weight:500;font-size:13px}
 .doc-menu .menu a::after{content:"↓";position:absolute;top:var(--s-3);right:var(--s-4);color:var(--blue)}
 .doc-menu .menu a[data-file]::after{content:"›"}
 .doc-menu .menu a[target="_blank"]::after{content:"↗"}   /* outside links open in a new tab, not a download */
@@ -457,7 +456,7 @@ main{overflow-x:clip}
 .next .node{left:50%;top:50%}
 .next .node.lg{width:40px;height:40px}
 .next .node.lg.current{box-shadow:0 0 0 10px var(--ring)}
-.next small{color:var(--ink-4);font-size:14px;letter-spacing:.08em}
+.next small{color:var(--ink-3);font-size:14px;letter-spacing:.08em}
 /* end of a case study: the other two projects side by side, then a way back to the main page */
 .others{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s-5);max-width:880px;margin:var(--s-5) auto var(--s-7);text-align:left}
 .other{background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-1);display:flex;flex-direction:column;transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
@@ -513,7 +512,6 @@ main{overflow-x:clip}
   .doc.soon::after{font-size:12px;padding:1px 6px}
   .hero-docs{order:1}
   .hero-contact{order:2}
-  .scroll-cue{display:none}
   .profile{flex-direction:column;text-align:center;gap:var(--s-4)}
   .facts,.pillars,.cards,.archive,.summary,.figs,.others{grid-template-columns:1fr}
   .arc{grid-template-columns:88px 1fr auto}
@@ -588,7 +586,7 @@ main{overflow-x:clip}
   .facts{gap:0}
   .facts h3{margin:0}
   .fact-toggle{display:flex;align-items:center;gap:var(--s-2);width:100%;min-height:56px;border-top:1px solid var(--rule);cursor:pointer}
-  .fact-toggle small{display:inline;color:var(--ink-4);font-size:13px;font-weight:600}
+  .fact-toggle small{display:inline;color:var(--ink-3);font-size:13px;font-weight:600}
   .fact-toggle::after{content:"▾";margin-left:auto;transition:transform .2s var(--ease)}
   .facts>.open .fact-toggle::after{transform:rotate(180deg)}
   /* folding slides: the height goes between 0 and the list's own height (line.js sets --h), the rows fade in with it */
@@ -665,7 +663,7 @@ main{overflow-x:clip}
   .proj .h1{font-size:clamp(26px,2.6vw,40px)}
   .steps{display:flex;position:relative;margin-bottom:24px} /* one blue line; the current project is the filled node */
   .steps::before{content:"";position:absolute;left:-50vw;right:calc(100% - var(--fill,16.667%));top:-2px;height:2px;background:var(--blue);transition:right .7s var(--ease)} /* in from off-screen, up to the current circle */
-  .step{flex:1;position:relative;background:none;border:0;font:inherit;font-size:15px;font-weight:600;color:var(--ink-4);padding:var(--s-5) 0 0;cursor:pointer;transition:color .4s}
+  .step{flex:1;position:relative;background:none;border:0;font:inherit;font-size:15px;font-weight:600;color:var(--ink-3);padding:var(--s-5) 0 0;cursor:pointer;transition:color .4s}
   .step .node{left:50%;top:-1px;width:18px;height:18px}
   .step.on{color:var(--ink-2)}.step.current{color:var(--blue)}
   /* one project at a time: picture on one side, its short story on the other; the next slides in from the right */
@@ -716,6 +714,16 @@ main{overflow-x:clip}
   .proj .detail{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .7s var(--ease),opacity .5s}
   .proj .detail>div{overflow:hidden;min-height:0}
   .proj .card.active .detail{grid-template-rows:1fr;opacity:1}
+}
+
+/* very short windows: tighten the overview text so the two-line headline still fits */
+@media (min-width:900px) and (min-height:560px) and (max-height:640px){
+  #projects .cards.overview .card .body{padding:var(--s-3) var(--s-4)}
+  #projects .cards.overview .card .meta-row{margin-bottom:var(--s-2)}
+  #projects .cards.overview .card h3{font-size:18px}
+  #projects .cards.overview .card .sub{font-size:14px;line-height:1.45}
+  #projects .cards.overview .card .ov{gap:var(--s-2);margin-top:var(--s-2);padding-top:var(--s-2)}
+  #projects .cards.overview .card .ov dd{font-size:14px;line-height:1.4}
 }
 @media (min-width:900px) and (min-height:560px) and (max-height:940px){
   /* short laptop screens: smaller thumbnails; awards stay on the case-study page */
