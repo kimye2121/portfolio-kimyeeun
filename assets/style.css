@@ -763,6 +763,7 @@ dialog.zoom.zoomed.dragging img{cursor:grabbing}
 @media (hover:hover){.zoom-bar button:hover{background:var(--bg-2)}}
 .zoom-bar input{width:min(200px,36vw);accent-color:var(--blue);cursor:pointer}
 .zoom-bar output{min-width:5ch;text-align:right;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+html{scrollbar-gutter:stable}   /* the scrollbar's room is always kept: the page behind a popup must not shift sideways */
 html:has(dialog[open]){overflow:hidden}
 /* document preview (resume, cover letter): a popup window inside the screen; its own bar stays, the pages scroll in it */
 dialog.pv{border:0;padding:0;border-radius:var(--radius);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-cover);width:min(860px,100vw - 2 * var(--s-5));height:calc(100vh - 2 * var(--s-6));height:calc(100dvh - 2 * var(--s-6));max-width:none;max-height:none;overflow:hidden}
@@ -780,6 +781,7 @@ dialog.pv::backdrop{background:color-mix(in srgb,var(--ink) 60%,transparent)}
 .pv-page{position:relative;width:min(100%,794px);flex:none;background:var(--surface);box-shadow:var(--shadow-2)}
 .pv-page img{display:block;width:100%;height:auto}
 .pv-page a{position:absolute}
+dialog.pv:focus,.pv-scroll:focus,.pv-scroll:focus-visible,.pv-range:focus-visible{outline:none}   /* no blue frame while turning slides with the keys */
 .pv-missing{display:grid;place-items:center;min-height:160px;height:100%;margin:0;padding:var(--s-5);text-align:center;color:var(--ink-3);font-size:14px}
 dialog.pv.real .pv-pages{width:max-content;min-width:100%}
 dialog.pv.real .pv-page{width:794px}
@@ -801,8 +803,22 @@ dialog.pv.slide.real .pv-scroll{touch-action:auto}
 .pv-count{min-width:9ch;text-align:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .pv [data-go]:disabled{opacity:.35;cursor:default}
 @media (hover:hover){.pv-nav button:not(:disabled):hover,.pv.slide .pv-arrow:not(:disabled):hover{background:var(--bg-2)}}
-dialog.pv.slide.real .pv-pages{width:250%;min-width:0}
-dialog.pv.slide.real .pv-page{width:100%}
+dialog.pv.slide.real:not(.paper) .pv-pages{width:250%;min-width:0}
+dialog.pv.slide.real:not(.paper) .pv-page{width:100%}
+/* portrait documents, one page at a time: the whole page fits the window's height; "원본 크기" widens to 100% and scrolls */
+dialog.pv.slide.paper{width:min(640px,100vw - 2 * var(--s-5));min-width:0}
+.pv.slide.paper .pv-scroll{aspect-ratio:auto;height:min(100vh - 208px,(min(640px,100vw - 48px)) * 1.414);height:min(100dvh - 208px,(min(640px,100vw - 48px)) * 1.414);padding:var(--s-3)}
+.pv.slide.paper .pv-pages{width:100%;height:100%;justify-content:center}
+.pv.slide.paper .pv-page{width:auto;height:100%;aspect-ratio:1588 / 2244;box-shadow:var(--shadow-2)}
+.pv.slide.paper .pv-page img{height:100%}
+.pv.paper .pv-range{display:none}
+dialog.pv.paper .pv-size{display:block}
+dialog.pv.slide.paper.real{width:min(860px,100vw - 2 * var(--s-5))}
+dialog.pv.slide.paper.real .pv-scroll{padding:var(--s-3)}
+dialog.pv.slide.paper.real .pv-pages{width:max-content;min-width:100%;height:auto}
+dialog.pv.slide.paper.real .pv-page{width:794px;height:auto}
+dialog.pv.slide.paper.real .pv-page img{height:auto}
+@media (max-width:600px){dialog.pv.slide.paper,dialog.pv.slide.paper.real{width:calc(100vw - 2 * var(--s-3))}}
 .pv-bar h2{min-width:0}
 @media (min-width:908px){.pv-size{display:none}}   /* the page already shows at its own size */
 @media (max-width:600px){dialog.pv{width:calc(100vw - 2 * var(--s-3));height:calc(100vh - 2 * var(--s-5));height:calc(100dvh - 2 * var(--s-5));border-radius:var(--radius-md)}.pv-bar{padding:var(--s-2) var(--s-3)}.pv-bar h2{white-space:normal;line-height:1.3;font-size:14px}.pv-scroll{padding:var(--s-3)}dialog.pv.slide{width:calc(100vw - 2 * var(--s-3));height:fit-content}.pv.slide .pv-scroll{padding:0}.pv.slide .pv-arrow{width:36px;height:36px;font-size:22px}.pv.slide .pv-arrow.pv-prev{left:var(--s-1)}.pv.slide .pv-arrow.pv-next{right:var(--s-1)}}

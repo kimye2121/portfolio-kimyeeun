@@ -791,8 +791,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
   });
 });
 
-/* Every PDF opens in a popup on the page, with the download inside. Portrait documents scroll; landscape decks show one
-   slide at a time (arrows, keys, swipe, slider) with "which / how many". The pages are pictures made from the PDFs
+/* Every PDF opens in a popup on the page, with the download inside, one page at a time (arrows, keys, swipe, slider) with "which / how many". The pages are pictures made from the PDFs
    (assets/img/doc/<name>/<page>.webp): after changing a PDF run _tools/doc_images.py, fix DOCS below and raise V.
    Without scripts each button is a plain link to its PDF. */
 (function () {
@@ -836,7 +835,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     });
     return el;
   };
-  const go = i => {                                   // decks only
+  const go = i => {
     at = Math.min(doc.n, Math.max(1, i));
     q('.pv-pages').replaceChildren(pageEl(at));
     q('.pv-scroll').scrollTo(0, 0);
@@ -867,15 +866,15 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     q('.pv-range').addEventListener('input', e => go(+e.target.value));
     pv.addEventListener('click', e => { if (e.target === pv) pv.close(); });     // the dimmed screen around the window
     pv.addEventListener('keydown', e => {
-      if (!doc.wide || e.target.matches('input') || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === ' ' && e.target.matches('button,a')) return;                 // space presses the focused button
       const to = { ArrowLeft: at - 1, PageUp: at - 1, ArrowRight: at + 1, PageDown: at + 1, ' ': at + 1, Home: 1, End: doc.n }[e.key];
-      if (to !== undefined) { e.preventDefault(); go(to); }
+      if (to !== undefined) { e.preventDefault(); q('.pv-scroll').focus({ preventScroll: true }); go(to); }   // focus rests on the slide, which shows no ring
     });
     let from = null;                                  // swipe on a phone (not while enlarged: there the finger moves around the slide)
     q('.pv-scroll').addEventListener('touchstart', e => { from = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
     q('.pv-scroll').addEventListener('touchend', e => {
-      if (!from || !doc.wide || pv.classList.contains('real')) return;
+      if (!from || pv.classList.contains('real')) return;
       const dx = e.changedTouches[0].clientX - from[0], dy = e.changedTouches[0].clientY - from[1];
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(at - Math.sign(dx));
       from = null;
@@ -894,10 +893,10 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     title = a.dataset.file.replace(/\.pdf$/, '').replace(/^\d{4}_김예은_/, '').replace(/_/g, ' ');
     q('h2').textContent = title + ' · ' + doc.n + '장';
     const down = q('.pv-down'); down.href = a.getAttribute('href'); down.download = a.dataset.file;
-    pv.classList.toggle('slide', !!doc.wide);
+    pv.classList.add('slide');
+    pv.classList.toggle('paper', !doc.wide);
     setReal(false);
-    if (doc.wide) { q('.pv-range').max = doc.n; pv.showModal(); go(1); q('.pv-scroll').focus(); }
-    else { q('.pv-pages').replaceChildren(...Array.from({ length: doc.n }, (_, i) => pageEl(i + 1))); pv.showModal(); q('.pv-scroll').scrollTo(0, 0); }
+    q('.pv-range').max = doc.n; pv.showModal(); go(1); q('.pv-scroll').focus();
   });
 })();
 
