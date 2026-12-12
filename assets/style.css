@@ -364,8 +364,8 @@ main{overflow-x:clip}
 .cmp p.now b{color:var(--blue)}
 .cmp .fig{margin:0}
 .cmp .fig img{aspect-ratio:auto 421/905}
-.cmp figcaption{margin:0 0 var(--s-3);text-align:center;font-weight:700;font-size:15px;color:var(--ink-3)}
-.cmp .after figcaption{color:var(--blue)}
+.cmp figcaption,.ba figcaption{margin:0 0 var(--s-3);text-align:center;font-weight:700;font-size:15px;color:var(--ink-3)}
+.cmp .after figcaption,.ba .after figcaption{color:var(--blue)}
 .cmp-arrow{text-align:center;font-size:32px;color:var(--blue)}
 @media (max-width:900px){.cmp{grid-template-columns:minmax(0,1fr) var(--s-5) minmax(0,1fr);column-gap:var(--s-1);padding:var(--s-5) var(--s-3)}.cmp-text{grid-column:1/-1;padding:0;margin-bottom:var(--s-5)}.cmp h3{font-size:19px}.cmp-arrow{font-size:20px}}
 .ph-img{
@@ -748,9 +748,8 @@ html.trail .end-out{background:linear-gradient(to right,color-mix(in srgb,var(--
 .fig img,.cs-cover img{cursor:zoom-in}
 dialog.zoom{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh;overflow:visible}
 dialog.zoom[open]{position:fixed;inset:0;margin:auto;width:fit-content;height:fit-content}   /* the global reset zeroes the UA's auto margins: center it explicitly */
-dialog.zoom .zoom-x{position:fixed;top:var(--s-4);right:var(--s-4);width:44px;height:44px;border-radius:var(--pill);border:0;background:var(--surface);color:var(--ink);font-size:24px;line-height:1;cursor:pointer;box-shadow:var(--shadow-2)}
+dialog.zoom .zoom-x{position:fixed;top:var(--s-4);right:var(--s-4);width:40px;height:40px;border-radius:var(--pill);border:1px solid var(--rule);background:var(--surface);color:var(--ink);font-size:22px;font-weight:600;line-height:1;cursor:pointer}
 @media (hover:hover){dialog.zoom .zoom-x:hover{background:var(--bg-2)}}
-dialog.zoom::backdrop{background:color-mix(in srgb,var(--ink) 82%,transparent)}
 dialog.zoom .zoom-box{max-width:94vw;max-height:calc(100vh - 144px);overflow:hidden;border-radius:var(--radius-sm)}
 dialog.zoom img{display:block;max-width:94vw;max-height:calc(100vh - 144px);width:auto;height:auto;cursor:zoom-in;user-select:none}
 dialog.zoom.zoomed .zoom-box{overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
@@ -758,7 +757,7 @@ dialog.zoom.zoomed .zoom-box::-webkit-scrollbar{display:none}
 dialog.zoom.zoomed img{max-width:none;max-height:none;cursor:grab}
 dialog.zoom.zoomed.dragging img{cursor:grabbing}
 /* the picture is capped at 100vh - 144px so the zoom control (the same one as the document viewer's) has its own room above it */
-dialog.zoom .zoom-bar{position:fixed;top:var(--s-4);left:50%;transform:translateX(-50%);color:var(--ink);box-shadow:var(--shadow-2)}
+dialog.zoom .zoom-bar{position:fixed;top:var(--s-4);left:50%;transform:translateX(-50%);color:var(--ink)}
 dialog.zoom.zoomed.small img{cursor:zoom-in}
 dialog.zoom:focus{outline:none}
 html{scrollbar-gutter:stable}   /* the scrollbar's room is always kept: the page behind a popup must not shift sideways */
@@ -767,7 +766,7 @@ html:has(dialog[open]){overflow:hidden}
    enlarged (−/+) or take the whole screen; spreadsheets are tables with sheet tabs. */
 dialog.pv{border:0;padding:0;border-radius:var(--radius);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-cover);width:min(1280px,100vw - 2 * var(--s-5));height:calc(100vh - 2 * var(--s-6));height:calc(100dvh - 2 * var(--s-6));max-width:none;max-height:none;overflow:hidden}
 dialog.pv[open]{position:fixed;inset:0;margin:auto;display:flex;flex-direction:column}
-dialog.pv::backdrop{background:color-mix(in srgb,var(--ink) 60%,transparent)}
+dialog.zoom::backdrop,dialog.pv::backdrop{background:color-mix(in srgb,var(--ink) 82%,transparent)}   /* the same dimming behind pictures and documents */
 .pv-win{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:var(--surface)}
 .pv-bar{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-3) var(--s-4);border-bottom:1px solid var(--rule)}
 .pv-bar h2{margin:0 auto 0 0;min-width:0;font-size:16px;font-weight:700}
