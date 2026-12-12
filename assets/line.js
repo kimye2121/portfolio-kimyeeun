@@ -262,12 +262,12 @@ function zoomPicker(pick) {
   const stepSpan = () => proj.offsetHeight - innerHeight - intro();
   const stops = () => cards.length + 1;                                         // three projects + the overview
   const stepTop = k => stepStart() + (k + 0.5) / stops() * stepSpan();
-  const goTo = k => { aim = null; busyUntil = performance.now() + 750; setActive(k); glide(stepTop(k), rideDur(Math.abs(stepTop(k) - scrollY)), 'inout', true); keyRide = glideId; };
+  const goTo = k => { aim = null; busyUntil = performance.now() + 750; setActive(k); glide(stepTop(k), rideDur(Math.abs(stepTop(k) - scrollY)), 'inout'); keyRide = glideId; };
   projSteps.forEach((s, k) => s.addEventListener('click', () => goTo(k)));
   let held = false;
   // from the cover, one gesture (or a click) winds the whole turn by itself, quickly, to the first project;
   // one gesture back up from the first project winds back to the cover
-  let glideUntil = 0, glideId = 0, glideSnap = false, glideTo = 0, glideFrom = 0;
+  let glideUntil = 0, glideId = 0, glideTo = 0, glideFrom = 0;
   // ease 'inout': gentle start and stop (cover → projects); 'out': picks up the hand's motion and settles (section snaps)
   const EASE = { inout: v => -(Math.cos(Math.PI * v) - 1) / 2, out: v => 1 - Math.pow(1 - v, 3) };
   // v0 (px/ms, optional): the page's speed right now — the ride starts at that speed, so it carries the hand's motion on
@@ -276,12 +276,12 @@ function zoomPicker(pick) {
   const rideDur = d => Math.min(1100, 750 + d / innerHeight * 200);
   // the ride over the cover → projects turn (about four screens): longer, to watch the line swing
   const turnDur = d => Math.min(1500, Math.max(900, d / innerHeight * 380));
-  function glide(to, dur, kind = 'inout', isSnap = false, v0 = null) {
+  function glide(to, dur, kind = 'inout', v0 = null) {
     flowStop(); capStop();
     const html = document.documentElement, from = scrollY, t0 = performance.now(), id = ++glideId;
     if (dur === undefined) dur = turnDur(Math.abs(to - from));   // click / key / swipe on the cover: longer way = longer ride, never a jump
     if (reduce) dur = 0;
-    glideUntil = t0 + dur + 150; glideSnap = isSnap; glideTo = to; glideFrom = from;
+    glideUntil = t0 + dur + 150; glideTo = to; glideFrom = from; mark(to);
     html.style.scrollBehavior = 'auto';
     let ease = EASE[kind];
     if (v0 !== null && to !== from) {
@@ -326,7 +326,7 @@ function zoomPicker(pick) {
     if (!intro && (y < stepStart() - 2 || y > stepStart() + stepSpan() + 2)) return; // outside: scroll freely
     if (intro && dir < 0 && y <= 1) return;               // already at the very top
     const now = performance.now();
-    if (fresh) held = false;                              // a new gesture (see wheelFresh) frees the next step
+    if (fresh) held = false;                              // a new key press or swipe frees the next step
     if (held || now < busyUntil || now < glideUntil) { e.preventDefault(); return; } // same gesture / still moving: swallow
     if (intro) { e.preventDefault(); held = true; glide(dir > 0 ? stepTop(0) : 0); return; }
     const next = active + dir;
@@ -374,7 +374,7 @@ function zoomPicker(pick) {
     return null;
   }
   const onStop = y => snapStops().some(o => Math.abs(o.y - y) < 12);
-  const snapGlide = (to, v0 = null) => { const d = Math.abs(to - scrollY); if (d > 2) glide(to, rideDur(d), 'inout', true, v0); };
+  const snapGlide = (to, v0 = null) => { const d = Math.abs(to - scrollY); if (d > 2) glide(to, rideDur(d), 'inout', v0); };
   // keys: move at once (no hand on a wheel to fight)
   // Space / PageDown / PageUp inside a section taller than the screen (no section start to ride to): the browser's own page jump
   // takes ~0.13s and looks like a cut; ride the same distance with the same easing as every other move
@@ -405,13 +405,13 @@ function zoomPicker(pick) {
     const about = aboutTop(), tops = snapStops().map(o => o.y).filter(t => t <= about + 4);
     return dir > 0 ? tops.find(t => t > y + 4) : tops.findLast(t => t < y - 4);
   };
-  let fTo = 0, fFrom = 0, fDir = 0, fNext = false, fPos = 0, fV = 0, fRaf = 0, fRode = false, fSum = 0, fBack = 0, fRecent = [];
-  const flowStop = () => { cancelAnimationFrame(fRaf); fRaf = 0; fNext = false; };
+  let fTo = 0, fFrom = 0, fDir = 0, fNext = false, fPos = 0, fV = 0, fRaf = 0, fRode = false, fSum = 0, fBack = 0, fRecent = [], fLone = 0;
+  const flowStop = () => { cancelAnimationFrame(fRaf); clearTimeout(fLone); fRaf = 0; fNext = false; };
   const inputSince = (now, from, to) => fRecent.reduce((n, r) => n + (now - r.t >= from && now - r.t < to ? r.px : 0), 0);
   // a finger (or wheel) still moving, not a trackpad's coasting: coasting fades, a drag holds its pace
   const stillPushing = now => { const last = inputSince(now, 0, 120), before = inputSince(now, 120, 240); return last >= 25 && before > 0 && last >= before * 0.85; };
   function headFor(to) {
-    fFrom = fPos; fTo = to; fNext = false;
+    fFrom = fPos; fTo = to; fNext = false; mark(to);
     const k = [...Array(stops()).keys()].find(i => Math.abs(stepTop(i) - to) < 12);
     if (k !== undefined && fPos >= stepStart() - 2) { busyUntil = 0; aim = { i: k, dir: fDir, until: performance.now() + 1200 }; setActive(k); }   // the card changes at once
   }
@@ -438,12 +438,15 @@ function zoomPicker(pick) {
         headFor(next);
       }
       scrollTo({ top: fPos, behavior: 'instant' }); restY = fPos;
-      flowTick(prev + dt);
+      flowTick(now);                                                     // never catch up after a hitch: that read as a sudden rush
     });
   }
   function flowWheel(e, newRun) {
     const px = e.deltaY * (e.deltaMode === 1 ? 33 : 1), dir = Math.sign(px), mag = Math.abs(px), now = performance.now();
     const about = aboutTop();
+    // a wheel notch, however small its step is set: browsers count it in 120s. (Plain mice on some systems don't — see fLone.)
+    const notch = mag >= 50 || (!!e.wheelDeltaY && e.wheelDeltaY % 120 === 0 && Math.abs(e.wheelDeltaY + 3 * e.deltaY) > 1);   // (a trackpad's is just -3 × deltaY)
+    clearTimeout(fLone);
     if (now < glideUntil) { glideId++; glideUntil = busyUntil = 0; aim = null; document.documentElement.style.scrollBehavior = ''; }   // a key's ride: the hand takes over
     if (e.cancelable) e.preventDefault();
     if (newRun) { fRode = false; fSum = fBack = 0; }
@@ -453,7 +456,8 @@ function zoomPicker(pick) {
     if (fRaf) {
       if (dir === fDir) {   // still scrolling when the page is half-way there (or flicked again): carry on to the one after
         fBack = 0;
-        if (newRun ? mag >= 40 : Math.abs(fPos - fFrom) >= 0.5 * Math.abs(fTo - fFrom) && (mag >= 50 || stillPushing(now))) fNext = true;
+        if (newRun && !notch && mag >= 4) fLone = setTimeout(() => { if (fRaf) fNext = true; }, 170);   // a lone small step: one more
+        if (newRun ? notch || mag >= 40 : Math.abs(fPos - fFrom) >= 0.5 * Math.abs(fTo - fFrom) && (notch || stillPushing(now))) fNext = true;
       } else if ((fBack += mag) >= 24) {   // turned round (a trackpad's tiny bounce at the end doesn't count)
         fDir = dir; fBack = 0; fV = 0; aim = null;
         const to = pageFrom(fPos, dir);
@@ -464,14 +468,21 @@ function zoomPicker(pick) {
     if (dir !== fDir) { fDir = dir; fSum = 0; fRode = false; }
     fSum += mag;
     // set off: a mouse notch or a clear drag. After a page in the same gesture, a fading trackpad tail must not move on.
-    if (fRode ? !(mag >= 50 || stillPushing(now)) : !(mag >= 50 || fSum >= 80)) return;
+    if (fRode ? !(notch || stillPushing(now)) : !(notch || fSum >= 80)) {
+      // one lone step with nothing following it is a wheel too: a trackpad touch sends a stream of them
+      if (newRun && mag >= 4) fLone = setTimeout(() => setOff(dir), 170);
+      return;
+    }
+    setOff(dir);
+  }
+  function setOff(dir) {
     const to = pageFrom(scrollY, dir);
-    if (to === undefined) return;
-    fPos = scrollY; fV = 0; fRode = true; headFor(to); flowTick(now);
+    if (to === undefined || fRaf) return;
+    fDir = dir; fPos = scrollY; fV = 0; fRode = true; headFor(to); flowTick(performance.now());
   }
   // Arrow keys, Space, PageUp / PageDown: the same pages as the wheel. Holding the key carries on like a long scroll.
   function flowKey(dir, e) {
-    const about = proj && pinned.matches ? aboutTop() : null;
+    const about = !reduce && proj && pinned.matches ? aboutTop() : null;
     if (about === null || (e.key === ' ' && e.target.closest('button,a,summary,select,[contenteditable]'))) return false;
     if (!fRaf && (dir > 0 ? scrollY >= about - 4 : scrollY > about + 4)) return false;   // the reading part: keys scroll as usual
     e.preventDefault(); capStop();
@@ -501,7 +512,7 @@ function zoomPicker(pick) {
     if (capRaf) return;
     const id = glideId; let prev = performance.now();
     const tick = now => {
-      const dt = Math.max(0, now - prev); prev += dt;
+      const dt = Math.min(40, Math.max(0, now - prev)); prev = now;
       if (id !== glideId || Math.abs(scrollY - capPos) > 4) { capRaf = 0; return; }   // a ride, a key or the scrollbar took over
       const left = capTo - capPos;
       capPos += Math.sign(left) * Math.min(TOP_SPEED * dt, Math.abs(left) * (1 - Math.exp(-dt / 60)));
@@ -554,17 +565,50 @@ function zoomPicker(pick) {
     if (to === null || Math.abs(to - y) < 2 || Math.sign(to - y) !== gDir) return;
     // never start from a standstill (a stop, then a slow start, reads as a stutter): at least the ride's average speed
     const d = Math.abs(to - y), dur = rideDur(d);
-    glide(to, dur, 'inout', true, gDir * Math.min(1.5 * d / dur, Math.max(Math.abs(Math.sign(v0) === gDir ? v0 : 0), d / dur)));
+    glide(to, dur, 'inout', gDir * Math.min(1.5 * d / dur, Math.max(Math.abs(Math.sign(v0) === gDir ? v0 : 0), d / dur)));
   }
   let sPrev = { t: 0, y: 0 }, sCur = { t: 0, y: 0 }, restY = scrollY;
   addEventListener('scroll', () => { const t = performance.now(); sPrev = sCur; sCur = { t, y: scrollY }; if (t - streamLast > 160) restY = scrollY; }, { passive: true });
+
+  // A change of window size (resize, zoom, full screen, another monitor, rotating) keeps you where you were: the page's
+  // height follows the window, so the same scroll position would show another part. Remember the place by what is there.
+  let spot = null, sizeW = innerWidth, sizeH = innerHeight, resizing = 0;
+  function marks() {
+    const m = [['cover', 0]];
+    if (proj && pinned.matches) for (let k = 0; k < stops(); k++) m.push(['p' + k, stepTop(k)]);
+    else cards.forEach((c, k) => m.push(['p' + k, pageTop(c) - 64]));
+    document.querySelectorAll('main > .sec:not(.proj) .sec-head, main > .cs-sec .sec-head, .end .node-wrap, .next .node-wrap')
+      .forEach((h, i) => m.push(['h' + i, pageTop(h) - SNAP_GAP]));
+    return m.sort((a, b) => a[1] - b[1]);
+  }
+  function mark(y) {
+    const m = marks(), i = Math.max(0, m.findLastIndex(x => x[1] <= y + 4)), a = m[i], b = m[i + 1];
+    spot = { key: a[0], next: b && b[0], f: b && y > a[1] + 4 ? Math.min(1, (y - a[1]) / (b[1] - a[1])) : 0,
+      end: y >= document.documentElement.scrollHeight - innerHeight - 2 && y > 0 };
+  }
+  function keepPlace() {
+    const m = marks(), a = m.find(x => x[0] === spot.key) || m.findLast(x => x[0][0] === spot.key[0]) || m[0], b = m.find(x => x[0] === spot.next);
+    const y = spot.end ? document.documentElement.scrollHeight : a[1] + (b ? spot.f * (b[1] - a[1]) : 0);
+    busyUntil = 0; snapMemo = null;
+    scrollTo({ top: Math.round(y), behavior: 'instant' }); restY = scrollY;
+  }
+  addEventListener('scroll', () => { if (!resizing && !fRaf && performance.now() >= glideUntil) mark(scrollY); }, { passive: true });
+  addEventListener('resize', () => {
+    // a phone's address bar sliding away only changes the height: leave the finger alone then
+    const changed = innerWidth !== sizeW || (innerHeight !== sizeH && matchMedia('(pointer:fine)').matches);
+    sizeW = innerWidth; sizeH = innerHeight;
+    if (!changed || !spot) return;
+    stopRide();
+    clearTimeout(resizing); resizing = setTimeout(() => { keepPlace(); resizing = 0; }, 250);
+    keepPlace(); requestAnimationFrame(keepPlace);
+  });
 
   let streamLast = 0;
   addEventListener('wheel', e => {
     if (document.querySelector('dialog[open]') || !e.deltaY || e.ctrlKey) return;   // ctrl + wheel is zoom: leave it
     const tNow = performance.now(), newRun = tNow - streamLast > 160;   // a pause over 160ms starts a new gesture
     streamLast = tNow;
-    if (proj && pinned.matches && aboutTop() !== null) flowWheel(e, newRun); else wheelSnap(e, newRun);
+    if (!reduce && proj && pinned.matches && aboutTop() !== null) flowWheel(e, newRun); else wheelSnap(e, newRun);
   }, { passive: false });
   addEventListener('keydown', e => {
     const d = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
@@ -872,7 +916,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
    Without scripts each button is a plain link to its PDF. */
 (function () {
   if (!window.HTMLDialogElement || !document.querySelector('a[data-file]')) return;
-  const V = 1, SHEET_V = 1;
+  const V = 4, SHEET_V = 1;
   const DOCS = {        // n: pages, wide: landscape deck, links: [page, url, left, top, width, height] in % of the page
     'banksalad-plan': {"n":53,"wide":1},
     'banksalad-report': {"n":99,"wide":1,"links":[[41,"https://platum.kr/archives/256106",16.2,49.1,13.38,1.99],[45,"https://www.sedaily.com/NewsView/22H870ZITD",16.81,49.45,21.82,2.21]]},
@@ -1082,47 +1126,6 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
   });
 })();
 
-/* File downloads: show progress on the link and ignore extra clicks until it is done */
-(function () {
-  const links = document.querySelectorAll('a[download]');
-  if (!links.length || !window.fetch || !window.ReadableStream) return;   // old browsers: plain download
-  links.forEach(a => {
-    a.addEventListener('click', async e => {
-      e.preventDefault();
-      if (a.classList.contains('busy')) return;                           // already downloading
-      const html = a.innerHTML, name = a.getAttribute('download');
-      a.style.minWidth = a.offsetWidth + 'px';                            // keep the button from jumping as the text changes
-      a.classList.add('busy'); a.setAttribute('aria-busy', 'true'); a.setAttribute('aria-disabled', 'true');
-      const show = t => { a.innerHTML = t; };
-      show('받는 중…');
-      try {
-        const r = await fetch(a.href);
-        if (!r.ok || !r.body) throw new Error(r.status);
-        const total = +r.headers.get('content-length') || 0, reader = r.body.getReader(), parts = [];
-        let got = 0;
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          parts.push(value); got += value.length;
-          if (total) { const p = Math.min(100, Math.round(got / total * 100)); a.style.setProperty('--p', p + '%'); show('받는 중… <small>' + p + '%</small>'); }
-        }
-        const url = URL.createObjectURL(new Blob(parts, { type: r.headers.get('content-type') || 'application/octet-stream' }));
-        const t = document.createElement('a'); t.href = url; t.download = name;
-        document.body.appendChild(t); t.click(); t.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
-        a.classList.add('done'); show('받았어요 ✓');
-        setTimeout(reset, 2000);
-      } catch (err) {                                                     // network trouble: fall back to the browser's own download
-        reset(); location.href = a.href;
-      }
-      function reset() {
-        a.innerHTML = html; a.classList.remove('busy', 'done'); a.style.removeProperty('--p'); a.style.minWidth = '';
-        a.removeAttribute('aria-busy'); a.removeAttribute('aria-disabled');
-      }
-    });
-  });
-})();
-
 /* ---------- pictures: fetched ahead of the scroll ---------- */
 (function () {
   if (navigator.connection && navigator.connection.saveData) return;
@@ -1143,7 +1146,8 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     if (!m || seen.has(m[1])) return;
     seen.add(m[1]);
     const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.appendChild(l);
-    new Image().src = new URL('../assets/img/' + m[1] + '.webp', a.href).href;
+    const cover = [...document.images].find(i => (i.getAttribute('src') || '').split('?')[0].endsWith('img/' + m[1] + '.webp'));
+    if (cover) new Image().src = cover.src;
   }, { passive: true });
 })();
 

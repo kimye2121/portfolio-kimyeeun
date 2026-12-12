@@ -296,8 +296,6 @@ main{overflow-x:clip}
 .copied.show{opacity:1;transform:translate(-50%,0)}
 .pv-win{position:relative}.pv-win .copied{position:absolute;bottom:88px;white-space:nowrap}   /* inside a popup: above its page buttons */
 .btn.primary{background:var(--blue);color:var(--on-blue);border-color:var(--blue)}
-.btn.busy,.btn.primary.busy:hover{cursor:progress;color:var(--on-blue);justify-content:center;background:linear-gradient(90deg,var(--blue-600) var(--p,0%),var(--blue) 0)}   /* download in progress: the darker fill grows with --p */
-.btn.done{background:var(--blue-600);border-color:var(--blue-600)}
 @media (hover:hover){.btn.primary:hover{background:var(--blue-600);color:var(--on-blue)}}
 .doc.soon{color:var(--ink-4);cursor:default;pointer-events:none}
 /* one "coming soon" badge for every button */
@@ -441,7 +439,6 @@ main{overflow-x:clip}
 .doc-menu .menu a[data-file]::after{content:"›"}
 .doc-menu .menu a[target="_blank"]::after{content:"↗"}   /* outside links open in a new tab, not a download */
 @media (hover:hover){.doc-menu .menu a:hover{background:var(--blue-50);color:var(--blue)}}
-.doc-menu .menu a.busy{cursor:progress;color:var(--blue);background:linear-gradient(90deg,var(--blue-50) var(--p,0%),transparent 0)}
 /* phone: one "자료 다운로드" button in place of several download buttons (built by line.js) */
 .dl-all{display:none}
 .doc-menu .menu .soon{display:block;padding:var(--s-3) var(--s-4);font-weight:600;font-size:15px;color:var(--ink-4)}
