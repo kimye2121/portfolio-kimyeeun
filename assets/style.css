@@ -811,9 +811,15 @@ dialog.pv.slide.paper{width:min(640px,100vw - 2 * var(--s-5))}
 .pv [data-go]:disabled{opacity:.35;cursor:default}
 @media (hover:hover){.pv-nav button:not(:disabled):hover{background:var(--bg-2)}}
 /* spreadsheets: the same window, a table that scrolls both ways and the sheet tabs under it */
-.pv.sheet .pv-zoom,.pv.sheet .pv-full{display:none}
 .pv.sheet .pv-scroll{background:var(--surface)}
 .pv.sheet .pv-pages{width:max-content;min-width:100%;padding:var(--s-3)}
+.pv.sheet .pv-pages table{zoom:var(--z,1)}
+.pv.sheet.zoomed .pv-scroll{cursor:grab}
+.pv.sheet.zoomed .pv-scroll.dragging{cursor:grabbing}
+/* a table on the whole screen keeps its bar and sheet tabs in place (floating ones would cover cells) */
+dialog.pv.sheet.full{width:100vw;height:100vh;height:100dvh;border-radius:0}
+.pv.sheet.full .pv-bar{justify-content:center}
+html:has(dialog.pv.full){scrollbar-gutter:auto}   /* the whole screen: no strip kept free for the page's scrollbar */
 .pv.sheet .pv-tabs{display:flex;flex:none;gap:var(--s-1);overflow-x:auto;padding:var(--s-2) var(--s-3);border-top:1px solid var(--rule)}
 .pv-tabs button{flex:none;height:36px;padding:0 var(--s-4);border:1px solid var(--rule);border-radius:var(--pill);background:var(--surface);color:var(--ink-2);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .pv-tabs button[aria-selected="true"]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}

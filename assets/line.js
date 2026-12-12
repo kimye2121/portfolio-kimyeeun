@@ -915,6 +915,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     pv.style.setProperty('--z', z / 100);
     pv.classList.toggle('zoomed', z > 100);
     zp.show(z);
+    if (pv.classList.contains('sheet')) return;   // a table is read from its top left, which stays put
     s.scrollLeft = cx * s.scrollWidth - s.clientWidth / 2; s.scrollTop = cy * s.scrollHeight - s.clientHeight / 2;   // stay on the same spot
   };
   /* whole screen: the popup covers the window, and the browser goes full screen where it can (iPhones cannot) */
@@ -951,7 +952,9 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) setFull(false); });   // left with Esc or the browser's own way
     pv.addEventListener('cancel', e => { if (!q('.pv-levels').hidden) { e.preventDefault(); zp.open(false); } else if (pv.classList.contains('full')) { e.preventDefault(); setFull(false); } });   // Esc shrinks first, closes next time
     pv.addEventListener('close', () => setFull(false));
-    ['pointermove', 'pointerdown', 'keydown'].forEach(t => pv.addEventListener(t, wake, { passive: true }));
+    let seen = '';                                    // whole screen: only the mouse (or a finger) brings the controls back, never the keys
+    pv.addEventListener('pointermove', e => { const at = e.screenX + ',' + e.screenY; if (at !== seen) { seen = at; wake(); } }, { passive: true });
+    pv.addEventListener('pointerdown', wake, { passive: true });
     let grab = null;                                  // enlarged: drag the page around with the mouse
     const stage = q('.pv-scroll');
     stage.addEventListener('pointerdown', e => {
@@ -965,10 +968,11 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     q('.pv-range').addEventListener('input', e => go(+e.target.value));
     pv.addEventListener('click', e => { if (e.target === pv) pv.close(); });     // the dimmed screen around the window
     pv.addEventListener('keydown', e => {
-      if (pv.classList.contains('sheet') || e.ctrlKey || e.metaKey || e.altKey) return;   // a table scrolls with the keys as usual
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === ' ' && e.target.matches('button,a')) return;                 // space presses the focused button
       if (zp.key(e)) return;
       if (e.key === 'Escape' && pv.classList.contains('full')) { e.preventDefault(); setFull(false); return; }
+      if (pv.classList.contains('sheet')) return;              // a table scrolls with the keys as usual
       const to = { ArrowLeft: at - 1, PageUp: at - 1, ArrowRight: at + 1, PageDown: at + 1, ' ': at + 1, Home: 1, End: doc.n }[e.key];
       if (to !== undefined) { e.preventDefault(); q('.pv-scroll').focus({ preventScroll: true }); go(to); }   // focus rests on the slide, which shows no ring
     });
@@ -996,7 +1000,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     if (m[3] === 'xlsx') {
       pv.classList.remove('slide', 'paper', 'zoomed'); pv.classList.add('sheet');
       q('h2').textContent = title; q('.pv-pages').replaceChildren();
-      pv.showModal(); openSheets(m[1]); q('.pv-scroll').focus();
+      pv.showModal(); openSheets(m[1]); setZoom(100); q('.pv-scroll').focus();
       return;
     }
     doc = DOCS[key];
