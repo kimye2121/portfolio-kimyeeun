@@ -382,7 +382,6 @@ main{overflow-x:clip}
 .ph-img::before{content:"이미지 준비 중 · ";font-weight:700;color:var(--blue-300);margin-right:4px}
 .ph-img{flex-wrap:wrap;align-content:center}
 .ph-img[data-size]::after{content:"권장 " attr(data-size) "px (화면의 약 2배, 비율 고정)";flex-basis:100%;margin-top:var(--s-2);font-size:13px;font-weight:600;color:var(--blue)} /* the size to crop a picture to */
-.arc .arc-thumb[data-size]::after{content:attr(data-size) "px";margin-top:0;font-size:12px}
 .figs.one .ph-img{aspect-ratio:21/9}
 .fig video{width:100%;height:auto;display:block;border-radius:var(--radius-md);box-shadow:var(--shadow-2);background:var(--bg-2)}   /* a screen recording, shown whole */
 /* "⋮" more menu on top of a recording: picks the video quality */
@@ -611,7 +610,6 @@ main{overflow-x:clip}
   .arc .period{line-height:16px}
   .arc h3,.arc p{line-height:24px}
   .arc .tags{margin-top:var(--s-2)}
-  .arc .arc-thumb[data-size]::after{content:none}
   /* contact: one button per row, full width */
   .contact-links{flex-direction:column;align-items:stretch;margin-top:var(--s-6)}
   .contact-links .btn{justify-content:center}
