@@ -112,7 +112,7 @@ main{overflow-x:clip}
 .sec-head .node{left:calc(var(--node-x) - var(--gutter));top:15px}
 .sec-head{z-index:3}
 .kicker{display:inline-block;color:var(--blue);font-weight:700;font-size:17px;letter-spacing:0;margin-bottom:24px}
-.kicker .step{color:var(--ink-3);font-weight:600;margin-right:8px}
+.kicker .step{cursor:auto;color:var(--ink-3);font-weight:600;margin-right:8px}
 .h1{font-size:clamp(30px,3.6vw,52px);line-height:1.28;font-weight:800;letter-spacing:-.035em}
 .lead{color:var(--ink-3);font-size:18px;margin-top:var(--s-5);max-width:640px}
 
@@ -235,8 +235,7 @@ main{overflow-x:clip}
 @media (hover:hover){.card:hover .thumb img{transform:scale(1.04)}}
 .card .body{padding:var(--s-5) var(--s-5) var(--s-6);display:flex;flex-direction:column;flex:1}
 .meta-row{display:flex;justify-content:space-between;align-items:center;gap:var(--s-3);margin-bottom:var(--s-4)}
-.pill{display:inline-block;background:var(--blue);color:var(--on-blue);font-size:13px;font-weight:500;padding:var(--s-1) var(--s-3);border-radius:var(--pill);white-space:nowrap}
-.pill.ghost{background:var(--blue-100);color:var(--blue-600)}
+.pill{display:inline-block;background:var(--blue-100);color:var(--blue-600);font-size:13px;font-weight:500;padding:var(--s-1) var(--s-3);border-radius:var(--pill);white-space:nowrap}
 .period{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
 .card h3{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
 .card h3 small{font-size:18px;font-weight:700;color:var(--ink-2)}
@@ -336,7 +335,7 @@ main{overflow-x:clip}
 .cs-meta dd.list{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-5)}
 .cs-meta dd.list span+span{margin-top:0}
 .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-5);margin-top:var(--s-7)}
-.summary div{background:var(--surface);border-radius:var(--radius-md);padding:var(--s-5);box-shadow:var(--shadow-2)}
+.summary div{background:var(--bg-2);border-radius:var(--radius-md);padding:var(--s-5)}
 .summary b{color:var(--blue);font-weight:600;font-size:14px;display:block;margin-bottom:var(--s-2)}
 .summary span{font-size:17px;font-weight:600;letter-spacing:-.02em}
 
@@ -449,7 +448,7 @@ main{overflow-x:clip}
 .doc-menu .menu .soon{display:block;padding:var(--s-3) var(--s-4);font-weight:600;font-size:15px;color:var(--ink-4)}
 .doc-menu .menu .soon small{display:block;font-weight:500;font-size:13px}
 .stat-row{display:flex;flex-wrap:wrap;gap:var(--s-4);margin-top:var(--s-7)}
-.stat{background:var(--surface);border-radius:var(--radius-md);padding:var(--s-5);min-width:200px;box-shadow:var(--shadow-2)}
+.stat{background:var(--bg-2);border-radius:var(--radius-md);padding:var(--s-5);min-width:200px}
 .stat b{display:block;font-size:44px;font-weight:800;letter-spacing:-.04em;color:var(--blue);line-height:1.1}
 .stat span{display:block;margin-top:var(--s-2);color:var(--ink-3);font-size:15px;line-height:1.45}
 /* placeholder for text that is still to come: says what will go here, shows skeleton lines, invents nothing */
