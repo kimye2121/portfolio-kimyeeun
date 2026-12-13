@@ -356,6 +356,7 @@ main{overflow-x:clip}
 .prose li{margin:var(--s-2) 0}
 .figs{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s-5);margin-top:var(--s-7)}
 .figs.one{grid-template-columns:1fr}
+.figs.ba{grid-template-columns:repeat(2,minmax(0,1fr))}   /* before and after stay side by side, on phones too */
 /* one change per card: what changed on the left, old screen → new screen on the right */
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px) var(--s-7) minmax(0,280px);align-items:center;column-gap:var(--s-3);margin-top:var(--s-5);padding:var(--s-7);background:var(--bg-2);border-radius:var(--radius);word-break:keep-all}
 .cmp-text{padding-right:var(--s-5)}
