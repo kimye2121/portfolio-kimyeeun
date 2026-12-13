@@ -1,8 +1,8 @@
 /* ============ Tokens ============ */
 :root{
   /* ---- color: one blue scale + inks + surfaces. Never write a hex below this block. ---- */
-  --blue:#376BFF;         /* brand · links · current state · primary button */
-  --blue-600:#2A57E0;     /* primary button hover */
+  --blue:#3064F0;         /* brand · links · current state · primary button */
+  --blue-600:#244FD1;     /* primary button hover */
   --blue-500:#5C87FF;     /* process diagram, step 2 */
   --blue-400:#7598FF;     /* process diagram, step 1 */
   --blue-300:#8FAEFF;
@@ -13,18 +13,18 @@
   --line-base:#D9E2FB;
   --ink:#0B0D12;
   --ink-2:#3B404B;
-  --ink-3:#6B7180;
+  --ink-3:#696F7E;
   --ink-4:#9AA0AC;
   --rule:#E6E8EE;
   --line-dash:#C9D5F7;    /* dashed "coming soon" boxes */
   --surface:#FFFFFF;      /* cards, panels, buttons */
   --on-blue:#FFFFFF;      /* text on a blue fill */
-  --ring:rgba(55,107,255,.12);
-  --wash:rgba(55,107,255,.05);       /* faint blue hatch on image placeholders */
+  --ring:rgba(48,100,240,.12);
+  --wash:rgba(48,100,240,.05);       /* faint blue hatch on image placeholders */
   --bg-clear:rgba(252,252,253,0);    /* top bar at rest */
   --bg-glass:var(--bg);  /* top bar once scrolled: solid, nothing shows through it */
   --shadow-1:0 1px 2px rgba(16,24,40,.04),0 8px 28px rgba(16,24,40,.05);    /* cards, project panel */
-  --shadow-hover:0 2px 4px rgba(16,24,40,.05),0 22px 48px rgba(55,107,255,.14);
+  --shadow-hover:0 2px 4px rgba(16,24,40,.05),0 22px 48px rgba(48,100,240,.14);
   --shadow-2:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.04);    /* small boxes: summary, stat */
   --shadow-cover:0 20px 60px rgba(16,24,40,.08);
   /* ---- radius ---- */
@@ -128,6 +128,10 @@ main{overflow-x:clip}
 .brand{font-weight:800;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:var(--s-2)}
 .nav{display:flex;gap:var(--s-5);font-size:15px;color:var(--ink-3);font-weight:500}
 .nav a.active{color:var(--blue)}
+@media (pointer:coarse),(max-width:760px){   /* small text links: a finger-sized area, same look */
+  .brand,.nav a,.back{position:relative}
+  .brand::after,.nav a::after,.back::after{content:"";position:absolute;inset:calc(var(--s-3)*-1) calc(var(--s-2)*-1)}
+}
 @media (hover:hover){.nav a:hover{color:var(--blue)}}   /* touch screens: no hover effects (a tap would leave them stuck) */
 
 /* ============ Hero ============ */
@@ -232,7 +236,7 @@ main{overflow-x:clip}
 .card .body{padding:var(--s-5) var(--s-5) var(--s-6);display:flex;flex-direction:column;flex:1}
 .meta-row{display:flex;justify-content:space-between;align-items:center;gap:var(--s-3);margin-bottom:var(--s-4)}
 .pill{display:inline-block;background:var(--blue);color:var(--on-blue);font-size:13px;font-weight:500;padding:var(--s-1) var(--s-3);border-radius:var(--pill);white-space:nowrap}
-.pill.ghost{background:var(--blue-100);color:var(--blue)}
+.pill.ghost{background:var(--blue-100);color:var(--blue-600)}
 .period{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
 .card h3{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.3}
 .card h3 small{font-size:18px;font-weight:700;color:var(--ink-2)}
@@ -262,6 +266,7 @@ main{overflow-x:clip}
 .archive{display:grid;grid-template-columns:repeat(2,1fr);gap:0 var(--s-7)}
 .arc{display:grid;grid-template-columns:120px 1fr auto;gap:var(--s-2) var(--s-5);padding:var(--s-5) var(--s-1);border-top:1px solid var(--rule);transition:background .3s}
 @media (hover:hover){.arc:hover{background:var(--blue-50)}}
+@media (min-width:761px) and (max-width:899px){.archive{grid-template-columns:1fr}}   /* two columns do not fit a tablet held upright */
 .arc h3{font-size:18px;font-weight:700;letter-spacing:-.02em}
 .arc .arc-thumb{grid-row:1/span 4;align-self:start;aspect-ratio:1/1;padding:var(--s-2);font-size:12px;border-radius:var(--radius-sm);overflow:hidden}
 .arc .arc-thumb::before{content:none}
@@ -270,7 +275,7 @@ main{overflow-x:clip}
 .arc p{grid-column:2/-1;color:var(--ink-3);font-size:15px}
 .arc .period{align-self:center}
 .arc .tags{grid-column:2/-1;display:flex;gap:var(--s-2);flex-wrap:wrap;margin-top:4px}
-.arc .tags span{display:inline-block;font-size:var(--tag-fs);font-weight:600;color:var(--blue);background:var(--blue-100);padding:var(--tag-y) var(--tag-x);border-radius:var(--pill)}
+.arc .tags span{display:inline-block;font-size:var(--tag-fs);font-weight:600;color:var(--blue-600);background:var(--blue-100);padding:var(--tag-y) var(--tag-x);border-radius:var(--pill)}
 
 /* ============ Contact / end ============ */
 .end{padding:var(--sec-y-lg) 0 clamp(72px,11vh,120px);text-align:center;position:relative}
@@ -716,8 +721,13 @@ main{overflow-x:clip}
   .proj .card.active .detail{grid-template-rows:1fr;opacity:1}
 }
 
+/* narrow overview cards: the date goes under the label, the same in all three */
+@media (min-width:900px) and (max-width:1180px){
+  #projects .cards.overview .card .meta-row{flex-direction:column;align-items:flex-start;gap:var(--s-1)}
+}
 /* very short windows: tighten the overview text so the two-line headline still fits */
 @media (min-width:900px) and (min-height:560px) and (max-height:640px){
+  #projects .cards.overview .card .thumb{min-height:48px}   /* give the words room first */
   #projects .cards.overview .card .body{padding:var(--s-3) var(--s-4)}
   #projects .cards.overview .card .meta-row{margin-bottom:var(--s-2)}
   #projects .cards.overview .card h3{font-size:18px}
@@ -768,7 +778,7 @@ dialog.zoom[open]{position:fixed;inset:0;margin:auto;width:fit-content;height:fi
 dialog.zoom .zoom-x{position:fixed;top:var(--s-4);right:var(--s-4);width:40px;height:40px;border-radius:var(--pill);border:1px solid var(--rule);background:var(--surface);color:var(--ink);font-size:22px;font-weight:600;line-height:1;cursor:pointer}
 @media (hover:hover){dialog.zoom .zoom-x:hover{background:var(--bg-2)}}
 dialog.zoom .zoom-box{max-width:94vw;max-height:calc(100vh - 144px);overflow:hidden;border-radius:var(--radius-sm)}
-dialog.zoom img{display:block;max-width:94vw;max-height:calc(100vh - 144px);width:auto;height:auto;user-select:none}
+dialog.zoom img{display:block;max-width:94vw;max-height:calc(100vh - 144px);width:min(94vw,var(--nw,100vw),(100vh - 144px) * var(--ar,1.7778));height:auto;user-select:none}
 dialog.zoom.zoomed .zoom-box{overflow:auto;overscroll-behavior:contain;scrollbar-width:none}
 dialog.zoom.zoomed .zoom-box::-webkit-scrollbar{display:none}
 dialog.zoom.zoomed img{max-width:none;max-height:none;cursor:grab}
@@ -804,7 +814,9 @@ dialog.zoom::backdrop,dialog.pv::backdrop{background:color-mix(in srgb,var(--ink
 .pv-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 .pv-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background:var(--bg-2)}
 .pv-page{position:relative;flex:none;background:var(--surface)}
-.pv-page img{display:block;width:100%;height:100%;object-fit:contain}
+.pv-page img{display:block;width:100%;height:100%;object-fit:contain;position:relative}
+.pv-page::before{content:'불러오는 중이에요';position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-3);font-size:14px}   /* under the picture: seen only until it arrives */
+.pv-page:has(.pv-missing)::before{content:none}
 .pv-page a{position:absolute}
 .pv-nav,.pv-tabs{display:none}
 /* one page at a time: the page is as large as fits the stage (100%), times the chosen zoom */
@@ -895,3 +907,9 @@ dialog.pv.slide.full,dialog.pv.slide.paper.full{width:100vw;min-width:0;height:1
   .cs-sec .prose{margin-top:var(--s-5)}
   .statement{font-size:clamp(26px,min(2.8vw,4.6vh),40px)}
 }
+
+/* 404: wrong address */
+.lost{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:var(--s-5)}
+.lost h1{font-size:32px;line-height:1.35;letter-spacing:-.02em}
+.lost p{color:var(--ink-3)}
+.lost div{display:flex;flex-wrap:wrap;gap:var(--s-3)}

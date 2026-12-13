@@ -7,7 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" />
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
-<!-- 대화창·말풍선 글꼴 (세미볼드 600 등 굵기별로 있음. 없으면 맑은 고딕으로 대체돼 600도 굵게 보인다) -->
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
 <link rel="stylesheet" href="teum-cursor.css">
 <style>
@@ -2557,7 +2556,7 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
 </style>
 </head>
 <body>
-<div class="brand-art" aria-hidden="true"><!-- 코드 입력 화면 배경 (Figma 1920x1080): 오른쪽 위 분홍 꽃 + 왼쪽 아래 연한 초록 클로버. 화면 비율이 달라도 빈틈 없이 채운다(slice) -->
+<div class="brand-art" aria-hidden="true">
 <svg class="brand-bg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <g clip-path="url(#brandBgClip)">
 <rect width="1920" height="1080" fill="white"/>
@@ -2568,7 +2567,7 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
 </svg></div>
 
 <div class="stage" id="stageWrap">
-  <div class="code-panel hide" id="codePanel"><!-- 코드는 유형 테스트에서 주소(?code=)로 넘어와 url-code.js가 대신 넣는다 - 입력 화면은 안 보인다 -->
+  <div class="code-panel hide" id="codePanel">
     <div class="brand-wordmark"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 28C45-32-32 45 28 100C-32 155 45 232 100 172C155 232 232 155 172 100C232 45 155-32 100 28Z"/><circle cx="100" cy="100" r="29" fill="#F7F8FA"/></svg><span>틈새살이</span></div>
     <div class="title">틈새살이 코드를<br/>입력해주세요</div>
     <p class="subtitle">핸드폰 유형 테스트 화면에 뜬 4자리 코드를 입력하면<br/>나와 잘 맞는 메이트를 만날 수 있어요</p>
@@ -2616,10 +2615,7 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
     <button class="btn-primary clay-point" id="nameGenderNextBtn" disabled>다음 →</button>
   </div>
 
-  <!-- ===== 2.5단계: 메이트 프로필 카드 화면 ===== -->
-  <!-- 매칭 연출이 끝나면 메이트 프로필을 보여주고, 다음 버튼으로 매칭 소개에 진입한다 -->
   <div id="mateProfilePanel">
-    <!-- 오른쪽에 떠있는 메이트 전신 캐릭터 이미지 -->
     <div class="mp-character-wrap" id="mpCharWrap">
       <div class="mp-char-circle"></div>
       <img class="mp-char-img" id="mpCharImg" alt="" draggable="false" />
@@ -2628,9 +2624,7 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
     <h2 class="mp-heading">내 메이트를 소개할게요</h2>
     <p class="mp-caption">함께 살게 될 메이트는 어떤 사람일까요?</p>
 
-    <!-- 프로필 카드 -->
     <div class="mp-card clay">
-      <!-- 이름과 성향 -->
       <div class="mp-card-header">
         <div class="mp-name" id="mpName" aria-live="polite">강은지</div>
         <div class="mp-name-sub">
@@ -2655,7 +2649,6 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
       </div>
     </div>
 
-    <!-- 다음 버튼 -->
     <div class="mp-actions">
       <button class="mp-other-btn" id="mpOtherBtn" type="button"><span class="mp-other-icon" aria-hidden="true">↻</span>다른 메이트 보기</button>
       <button class="btn-primary clay-point" id="mpNextBtn" type="button">다음 →</button>
@@ -2730,20 +2723,15 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
     </div>
   </div>
 
-  <!-- 미션2(마지막 미션)까지 끝난 뒤 보여주는 게임 종료 연출: 에필로그 -> 앱 이용 유도 -> 피드백 설문 -->
   <div class="ending-overlay" id="gameEndingOverlay">
     <div class="ending-card clay">
-      <!-- 감사 화면 배경: 시작(코드 입력) 화면의 분홍 꽃·초록 클로버를 옅게 (.ending-card.thanks일 때만) -->
       <svg class="ending-deco flower" viewBox="1360 -235 765 765" aria-hidden="true"><use href="#brandFlower"/></svg>
       <svg class="ending-deco clover" viewBox="-300 630 760 760" aria-hidden="true"><use href="#brandClover"/></svg>
 
-      <!-- 웹판: 평가 설문 없이 마무리 화면(다른 메이트 버튼 / 넷이 함께 인사)만 -->
       <div class="ending-step active" data-ending-step="1">
         <div id="endingThanks" style="display:none;">
-          <!-- 웹판: 설문이 없어 '소중한 의견 감사합니다' 문구는 뺐다 -->
           <p class="ending-title">같은 아바타로 다른 메이트들도 만나보세요!</p>
         </div>
-        <!-- 세 유형을 모두 끝냈을 때: 나와 메이트 셋이 나란히 서서 인사 (gpt-kitchen-game.js showEndingThanks가 채운다) -->
         <div id="endingAllClear" style="display:none;">
           <div class="allclear-cast" id="endingAllClearCast"></div>
           <p class="ending-title">모든 유형을 플레이해 주셔서 감사해요!</p>
@@ -2774,10 +2762,8 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
   <div class="cohabit-body">
     <div class="cohabit-left">
 <div class="day-end" id="dayEndOverlay"><b>함께 맞춰 간 첫날</b><span>오늘의 미션을 모두 마쳤어요</span></div>
-      <!-- 오늘의 미션 카드 (Figma) - 게임 화면 왼쪽 위. 항목·완료 표시는 부엌 스크립트 renderMissionCard가 채운다 -->
       <div class="mission-card" id="missionCard">
         <div class="mc-title">오늘의 미션</div>
-        <!-- v.8 금전형과 같은 모션: 처음엔 제목만 보이는 접힌 카드로 나타났다가 아래로 부드럽게 펼쳐진다 (.show → .open) -->
         <div class="mc-body"><div>
         <ul class="mc-list" id="missionCardList"></ul>
         <div class="mc-rate"><span>완료율</span><span id="missionCardRate">0%</span></div>
@@ -2806,13 +2792,8 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
       <img class="kitchen-fridge-icon-img" src="object/alert_pin.svg" alt="냉장고 확인 알림" draggable="false" />
     </div>
 
-    <!-- 두 번째 미션: 반찬 구독(미션1)이 끝나면 화면 오른쪽 하단에 나타나는 다용도실 이동 버튼 -->
 
-    <!-- 서은민(A) 미션1(가사·매너 규칙)이 끝나면 화면 오른쪽 하단에 나타나는 거실 이동 버튼 -->
 
-    <!-- 서은민(A) 메이트 - 부엌/거실을 자유롭게 오가며 걷는다(kitchen-game.js 4-1-B). 강은지(S)의
-         #kitchenMate(제자리 NPC)와는 별개 요소. 플레이어보다 DOM상 앞에 둬서 같은 z-index일 때는
-         관람객 아바타가 위에 보이게 한다. -->
     <div class="kitchenSeoMate" id="kitchenSeoMate">
       <div class="kitchenPlayer-anchor">
         <img class="kitchenPlayer-sprite" id="kitchenSeoMateSprite" src="object/mate2/mate_women_2_front.webp" alt="메이트 캐릭터" draggable="false" />
@@ -2823,81 +2804,55 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
       <div class="kitchenPlayer-anchor">
         <img class="kitchenPlayer-sprite" id="kitchenPlayerSprite" src="object/character1/cha_front.webp" alt="플레이어 캐릭터" draggable="false" />
       </div>
-      <!-- 충돌 판정 기준점(발끝 중심점) 시각화 - 디버그 모드에서만 표시 -->
     </div>
 
-    <!-- 메이트(금전형 강은지/강지혁) - 조작 없이 부엌 바닥을 혼자 돌아다닌다. 크기·걷기 흔들림은 플레이어와 같은 클래스 -->
     <div class="kitchenPlayer kitchenMate" id="kitchenMate" style="display:none">
       <div class="kitchenPlayer-anchor">
         <img class="kitchenPlayer-sprite" id="kitchenMateSprite" alt="메이트" draggable="false" />
       </div>
     </div>
 
-    <!-- 캐릭터 머리 위 말풍선 (예: 게임 시작 10초 후 배고픔 대사) - 원래는 .kitchenPlayer
-         안에 중첩돼 있었지만, .kitchenPlayer는 테이블과의 앞/뒤 깊이 정렬 때문에
-         z-index가 9<->11로 계속 바뀌어서 말풍선까지 테이블에 가려지는 문제가 있었다.
-         말풍선은 항상 맨 위에 보여야 하므로 형제 요소로 분리했다 (JS의 setPlayerStyle이
-         캐릭터와 같은 좌표로 위치를 맞춰준다). -->
     <div class="kitchen-player-bubble" id="kitchenPlayerBubble"></div>
-    <!-- 메이트 머리 위 말풍선 (게임 시작 때 메이트가 냉장고로 이끄는 말) - 위치는 메이트 자리(MATE_POS)로 JS가 맞춘다 -->
     <div class="kitchen-player-bubble" id="kitchenMateBubble"></div>
 
     <img class="kitchen-layer-table" id="kitchenTableImg" src="object/table.webp" alt="식탁" draggable="false" />
 
-    <!-- 서은민(A) 전용 오브젝트: 밥먹는 식탁 (서은민 부엌 화면일 때만 CSS로 보임) -->
-    <!-- 서은민(A) 부엌의 설거지 더미·쓰레기 (미션 전 지저분한 모습) - 누르면 싱크대·쓰레기통 핀과 같다, 🍽/🗑 튜너로 위치·크기 조절 -->
     <img class="kitchen-layer-eunmin-mess" id="kitchenDishWashImg" src="object/dish wash.webp" alt="설거지 더미" draggable="false" />
     <img class="kitchen-layer-eunmin-mess" id="kitchenTrashImg" src="object/trash.webp" alt="쓰레기" draggable="false" />
     <img class="kitchen-layer-dining-table" id="kitchenDiningTableImg" src="object/table.webp" alt="밥먹는 식탁" draggable="false" />
 
-    <!-- 다용도실 전용 오브젝트: 빨래더미 (다용도실 화면일 때만 CSS로 보임) -->
     <img class="kitchen-layer-laundry" id="kitchenLaundryImg" src="object/laundry/laundry_not.webp" alt="빨래더미" draggable="false" />
 
-    <!-- 세탁물 미션(생활빨래 단체권 신청)이 끝나면 지저분한 빨래더미 대신 이 두 이미지(빨래
-         바구니 + 개킨 옷더미)로 바뀐다. kitchenScene에 kitchen-laundry-resolved 클래스가
-         붙으면(kitchen:laundry-resolved) CSS가 서로 크로스페이드로 교체한다. -->
     <img class="kitchen-layer-laundry-basket" id="kitchenLaundryBasketImg" src="object/laundry/laundry_finish.webp" alt="빈 빨래 바구니" draggable="false" />
     <img class="kitchen-layer-laundry-clothes" id="kitchenLaundryClothesImg" src="object/laundry/laundry.webp" alt="개킨 빨래" draggable="false" />
 
-    <!-- 세 번째 미션: 다용도실 세탁물 이상표시 (다용도실 화면일 때만 CSS로 보임) -->
     <div class="kitchen-laundry-icon" id="kitchenLaundryIcon">
       <img class="kitchen-laundry-icon-img" src="object/alert_pin.svg" alt="세탁물 확인 알림" draggable="false" />
     </div>
 
-    <!-- 서은민(A) 미션1: 싱크대/쓰레기통 상태이상 (서은민 부엌 화면일 때만 CSS로 보임).
-         둘 중 아무거나 눌러도 미션1(가사·매너 규칙)이 시작된다. -->
     <div class="kitchen-sink-icon" id="kitchenSinkIcon">
       <img class="kitchen-sink-icon-img" src="object/alert_pin.svg" alt="싱크대 확인 알림" draggable="false" />
     </div>
     <div class="kitchen-bins-icon" id="kitchenBinsIcon">
       <img class="kitchen-bins-icon-img" src="object/alert_pin.svg" alt="쓰레기통 확인 알림" draggable="false" />
     </div>
-    <!-- 서은민 메이트 머리 위 말풍선 버튼 - 메이트를 따라다니며 항상 떠 있고, 누르면 서은민/서민호와
-         대화한다(첫 클릭은 인사 선택지 대화, 이후엔 인사). -->
     <div class="kitchen-bubble-icon" id="kitchenBubbleIcon" title="말을 걸어보세요">
       <img class="kitchen-bubble-icon-img" src="object/speech_bubble.webp" alt="말풍선 상태 버튼" draggable="false" />
     </div>
 
-    <!-- 서은민(A) 미션2: 거실 식탁 위 정산 종이 상태이상 (거실 화면일 때만 CSS로 보임).
-         누르면 캐릭터가 식탁 앞으로 걸어가서 틈새살림(정산) 화면으로 넘어간다. -->
-    <!-- 감정형(H) 거실: TV 뉴스 화면 + 미션 핀, 켜진 전등 불빛 (CSS로 감정형 거실에서만 보임) -->
     <img class="kitchen-h-tv kitchen-h-tv-glow" src="object/tv_news.webp" alt="" aria-hidden="true" draggable="false" />
     <img class="kitchen-h-tv" id="kitchenTvImg" src="object/tv_news.webp" alt="TV 뉴스" draggable="false" />
     <div class="kitchen-h-lamp-glow"></div>
     <div class="kitchen-tv-icon" id="kitchenTvIcon"><img src="object/alert_pin.svg" alt="TV 확인 알림" draggable="false" /></div>
     <div class="kitchen-tv-icon kitchen-fb-icon" id="kitchenFbIcon"><img src="object/alert_pin.svg" alt="피드백 주고받기 알림" draggable="false" /></div>
-    <!-- 규칙형(A) 거실: 책상 위 정산 고지서 그림 (CSS로 규칙형 거실에서만 보임, 정산 핀과 같이 숨는다 - JS) -->
     <img class="kitchen-a-notice" id="kitchenANotice" src="object/Payment notice.webp" alt="정산 고지서" draggable="false" />
     <div class="kitchen-paper-icon" id="kitchenPaperIcon">
       <img class="kitchen-paper-icon-img" src="object/alert_pin.svg" alt="정산 종이 확인 알림" draggable="false" />
     </div>
 
 
-    <!-- 냉장고 확인 시 뜨는 대화창 (쯔꾸르 게임 스타일 다이얼로그) - 아이소메트릭 방 안에서만 표시 -->
     <div class="kitchen-dialogue" id="kitchenDialogue">
       <img class="kitchen-dialogue-portrait" id="kitchenDialoguePortrait" src="object/character1/cha1_sad.webp" alt="플레이어 캐릭터" draggable="false" />
-      <!-- 강은지(메이트)가 직접 말하는 대화일 때 쓰는 이모지 초상화 - 사진 에셋이 없어서
-           대신 쓴다 (showKitchenDialogue에 opts.emoji를 넘기면 이쪽이 보인다). -->
       <div class="kitchen-dialogue-emoji-portrait" id="kitchenDialogueEmojiPortrait"></div>
       <div class="kitchen-dialogue-box" id="kitchenDialogueBox">
         <div class="kitchen-dialogue-name-row">
@@ -2905,19 +2860,13 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
           <img class="kitchen-dialogue-logo" src="object/logo.webp" alt="틈 로고" draggable="false" />
         </div>
         <div class="kitchen-dialogue-text" id="kitchenDialogueText"></div>
-        <!-- 강은지 엔딩의 갈림길 대화에서만 쓰는 선택지 버튼 영역 - 떠 있는 동안은 화면
-             클릭/엔터로 건너뛸 수 없고, 버튼을 눌러야만 다음으로 진행된다. -->
         <div class="kitchen-dialogue-choices" id="kitchenDialogueChoices"></div>
         <div class="kitchen-dialogue-next" id="kitchenDialogueNextArrow">▼</div>
       </div>
     </div>
 
-    <!-- 방 전환(부엌 <-> 다용도실) 페이드 오버레이 -->
     <div class="kitchen-room-fade" id="kitchenRoomFade"></div>
 
-    <!-- 미션1(반찬 공동구독) 완료 시 아이소메트릭 화면 위에 뜨는 폭죽 효과.
-         팝업 카드 대신 아래의 캐릭터 대화창(kitchenDialogue)이 함께 뜬다
-         (kitchen:show-celebrate 이벤트로 켜짐). -->
     <div class="kitchen-celebrate" id="kitchenCelebrate">
       <div class="kitchen-confetti" aria-hidden="true">
         <span></span><span></span><span></span><span></span><span></span><span></span>
@@ -2939,12 +2888,10 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
             </linearGradient>
           </defs>
 
-          <!-- room shell -->
           <polygon points="60,190 560,50 560,560 60,680" fill="#eef5fb" stroke="#33413a" stroke-width="6" stroke-linejoin="round"/>
           <polygon points="560,50 940,155 940,545 560,560" fill="#e2edf7" stroke="#33413a" stroke-width="6" stroke-linejoin="round"/>
           <polygon points="60,680 560,560 940,545 430,860" fill="#f4f8fb" stroke="#33413a" stroke-width="6" stroke-linejoin="round"/>
 
-          <!-- ambient stars -->
           <g fill="#ffffff" stroke="#33413a" stroke-width="1.5">
             <circle cx="160" cy="120" r="4"/>
             <circle cx="340" cy="90" r="4"/>
@@ -2956,7 +2903,6 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
             <circle cx="120" cy="450" r="4"/>
           </g>
 
-          <!-- AC unit -->
           <rect x="95" y="98" width="230" height="68" rx="10" fill="#ffffff" stroke="#33413a" stroke-width="5"/>
           <g stroke="#9fb2bd" stroke-width="4" stroke-linecap="round">
             <line x1="118" y1="120" x2="298" y2="120"/>
@@ -2965,7 +2911,6 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
             <line x1="118" y1="156" x2="298" y2="156"/>
           </g>
 
-          <!-- curtain rod + curtains + window -->
           <line x1="175" y1="230" x2="450" y2="203" stroke="#33413a" stroke-width="6" stroke-linecap="round"/>
           <circle cx="175" cy="230" r="9" fill="#33413a"/>
           <circle cx="450" cy="203" r="9" fill="#33413a"/>
@@ -2987,7 +2932,6 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
           <line x1="305" y1="235" x2="305" y2="420" stroke="#33413a" stroke-width="5"/>
           <line x1="200" y1="327" x2="410" y2="327" stroke="#33413a" stroke-width="5"/>
 
-          <!-- frame cluster -->
           <g fill="#ffffff" stroke="#33413a" stroke-width="4">
             <rect x="95" y="335" width="88" height="72" rx="6"/>
             <rect x="197" y="350" width="66" height="60" rx="6"/>
@@ -3018,7 +2962,6 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
             <circle cx="143" cy="480" r="2.5" fill="#33413a"/>
           </g>
 
-          <!-- standing wall fan -->
           <rect x="478" y="222" width="24" height="34" rx="4" fill="#c7d0d4" stroke="#33413a" stroke-width="4"/>
           <circle cx="490" cy="148" r="72" fill="#ffffff" stroke="#33413a" stroke-width="5"/>
           <circle cx="490" cy="148" r="50" fill="none" stroke="#9fb2bd" stroke-width="3"/>
@@ -3026,7 +2969,6 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
           <line x1="440" y1="148" x2="540" y2="148" stroke="#9fb2bd" stroke-width="3"/>
           <circle cx="490" cy="148" r="11" fill="#33413a"/>
 
-          <!-- right wall decor -->
           <g transform="rotate(-4 655 270)">
             <rect x="580" y="185" width="150" height="170" rx="8" fill="url(#holoGrad)" stroke="#33413a" stroke-width="5"/>
           </g>
@@ -3082,12 +3024,10 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
             <line x1="856" y1="480" x2="912" y2="480"/>
           </g>
 
-          <!-- bed -->
           <rect x="560" y="528" width="290" height="92" rx="16" fill="#6b4a35" stroke="#33413a" stroke-width="6"/>
           <rect x="560" y="608" width="290" height="172" rx="22" fill="#dfe4e7" stroke="#33413a" stroke-width="6"/>
           <rect x="588" y="578" width="120" height="82" rx="18" fill="#eef0f1" stroke="#33413a" stroke-width="5"/>
 
-          <!-- nightstand + lamp + teddy -->
           <rect x="850" y="655" width="112" height="122" rx="8" fill="#ffffff" stroke="#33413a" stroke-width="5"/>
           <line x1="862" y1="696" x2="950" y2="696" stroke="#33413a" stroke-width="3"/>
           <line x1="862" y1="737" x2="950" y2="737" stroke="#33413a" stroke-width="3"/>
@@ -3109,29 +3049,24 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
           <circle cx="828" cy="592" r="4" fill="#33413a" stroke="none"/>
           <circle cx="850" cy="592" r="4" fill="#33413a" stroke="none"/>
 
-          <!-- laundry basket -->
           <path d="M848,742 L940,742 L928,832 Q894,850 862,832 Z" fill="#faf3df" stroke="#33413a" stroke-width="5" stroke-linejoin="round"/>
           <path d="M852,742 Q894,700 936,742" fill="none" stroke="#33413a" stroke-width="4"/>
           <path d="M860,748 Q862,790 848,820" fill="#8fb8e0" stroke="#33413a" stroke-width="4" stroke-linejoin="round"/>
 
-          <!-- moon cushion + mat -->
           <g transform="rotate(-6 235 785)">
             <rect x="90" y="740" width="290" height="130" rx="30" fill="#cfc6ea" stroke="#33413a" stroke-width="5"/>
           </g>
           <path d="M300,650 A150,150 0 1 0 300,890 A115,115 0 1 1 300,650 Z" fill="#faf3df" stroke="#33413a" stroke-width="5" stroke-linejoin="round"/>
 
-          <!-- chair -->
           <rect x="325" y="655" width="72" height="128" rx="16" fill="#3a4a52" stroke="#33413a" stroke-width="5"/>
           <rect x="315" y="778" width="96" height="36" rx="10" fill="#425560" stroke="#33413a" stroke-width="5"/>
           <line x1="325" y1="812" x2="315" y2="880" stroke="#33413a" stroke-width="5" stroke-linecap="round"/>
           <line x1="400" y1="812" x2="410" y2="880" stroke="#33413a" stroke-width="5" stroke-linecap="round"/>
 
-          <!-- desk -->
           <rect x="335" y="822" width="390" height="26" rx="6" fill="#ffffff" stroke="#33413a" stroke-width="5"/>
           <line x1="355" y1="848" x2="345" y2="940" stroke="#33413a" stroke-width="5" stroke-linecap="round"/>
           <line x1="700" y1="848" x2="710" y2="940" stroke="#33413a" stroke-width="5" stroke-linecap="round"/>
 
-          <!-- checkered rug -->
           <g stroke="#33413a" stroke-width="2.5">
             <rect x="352" y="852" width="336" height="86" fill="#ffffff"/>
             <g fill="#33413a">
@@ -3146,7 +3081,6 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
             </g>
           </g>
 
-          <!-- sparkle -->
           <path d="M985,895 L992,915 L1012,922 L992,929 L985,949 L978,929 L958,922 L978,915 Z" fill="#c7d0d4" stroke="#33413a" stroke-width="3" stroke-linejoin="round"/>
         </svg>
 
@@ -3163,8 +3097,6 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
       <div class="cohabit-left-dim" id="cohabitLeftDim"></div>
     </div>
     <div class="cohabit-right" id="cohabitRight">
-      <!-- 미션 안내 말풍선 - 폰 바깥 왼쪽에 떠서 앱 내용을 가리지 않고, 화살표가 지금 눌러야 할
-           (또는 보고 있는) 버튼 높이를 가리킨다 (app-tablet.js eg*). -->
       <div class="app-guide-col" id="appGuideCol">
         <div class="app-guide-bubble" id="appGuideBubble">
           <div class="app-guide-head">
@@ -3175,8 +3107,6 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
           <button type="button" class="app-guide-next" id="appGuideNext">다음 ▶</button>
         </div>
       </div>
-      <!-- 폰 목업 껍데기 - 서랍 레이아웃(강은지·서은민)에서만 베젤/버튼/다이나믹 아일랜드가 보이고,
-           평소에는 display:contents라 없는 것처럼 동작한다 -->
       <div class="phone-mockup" id="phoneMockup">
       <div class="app-mock clay">
         <div class="app-top-toast" id="appTopToast">
@@ -3256,8 +3186,6 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
             </div>
             </div>
 
-            <!-- 서은민(A) 전용 홈 화면 - 골목생활 기반 강은지 미션과 달리, 태블릿에서
-                 [우리 규칙]/[틈새살림] 두 화면으로 바로 들어가는 간단한 메뉴로 구성한다. -->
             <div id="appHomeEunmin" style="display:none;">
               <div class="app-home-header">
                 <div class="app-home-title">🏡 우리 집</div>
@@ -3274,17 +3202,14 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
           </div>
 
           <div class="app-screen" id="appRules">
-            <!-- 서은민 미션1(가사·매너 규칙) 화면 - app_2/index.html을 그대로 통짜로 iframe에 넣는다. -->
             <iframe class="alley-app1-frame" id="appRulesFrame" src="app_2/index.html" title="우리 규칙"></iframe>
           </div>
 
           <div class="app-screen" id="appLiving">
-            <!-- 서은민 미션2(틈새살림 정산) 화면 - app_3/index.html을 그대로 통짜로 iframe에 넣는다. -->
             <iframe class="alley-app1-frame" id="appLivingFrame" src="app_3/index.html" title="틈새살림"></iframe>
           </div>
 
           <div class="app-screen" id="appEmotion">
-            <!-- 감정형 TV 미션(전기세 안건 → AI 물어보기) 화면 - app_4/index.html을 그대로 통짜로 iframe에 넣는다. -->
             <iframe class="alley-app1-frame" id="appEmotionFrame" src="app_4/index.html" title="틈 홈"></iframe>
           </div>
 
@@ -3431,23 +3356,11 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
           </div>
 
           <div class="app-screen" id="appAlley">
-            <!-- 실제 골목생활 화면(app_1) 전체를 그대로 통짜로 iframe에 넣는다.
-                 지도 드래그/시트 드래그/상세화면 전환 등은 이 iframe 안에서 자체적으로
-                 처리되고, 미션 진행에 필요한 클릭(카드 열기·단체구독 신청)만 postMessage로
-                 부모(이 문서)에 알려준다 - 아래 kitchen_script 쪽 message 리스너 참고. -->
             <iframe class="alley-app1-frame" id="appAlleyFrame" src="app_1/index.html" title="골목 생활"></iframe>
           </div>
 
-          <!-- 예전에는 여기(appAlleyDetail)에 골목생활 상세화면을 따로 그렸지만, 이제 그
-               내용도 위 app_1 iframe이 자체적으로 처리한다. appShowScreen()/기존 코드 곳곳에서
-               이 id를 참조하므로(null 에러 방지) 빈 채로만 남겨둔다. -->
           <div class="app-screen" id="appAlleyDetail"></div>
 
-          <!-- 동거 시작 직후, 게임 설명 팝업보다 먼저 보여주는 '틈새살이 합의서 서명' 화면.
-               agreement_newhome_auto.html도 app_1과 마찬가지로 412x892 폰 목업 원본 크기로
-               통짜 iframe에 넣고, 동일한 transform:scale로 축소한다(fitAlleyFrame 참고).
-               서명(3/3의 '합의 완료' 버튼)이 끝나면 그 문서가 postMessage로 알려주고,
-               부모(이 문서)는 그 신호를 받아서 실제 동거 화면으로 넘어가며 게임 설명 팝업을 띄운다. -->
           <div class="app-screen" id="appAgreement">
             <iframe class="alley-app1-frame" id="appAgreementFrame" src="agreement/agreement_newhome_auto.html" title="틈새살이 합의서"></iframe>
           </div>
@@ -3462,7 +3375,7 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
           </div>
         </div>
       </div>
-      </div><!-- /.phone-mockup -->
+      </div>
     </div>
   </div>
 </div>
@@ -3475,8 +3388,7 @@ body .app-mock.app-mock--flush{background:#F7F8FA;}
 </div>
 
 <script src="app-tablet.js"></script>
-<script src="url-code.js"></script><!-- 사이트 유형 테스트에서 ?code=로 넘어오면 코드 자동 입력 -->
-<!-- 튜너 좌표·충돌 다각형 저장 파일 (튜너 [📁 좌표 파일로 저장]으로 만든다) - kitchen-game.js보다 먼저 -->
+<script src="url-code.js"></script>
 <script src="tuner-defaults.js"></script>
 <script src="walk-masks.js"></script>
 <script src="tuner-state.js"></script>

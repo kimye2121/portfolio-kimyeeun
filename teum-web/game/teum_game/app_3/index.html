@@ -2,7 +2,6 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<!-- 폰 프레임(412) + 여백(20×2) = 452. 폰에서는 이 폭 전체가 화면에 맞게 축소된다 -->
 <meta name="viewport" content="width=452">
 <title>틈새살림</title>
 <link rel="stylesheet" href="../teum-cursor.css">
@@ -348,7 +347,6 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="aiStar" viewBox="0 0 19 19" fill="none"><path d="M1.80715 1.80506C1.78435 3.80386 2.53295 5.81026 4.05865 7.33596C5.26515 8.54246 6.77375 9.26256 8.33935 9.50006C6.77375 9.73756 5.26705 10.4596 4.06055 11.6642C2.53675 13.188 1.78815 15.1906 1.80905 17.1856C3.80595 17.2065 5.80855 16.4579 7.33045 14.9341C8.53885 13.7257 9.25895 12.2171 9.49645 10.6477C9.73205 12.219 10.454 13.7295 11.6624 14.9398C13.1862 16.4636 15.1926 17.2141 17.1914 17.1913C17.2142 15.1925 16.4656 13.188 14.9399 11.6623C13.7334 10.4558 12.2248 9.73566 10.6592 9.49816C12.2248 9.26066 13.7315 8.53866 14.938 7.33406C16.4618 5.81026 17.2104 3.80576 17.1895 1.80886C15.1926 1.78606 13.1881 2.53656 11.6643 4.06036C10.4559 5.26876 9.73585 6.77736 9.49835 8.34676C9.26275 6.77546 8.54075 5.26496 7.33235 4.05466C5.80855 2.53086 3.80405 1.78226 1.80715 1.80316V1.80506Z" fill="#BABFCF"/><path d="M9.5 7.59668C10.5575 7.59675 11.415 8.4542 11.415 9.51172C11.415 10.5692 10.5575 11.4267 9.5 11.4268C8.44248 11.4268 7.58504 10.5692 7.58496 9.51172C7.58496 8.45415 8.44243 7.59668 9.5 7.59668Z" fill="white" stroke="#BABFCF"/></symbol></svg>
 <div class="app-wrapper">
 
-  <!-- ===== 금액 정산 ===== -->
   <div class="card pay">
     <div>
       <div class="ttl">
@@ -374,7 +372,6 @@
     </div>
   </div>
 
-  <!-- ===== 틈새살이 리포트 ===== -->
   <div class="card rcard" style="left: 16px; justify-content: space-between">
     <div>
       <h3>틈새살이 리포트</h3>
@@ -393,7 +390,6 @@
     </div>
   </div>
 
-  <!-- ===== 상호 피드백 ===== -->
   <div class="card rcard" id="fbCard" style="left: 213px; justify-content: space-between">
     <div>
       <h3>상호 피드백</h3>
@@ -414,7 +410,6 @@
     <button class="btn-feedback">피드백 작성하기</button>
   </div>
 
-  <!-- ===== 고정 헤더 ===== -->
   <div style="width: 412px; height: 106px; left: 0; top: 0; position: absolute; background: rgba(247, 248, 250, 0.80); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 1; pointer-events: none"></div>
   <div class="nps" style="left: 16px; top: 57px; position: absolute; color: black; font-size: 24px; font-weight: 700; z-index: 2">틈새살림</div>
   <div style="left: 372px; top: 62px; position: absolute; z-index: 2; cursor: pointer">
@@ -423,7 +418,6 @@
     </svg>
   </div>
 
-  <!-- ===== 하단 탭바 ===== -->
   <div class="bottom">
   <nav class="tabbar">
     <a>
@@ -474,7 +468,6 @@
   <div class="home-ind"><div></div></div>
   </div>
 
-  <!-- ===== 금액 정산 상세 ===== -->
   <div class="detail" id="detail" hidden>
     <div class="body">
       <div>
@@ -626,7 +619,6 @@
   </div>
 
 
-  <!-- ===== 상호 피드백 1/3 ===== -->
   <div class="fb" id="fb" hidden>
     <div class="hd">
       <button id="fbBack" aria-label="뒤로">
@@ -643,7 +635,6 @@
       <h2>메이트 강은지님과<br>함께 보낸 이번 달은 어땠나요?</h2>
       <div class="sub">소중한 후기는 메이트와의 틈새살이 후기로 기록될 거예요!</div>
 
-      <!-- 클로버 얼굴은 Figma 좌표 그대로 두고 viewBox로 잘라 쓴다 — path 재계산이 없다 -->
       <div class="moods">
         <label>
           <input type="radio" name="mood">
@@ -757,7 +748,6 @@
     <div class="cta"><button class="prev">이전</button><button>다음으로 이동하기</button></div>
   </div>
 
-  <!-- ===== 상대 피드백 — 3/3 확인 화면의 레이아웃(.fb.s3 .step3)을 그대로 빌려 쓴다 ===== -->
   <div class="fb s3" id="peer" hidden>
     <div class="hd">
       <button id="peerBack" aria-label="뒤로">
@@ -769,7 +759,6 @@
       <h1 class="nps">상대 피드백</h1>
     </div>
 
-    <!-- ponytail: 상대 응답은 목업 고정값 — 서버가 생기면 여기만 채우면 된다 -->
     <div class="body step3">
       <h2>메이트의 따뜻한 후기가 도착했어요!</h2>
 
@@ -785,7 +774,6 @@
       </div>
 
       <h3 style="margin-top: 36px">메이트가 전하는 메시지</h3>
-      <!-- 메이트가 보낸 사진 — 비우면 줄째 사라진다 -->
       <div class="photos"><div style="background-image: url(images/mate_1.webp)"></div><div style="background-image: url(images/mate_2.webp)"></div></div>
       <div class="chat">
         <div class="who"><i></i>강은지</div>
@@ -794,7 +782,6 @@
       </div>
     </div>
 
-    <!-- 하단 장식 방울 — 본문 뒤에 깔린다 -->
     <svg class="deco" width="412" height="892" fill="white" fill-opacity=".61" aria-hidden="true">
       <circle cx="3" cy="835" r="88" fill-opacity=".49"/>
       <circle cx="84.5" cy="866.5" r="62.5"/><circle cx="185.5" cy="896.5" r="62.5"/>
@@ -981,7 +968,6 @@
     fbMsg.focus();
   });
 </script>
-<!-- 틈새살이 체험용 미션 가이드 연결 (화면 구성은 그대로, 가이드 대상만 등록) -->
 <script src="../app-guide-bridge.js"></script>
 <script>
   TeumGuide.register({

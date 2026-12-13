@@ -2,7 +2,6 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<!-- 폰 프레임(412) + 여백(20×2) = 452. 폰에서는 이 폭 전체가 화면에 맞게 축소된다 -->
 <meta name="viewport" content="width=452">
 <title>골목 생활</title>
 <link rel="stylesheet" href="../teum-cursor.css">
@@ -79,7 +78,6 @@
 <script>if (window.parent !== window) document.documentElement.classList.add('embedded', 'teum-app'); /* teum-app: 앱 커서는 초록 화살표, 가이드 테두리 안만 손가락 (teum-cursor.css) */</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="chev" viewBox="0 0 23 23"><path d="M7.78177 8.90336L11.5001 12.6217L15.2184 8.90336C15.5922 8.52961 16.1959 8.52961 16.5697 8.90336C16.9434 9.27711 16.9434 9.88086 16.5697 10.2546L12.1709 14.6534C11.7972 15.0271 11.1934 15.0271 10.8197 14.6534L6.42094 10.2546C6.04719 9.88086 6.04719 9.27711 6.42094 8.90336C6.79469 8.53919 7.40802 8.52961 7.78177 8.90336Z"/></symbol><symbol id="star14" viewBox="0 0 14 14"><path d="M6.00785 0.690983C6.3072 -0.230328 7.61084 -0.230328 7.91019 0.690983L8.86722 3.63727C9.00114 4.0491 9.38535 4.3276 9.8184 4.3277H12.917C13.8854 4.32809 14.2875 5.56796 13.5039 6.13727L10.9981 7.95758C10.6476 8.21221 10.501 8.66376 10.6348 9.07575L11.5918 12.022C11.8911 12.9432 10.8374 13.7092 10.0537 13.1402L7.54691 11.3189C7.19645 11.0644 6.72154 11.0643 6.37113 11.3189L3.86527 13.1402C3.08156 13.7096 2.02686 12.9433 2.32621 12.022L3.28324 9.07575C3.41711 8.66373 3.27045 8.21223 2.91996 7.95758L0.4141 6.13727C-0.369614 5.56787 0.0332669 4.3277 1.00199 4.3277H4.09965C4.53276 4.3277 4.91685 4.04911 5.05082 3.63727L6.00785 0.690983Z"/></symbol><symbol id="star" viewBox="0 0 19 18"><path d="M8.06456 0.690514C8.36416 -0.230179 9.6673 -0.230163 9.96691 0.690514L11.4093 5.13094C11.5432 5.5427 11.9275 5.82125 12.3605 5.82137H17.0294C17.9982 5.82137 18.4011 7.06161 17.6173 7.63094L13.8409 10.3741C13.4903 10.6288 13.3437 11.0802 13.4777 11.4923L14.92 15.9307C15.2192 16.8519 14.1647 17.6181 13.381 17.0489L9.60363 14.3048C9.25319 14.0502 8.77829 14.0502 8.42785 14.3048L4.6505 17.0489C3.8668 17.6181 2.81228 16.8519 3.11144 15.9307L4.5548 11.4923C4.68873 11.0802 4.54113 10.6288 4.19054 10.3741L0.414174 7.63094C-0.369671 7.06161 0.0332766 5.82138 1.00206 5.82137H5.67101C6.10403 5.82129 6.48822 5.54272 6.62218 5.13094L8.06456 0.690514Z"/></symbol></svg>
 <div class="app-wrapper">
-  <!-- Interactive Map -->
   <div id="mapContainer" style="position: absolute; top: 0; left: 0; width: 412px; height: 892px; overflow: hidden; background: #F7F8FA; cursor: grab; z-index: 0;">
     <div id="mapContent" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 0 0; pointer-events: none;">
       <img id="mapImage" src="37612049_map_styled.webp" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none;" alt="지도">
@@ -92,12 +90,10 @@
     </div>
   </div>
 
-  <!-- Reset location FAB -->
   <div id="resetLocationBtn" style="width: 58px; height: 58px; left: 334px; top: 435px; position: absolute; background: white; border-radius: 9999px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1; transition: transform 0.15s, top 0.3s cubic-bezier(0.2,0.8,0.2,1)">
     <svg width="26" height="26" viewBox="0 0 26 26" fill="none"><path d="M13 0C20.1797 0 26 5.8203 26 13C26 20.1797 20.1797 26 13 26C5.8203 26 0 20.1797 0 13C0 5.8203 5.8203 0 13 0ZM13.75 3.01758C13.75 3.43179 13.4142 3.76758 13 3.76758C12.5858 3.76758 12.25 3.43179 12.25 3.01758V1.52637C6.49636 1.89683 1.89683 6.49636 1.52637 12.25H2.91504C3.32925 12.25 3.66504 12.5858 3.66504 13C3.66504 13.4142 3.32925 13.75 2.91504 13.75H1.52637C1.89698 19.5059 6.50002 24.1064 12.2568 24.4736C12.2526 24.4413 12.25 24.4085 12.25 24.375V22.625C12.25 22.2108 12.5858 21.875 13 21.875C13.4142 21.875 13.75 22.2108 13.75 22.625V24.375C13.75 24.4085 13.7464 24.4413 13.7422 24.4736C19.4995 24.1068 24.103 19.5062 24.4736 13.75H23.2139C22.7997 13.75 22.4639 13.4142 22.4639 13C22.4639 12.5858 22.7997 12.25 23.2139 12.25H24.4736C24.1032 6.49636 19.5036 1.89683 13.75 1.52637V3.01758ZM13 11.5C13.8284 11.5 14.5 12.1716 14.5 13C14.5 13.8284 13.8284 14.5 13 14.5C12.1716 14.5 11.5 13.8284 11.5 13C11.5 12.1716 12.1716 11.5 13 11.5Z" fill="black"/></svg>
   </div>
 
-  <!-- Bottom Sheet (draggable) -->
   <div id="bottomSheet" style="left: 0px; top: 510px; position: absolute; width: 412px; height: 892px; z-index: 3; transition: top 0.3s cubic-bezier(0.2,0.8,0.2,1)">
     <div style="width: 412px; height: 100%; position: relative; background: #F7F8FA; border-top-left-radius: 12px; border-top-right-radius: 12px; box-shadow: 0 -6px 20px rgba(0,0,0,0.06)">
       <div id="sheetHandle" style="position: absolute; top: 0; left: 0; width: 412px; height: 30px; cursor: grab; z-index: 2; touch-action: none">
@@ -115,7 +111,6 @@
         </div>
         <div id="catList" style="align-self: stretch; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 14px; display: flex">
           <div id="catEmpty" hidden style="align-self: stretch; padding: 40px 0; text-align: center; color: #B2B6C5; font-size: 14px">이 카테고리의 구독권이 아직 없어요.</div>
-          <!-- Card 1 -->
           <div data-cat="반찬가게" onclick="(window.markerElements||[])[0] && window.markerElements[0].click()" style="align-self: stretch; padding: 14px 16px; background: white; border-radius: 12px; outline: 1px #DBDBDB solid; outline-offset: -1px; flex-direction: column; gap: 10px; display: flex; cursor: pointer">
             <div style="flex-direction: column; gap: 14px; display: flex">
               <div style="justify-content: space-between; align-items: center; display: flex">
@@ -135,7 +130,6 @@
               <div style="color: #575757; font-size: 12px; line-height: 20px">매 2주마다 원하는 반찬 2가지 택하여 가져갈 수 있습니다^^<br/>첫 달 구독자에게 반찬 1가지를 써비스로 드립니다~</div>
             </div>
           </div>
-          <!-- Card 2 -->
           <div data-cat="세탁소" onclick="(window.markerElements||[])[1] && window.markerElements[1].click()" style="align-self: stretch; padding: 14px 16px; background: white; border-radius: 12px; outline: 1px #DBDBDB solid; outline-offset: -1px; flex-direction: column; gap: 10px; display: flex; cursor: pointer">
             <div style="flex-direction: column; gap: 14px; display: flex">
               <div style="justify-content: space-between; align-items: center; display: flex">
@@ -155,7 +149,6 @@
               <div style="color: #575757; font-size: 12px; line-height: 20px">월 최대 8kg까지 세탁·건조해 문 앞까지 배송해 드립니다.</div>
             </div>
           </div>
-          <!-- Card 3 -->
           <div data-cat="세탁소" style="align-self: stretch; padding: 14px 16px; background: white; border-radius: 12px; outline: 1px #DBDBDB solid; outline-offset: -1px; flex-direction: column; gap: 10px; display: flex">
             <div style="flex-direction: column; gap: 14px; display: flex">
               <div style="justify-content: space-between; align-items: center; display: flex">
@@ -175,7 +168,6 @@
               <div style="color: #575757; font-size: 12px; line-height: 20px">셔츠 10벌 + 정장 2벌<br/>바쁜 직장인을 위해 제작된 비즈니스 구독</div>
             </div>
           </div>
-          <!-- Card 4 -->
           <div data-cat="마트" style="align-self: stretch; padding: 14px 16px; background: white; border-radius: 12px; outline: 1px #DBDBDB solid; outline-offset: -1px; flex-direction: column; gap: 10px; display: flex">
             <div style="flex-direction: column; gap: 14px; display: flex">
               <div style="justify-content: space-between; align-items: center; display: flex">
@@ -201,7 +193,6 @@
     </div>
   </div>
 
-  <!-- Bottom Nav -->
   <div id="bottomNav" style="width: 412px; left: 0px; top: 798px; position: absolute; flex-direction: column; justify-content: flex-start; align-items: center; gap: 6px; display: inline-flex; z-index: 4">
     <div style="width: 386px; background: rgba(247, 248, 250, 0.75); backdrop-filter: blur(8px); border-radius: 60px; justify-content: center; align-items: center; gap: 20px; display: inline-flex">
       <div style="width: 56px; padding-top: 6px; padding-bottom: 6px; flex-direction: column; justify-content: flex-start; align-items: center; gap: 4px; display: inline-flex">
@@ -228,15 +219,12 @@
     <div style="align-self: stretch; height: 24px; position: relative"><div style="width: 108px; height: 4px; left: 152px; top: 10px; position: absolute; background: #1D1B20; border-radius: 12px"></div></div>
   </div>
 
-  <!-- Top Header -->
   <div id="listHeader" style="width: 412px; height: 106px; left: 0px; top: 0px; position: absolute; background: rgba(247, 248, 250, 0.80); backdrop-filter: blur(6px); z-index: 10; pointer-events: none">
     <div style="left: 16px; top: 57px; position: absolute; color: black; font-size: 24px; font-weight: 700; font-family: 'NationalPension', 'Pretendard', sans-serif">골목 생활</div>
     <div style="left: 372px; top: 62px; position: absolute"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M14.4541 21.5459C14.4539 22.9013 13.3555 24 12 24C10.6445 24 9.54614 22.9013 9.5459 21.5459H14.4541ZM12 0C13.004 0.000192283 13.8174 0.814324 13.8174 1.81836V3C13.8174 3.10701 13.8068 3.21154 13.7891 3.31348C16.9402 4.11081 19.2723 6.96437 19.2725 10.3633V16.8184H18.7236C20.2819 16.8184 21.5457 18.0814 21.5459 19.6396C21.5459 20.0391 21.2217 20.3631 20.8223 20.3633H3.17773C2.77829 20.3631 2.4541 20.0391 2.4541 19.6396C2.45433 18.0814 3.71805 16.8184 5.27637 16.8184H4.72656V10.3633C4.72675 6.96446 7.05894 4.1109 10.21 3.31348C10.1922 3.21156 10.1816 3.10699 10.1816 3V1.81836C10.1816 0.814206 10.9958 0 12 0Z" fill="#BABFCF"/></svg></div>
   </div>
 
-  <!-- Detail View: 식당 (숙자네 반찬가게) -->
   <div id="detailRestaurant" class="detail-view" style="position: absolute; inset: 0; z-index: 11; display: none; pointer-events: none">
-    <!-- Detail Sheet -->
     <div class="hide-scrollbar" style="position: absolute; left: 0; top: 510px; bottom: 0; width: 412px; z-index: 0; background: #F7F8FA; border-top-left-radius: 12px; border-top-right-radius: 12px; overflow-y: auto; overflow-x: hidden; pointer-events: auto; box-shadow: 0 -6px 20px rgba(0,0,0,0.06); transition: top 0.3s cubic-bezier(0.2,0.8,0.2,1)">
       <div class="detailHandle" style="position: sticky; top: 0; z-index: 2; width: 412px; height: 30px; background: #F7F8FA; border-top-left-radius: 12px; border-top-right-radius: 12px; cursor: grab; touch-action: none">
         <div style="width: 55px; height: 3px; left: 178.50px; top: 12px; position: absolute; background: #DADDE9; border-radius: 2px"></div>
@@ -454,7 +442,6 @@
         </div>
       </div>
     </div>
-    <!-- Detail Header -->
     <div style="position: absolute; left: 0; top: 0; width: 412px; height: 106px; background: rgba(247, 248, 250, 0.80); backdrop-filter: blur(6px); z-index: 1; pointer-events: auto">
       <div style="left: 16px; top: 57px; position: absolute; justify-content: flex-start; align-items: center; gap: 16px; display: inline-flex">
         <div onclick="closeDetail()" style="cursor: pointer; justify-content: center; align-items: center; display: flex">
@@ -465,9 +452,7 @@
     </div>
   </div>
 
-  <!-- Detail View: 세탁소 (방방 세탁소) -->
   <div id="detailLaundry" class="detail-view" style="position: absolute; inset: 0; z-index: 11; display: none; pointer-events: none">
-    <!-- Detail Sheet -->
     <div class="hide-scrollbar" style="position: absolute; left: 0; top: 510px; bottom: 0; width: 412px; z-index: 0; background: #F7F8FA; border-top-left-radius: 12px; border-top-right-radius: 12px; overflow-y: auto; overflow-x: hidden; pointer-events: auto; box-shadow: 0 -6px 20px rgba(0,0,0,0.06); transition: top 0.3s cubic-bezier(0.2,0.8,0.2,1)">
       <div class="detailHandle" style="position: sticky; top: 0; z-index: 2; width: 412px; height: 30px; background: #F7F8FA; border-top-left-radius: 12px; border-top-right-radius: 12px; cursor: grab; touch-action: none">
         <div style="width: 55px; height: 3px; left: 178.50px; top: 12px; position: absolute; background: #DADDE9; border-radius: 2px"></div>
@@ -685,7 +670,6 @@
         </div>
       </div>
     </div>
-    <!-- Detail Header -->
     <div style="position: absolute; left: 0; top: 0; width: 412px; height: 106px; background: rgba(247, 248, 250, 0.80); backdrop-filter: blur(6px); z-index: 1; pointer-events: auto">
       <div style="left: 16px; top: 57px; position: absolute; justify-content: flex-start; align-items: center; gap: 16px; display: inline-flex">
         <div onclick="closeDetail()" style="cursor: pointer; justify-content: center; align-items: center; display: flex">

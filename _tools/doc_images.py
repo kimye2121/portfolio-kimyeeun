@@ -6,8 +6,6 @@ from concurrent.futures import ProcessPoolExecutor
 import pymupdf
 from PIL import Image
 
-SKIP = {'ikea-pilot'}   # 사이트에 링크 없음
-
 def one(job):
     path, i, out = job
     with pymupdf.open(path) as d:
@@ -23,7 +21,6 @@ if __name__ == '__main__':
     names = sys.argv[1:] or [os.path.basename(f)[:-4] for f in sorted(glob.glob('assets/docs/*.pdf'))]
     jobs = []
     for n in names:
-        if n in SKIP: continue
         path, folder = f'assets/docs/{n}.pdf', f'assets/img/doc/{n}'
         shutil.rmtree(folder, ignore_errors=True); os.makedirs(folder)
         with pymupdf.open(path) as d:

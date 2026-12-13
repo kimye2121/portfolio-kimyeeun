@@ -78,7 +78,7 @@ function zoomPicker(pick) {
     svg.setAttribute('class', 'hero-line');
     svg.setAttribute('aria-hidden', 'true');
     const trail = document.documentElement.classList.contains('trail');   // TRIAL fading trail (see style.css)
-    svg.innerHTML = (trail ? '<defs><linearGradient id="hl-trail" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#376BFF" stop-opacity=".3"/><stop offset="1" stop-color="#376BFF"/></linearGradient></defs>' : '')
+    svg.innerHTML = (trail ? '<defs><linearGradient id="hl-trail" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3064F0" stop-opacity=".3"/><stop offset="1" stop-color="#3064F0"/></linearGradient></defs>' : '')
       + '<path class="main" pathLength="1"' + (trail ? ' style="stroke:url(#hl-trail)"' : '') + '/>';
     steps.prepend(svg);
     const main = svg.querySelector('.main');
@@ -790,7 +790,15 @@ function zoomPicker(pick) {
       document.body.appendChild(zoom);
     }
     zoom.unzoom();
-    const big = zoom.querySelector('img'); big.src = img.currentSrc || img.src; big.alt = img.alt;
+    const big = zoom.querySelector('img'), now = img.currentSrc || img.src, full = img.src; big.src = now; big.alt = img.alt;
+    // the fitted size comes from the file's shape and full width, so swapping in the full picture moves nothing
+    const widths = (img.srcset.match(/\d+(?=w\b)/g) || []).map(Number);
+    big.style.setProperty('--ar', img.naturalWidth / img.naturalHeight || img.width / img.height);
+    big.style.setProperty('--nw', (widths.length ? Math.max(...widths) : img.naturalWidth || img.width) + 'px');
+    if (now !== full) {                 // the page shows a smaller copy: the one already here first, then the full file
+      const f = new Image(); f.src = full;
+      f.decode().then(() => { if (zoom.open && big.src === now) big.src = full; }, () => {});
+    }
     zoom.showModal(); zoom.tabIndex = -1; zoom.focus();   // keys work at once, no ring on the × button
   };
   document.querySelectorAll('.fig img, .cs-cover img').forEach(img => {
@@ -937,6 +945,17 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
   let pv = null, key = '', doc = null, base = '', title = '', at = 1;
   const q = s => pv.querySelector(s);
   const url = i => base + key + '/' + i + '.webp?v=' + V;
+  // pointing at (or touching) a PDF button fetches its first page, so the preview opens with it
+  const early = new Set();
+  const ahead = e => {
+    const a = e.target.closest && e.target.closest('a[data-file]');
+    const m = a && a.getAttribute('href').match(/^(.*?)docs\/([^/]+)\.pdf$/);
+    if (!m || !DOCS[m[2]] || early.has(m[2]) || (navigator.connection && navigator.connection.saveData)) return;
+    early.add(m[2]);
+    new Image().src = m[1] + 'img/doc/' + m[2] + '/1.webp?v=' + V;
+  };
+  addEventListener('pointerover', ahead, { passive: true });
+  addEventListener('focusin', ahead);
   const pageEl = i => {
     const el = document.createElement('div'); el.className = 'pv-page';
     const img = new Image(); img.src = url(i); img.alt = title + ' ' + i + '쪽'; img.decoding = 'async';
@@ -1126,16 +1145,18 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
 
 /* ---------- pictures: fetched ahead of the scroll ---------- */
 (function () {
-  if (navigator.connection && navigator.connection.saveData) return;
+  const net = navigator.connection || {};
+  if (net.saveData) return;
+  const slow = /2g|3g/.test(net.effectiveType || '') || net.downlink < 2;   // one at a time there, so the screen being read comes first
   // once the first pictures are in, fetch the ones further down in page order (three at a time).
   // Not on 'load': that also waits for every font file, several seconds on a first visit
   const warm = () => {
     const q = [...document.querySelectorAll('img[loading="lazy"]')];
-    const next = () => { const im = q.shift(); if (!im) return; im.loading = 'eager'; im.decode().then(next, next); };
-    next(); next(); next();
+    const next = () => { const im = q.shift(); if (!im) return; im.fetchPriority = 'low'; im.loading = 'eager'; im.decode().then(next, next); };
+    next(); if (!slow) { next(); next(); }
   };
   const first = [...document.querySelectorAll('img:not([loading="lazy"])')].map(im => im.decode().catch(() => {}));
-  Promise.race([Promise.all(first), new Promise(r => setTimeout(r, 2000))]).then(warm);
+  Promise.race([Promise.all(first), new Promise(r => setTimeout(r, 8000))]).then(warm);
   // pointing at a case study fetches its page and cover, so it opens at once
   const seen = new Set();
   addEventListener('pointerover', e => {

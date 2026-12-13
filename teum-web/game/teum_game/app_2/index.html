@@ -2,7 +2,6 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<!-- 폰 프레임(412) + 여백(20×2) = 452. 폰에서는 이 폭 전체가 화면에 맞게 축소된다 -->
 <meta name="viewport" content="width=452">
 <title>우리 규칙</title>
 <link rel="stylesheet" href="../teum-cursor.css">
@@ -185,10 +184,8 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="aiStar" viewBox="0 0 19 19" fill="none"><path d="M1.80715 1.80506C1.78435 3.80386 2.53295 5.81026 4.05865 7.33596C5.26515 8.54246 6.77375 9.26256 8.33935 9.50006C6.77375 9.73756 5.26705 10.4596 4.06055 11.6642C2.53675 13.188 1.78815 15.1906 1.80905 17.1856C3.80595 17.2065 5.80855 16.4579 7.33045 14.9341C8.53885 13.7257 9.25895 12.2171 9.49645 10.6477C9.73205 12.219 10.454 13.7295 11.6624 14.9398C13.1862 16.4636 15.1926 17.2141 17.1914 17.1913C17.2142 15.1925 16.4656 13.188 14.9399 11.6623C13.7334 10.4558 12.2248 9.73566 10.6592 9.49816C12.2248 9.26066 13.7315 8.53866 14.938 7.33406C16.4618 5.81026 17.2104 3.80576 17.1895 1.80886C15.1926 1.78606 13.1881 2.53656 11.6643 4.06036C10.4559 5.26876 9.73585 6.77736 9.49835 8.34676C9.26275 6.77546 8.54075 5.26496 7.33235 4.05466C5.80855 2.53086 3.80405 1.78226 1.80715 1.80316V1.80506Z" fill="#BABFCF"/><path d="M9.5 7.59668C10.5575 7.59675 11.415 8.4542 11.415 9.51172C11.415 10.5692 10.5575 11.4267 9.5 11.4268C8.44248 11.4268 7.58504 10.5692 7.58496 9.51172C7.58496 8.45415 8.44243 7.59668 9.5 7.59668Z" fill="white" stroke="#BABFCF"/></symbol></svg>
 <div class="app-wrapper">
 
-  <!-- Scrollable content (헤더 아래로 지나감) -->
   <div class="hide-scrollbar" id="scroll" style="position: absolute; left: 0; top: 146px; width: 412px; height: 746px; overflow-y: auto; z-index: 0">
 
-    <!-- ===== 매너 ===== -->
     <div data-panel="manner" style="padding: 18px 16px 120px 16px">
       <div style="width: 205px; color: black; font-size: 20px; font-weight: 700; margin-bottom: 16px">우리 집 규칙서</div>
       <div class="list">
@@ -235,7 +232,6 @@
       </div>
     </div>
 
-    <!-- ===== 가사 ===== -->
     <div data-panel="chore" hidden style="padding: 18px 16px 120px 16px">
       <div style="width: 380px; display: flex; flex-direction: column; gap: 20px">
         <div style="align-self: stretch; display: flex; flex-direction: column; gap: 12px">
@@ -329,7 +325,6 @@
 
   </div>
 
-  <!-- Fixed header -->
   <div style="width: 412px; height: 146px; left: 0; top: 0; position: absolute; background: rgba(247, 248, 250, 0.80); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 1; pointer-events: none"></div>
   <div class="nps" style="left: 16px; top: 57px; position: absolute; color: black; font-size: 24px; font-weight: 700; z-index: 2">우리 규칙</div>
   <div style="left: 372px; top: 62px; position: absolute; z-index: 2; cursor: pointer">
@@ -342,7 +337,6 @@
     <div class="tab" data-tab="chore"><span>가사</span></div>
   </div>
 
-  <!-- FAB -->
   <div id="fab" style="left: 324px; top: 798px; position: absolute; z-index: 4; cursor: pointer">
     <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
       <circle cx="32" cy="32" r="32" fill="#71D369"/>
@@ -351,7 +345,6 @@
   </div>
 
 
-  <!-- ===== 규칙 작성 화면 ===== -->
   <div class="compose" data-for="manner" hidden style="position: absolute; inset: 0; background: #F7F8FA; z-index: 5">
     <input type="date" class="datepick" hidden>
     <div class="hide-scrollbar" style="position: absolute; left: 0; top: 106px; width: 412px; height: 698px; overflow-y: auto">
@@ -374,7 +367,7 @@
           <div style="width: 380px; display: flex; flex-direction: column; gap: 12px">
             <textarea class="t-area" placeholder="함께 지켜나갈 매너 규칙을 자세히 적어주세요."></textarea>
             <div style="display: flex; flex-direction: column; gap: 6px">
-              <div class="hide-scrollbar" style="margin-right: -16px; padding-right: 16px; overflow-x: auto"><!-- app_3처럼 오른쪽 화면 끝까지 이어지는 칩 줄 -->
+              <div class="hide-scrollbar" style="margin-right: -16px; padding-right: 16px; overflow-x: auto">
                 <div style="display: flex; align-items: center; gap: 12px; width: max-content">
                   <div class="ai-chip"><svg width="19" height="19" style="flex:0 0 auto"><use href="#aiStar"/></svg><span>밤 11시 이후엔 세탁기·청소기<br>사용하지 않기</span></div>
                   <div class="ai-chip"><svg width="19" height="19" style="flex:0 0 auto"><use href="#aiStar"/></svg><span>통화는 거실 말고 각자 방에서<br>조용히 해 주세요</span></div>
@@ -472,7 +465,7 @@
             <div style="color: #474747; font-size: 20px; font-weight: 700; line-height: 20px; letter-spacing: 0.10px">가사 규칙 작성</div>
             <textarea class="t-area" placeholder="가사 분배 및 역할에 대한 자세한 설명을 적어주세요."></textarea>
             <div style="display: flex; flex-direction: column; gap: 6px">
-              <div class="hide-scrollbar" style="margin-right: -16px; padding-right: 16px; overflow-x: auto"><!-- app_3처럼 오른쪽 화면 끝까지 이어지는 칩 줄 -->
+              <div class="hide-scrollbar" style="margin-right: -16px; padding-right: 16px; overflow-x: auto">
                 <div style="display: flex; align-items: center; gap: 12px; width: max-content">
                   <div class="ai-chip"><svg width="19" height="19" style="flex:0 0 auto"><use href="#aiStar"/></svg><span>설거지는 식사한 사람이 30분 안에<br>바로 해 주세요</span></div>
                   <div class="ai-chip"><svg width="19" height="19" style="flex:0 0 auto"><use href="#aiStar"/></svg><span>욕실 청소는 주 1회 당번이 맡아서<br>깨끗하게 진행</span></div>
@@ -895,7 +888,6 @@
     scroll.scrollTop = 0;
   });
 </script>
-<!-- 틈새살이 체험용 미션 가이드 연결 (화면 구성은 그대로, 가이드 대상/자동입력만 등록) -->
 <script src="../app-guide-bridge.js"></script>
 <script>
   (() => {
