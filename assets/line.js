@@ -730,8 +730,8 @@ function zoomPicker(pick) {
   /* ---------- 8. Plain pictures (.fig, covers) open large on click (native <dialog>).
      A click on the picture does nothing (as in the document viewer): the zoom control changes the size; zoomed, drag (or swipe / wheel) to look around.
      The control above the picture is the same as the document viewer's (− / level / +).
-     A click outside the picture, ×, or Esc closes. ---------- */
-  let zoom = null;
+     A click outside the picture, ×, or Esc closes. ← → go to the other pictures of the same section. ---------- */
+  let zoom = null, shown = null;
   const openZoom = img => {
     if (!zoom) {
       zoom = document.createElement('dialog'); zoom.className = 'zoom';
@@ -768,7 +768,14 @@ function zoomPicker(pick) {
         if (dragged) { dragged = false; return; }   // the click that ends a drag does nothing
         if (e.target !== pic) zoom.close();
       });
-      zoom.addEventListener('keydown', e => { if (!e.ctrlKey && !e.metaKey && !e.altKey) zp.key(e); });
+      zoom.addEventListener('keydown', e => {
+        if (e.ctrlKey || e.metaKey || e.altKey || zp.key(e)) return;
+        const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], part = shown.closest('.cs-sec');
+        if (!d || !part || zp.isOpen()) return;
+        e.preventDefault();   // no sideways scroll; the first and last picture stay put
+        const list = [...part.querySelectorAll('.fig img')], next = list[list.indexOf(shown) + d];
+        if (next) openZoom(next);
+      });
       zoom.addEventListener('cancel', e => { if (zp.isOpen()) { e.preventDefault(); zp.open(false); } });
       // mouse drag to pan; touch screens already pan by swiping the scroll box
       box.addEventListener('pointerdown', e => {
@@ -789,13 +796,18 @@ function zoomPicker(pick) {
       box.addEventListener('pointerup', drop); box.addEventListener('pointercancel', drop);
       document.body.appendChild(zoom);
     }
-    zoom.unzoom();
+    zoom.unzoom(); shown = img;
     const big = zoom.querySelector('img'), d = img.dataset, full = d.full || img.src,   // data-full: a different picture than the thumbnail (a whole document)
-      now = d.full ? full : img.currentSrc || img.src; big.src = now; big.alt = img.alt;
+      now = d.full ? full : img.currentSrc || img.src;
+    big.style.visibility = 'hidden';   // one <img> serves every picture: the last one must not show while this one loads
+    big.onload = big.onerror = () => { big.style.visibility = ''; };
+    big.src = now; big.alt = img.alt;
+    const near = [...(img.closest('.cs-sec')?.querySelectorAll('.fig img') || [])], at = near.indexOf(img);
+    [near[at - 1], near[at + 1]].forEach(n => { if (at < 0 || !n) return; n.loading = 'eager'; if (n.dataset.full) new Image().src = n.dataset.full; });   // ready for ← →
     // the fitted size comes from the file's shape and full width, so swapping in the full picture moves nothing
     const widths = (img.srcset.match(/\d+(?=w\b)/g) || []).map(Number);
-    big.style.setProperty('--ar', d.full ? d.fullWidth / d.fullHeight : img.naturalWidth / img.naturalHeight || img.width / img.height);
-    big.style.setProperty('--nw', d.full ? d.fullWidth + 'px' : (widths.length ? Math.max(...widths) : img.naturalWidth || img.width) + 'px');
+    big.style.setProperty('--ar', d.full ? d.fullWidth / d.fullHeight : img.naturalWidth / img.naturalHeight || img.getAttribute('width') / img.getAttribute('height'));   // not loaded yet: the tag's own size
+    big.style.setProperty('--nw', d.full ? d.fullWidth + 'px' : (widths.length ? Math.max(...widths) : img.naturalWidth || +img.getAttribute('width') || img.width) + 'px');
     if (now !== full) {                 // the page shows a smaller copy: the one already here first, then the full file
       const f = new Image(); f.src = full;
       f.decode().then(() => { if (zoom.open && big.src === now) big.src = full; }, () => {});
