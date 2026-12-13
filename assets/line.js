@@ -570,6 +570,35 @@ function zoomPicker(pick) {
   let sPrev = { t: 0, y: 0 }, sCur = { t: 0, y: 0 }, restY = scrollY;
   addEventListener('scroll', () => { const t = performance.now(); sPrev = sCur; sCur = { t, y: scrollY }; if (t - streamLast > 160) restY = scrollY; }, { passive: true });
 
+  // The scrollbar lets go anywhere, also half-way through a turn between two screens: from the cover to About, ride on to
+  // the nearest screen (a single click on the bar's track or arrow goes on to the next screen that way). Only a scroll that no wheel, key, finger or click started counts (those have their own stops), and
+  // 'scrollend' waits until the bar's thumb is released, so nothing pulls against the hand.
+  let inputAt = -1e9, byBar = false, barLast = -1e9, press = null;   // press: where the bar was pressed, and if it was a mere click
+  addEventListener('pointerup', e => { if (press) press.click = Math.abs(e.clientY - press.y) < 4; }, { capture: true, passive: true });
+  ['wheel', 'keydown', 'touchstart', 'touchend', 'pointerdown', 'click'].forEach(type => addEventListener(type, e => {
+    if (type === 'pointerdown' && e.clientX >= document.documentElement.clientWidth) {   // a press on the scrollbar itself: drop any ride, the bar leads
+      glideId++; glideUntil = busyUntil = 0; aim = null; flowStop(); capStop(); document.documentElement.style.scrollBehavior = '';
+      inputAt = -1e9; byBar = true; press = { y: e.clientY, from: scrollY, click: false }; return;
+    }
+    inputAt = performance.now(); byBar = false; press = null;
+  }, { capture: true, passive: true }));
+  addEventListener('resize', () => { inputAt = performance.now(); byBar = false; });
+  addEventListener('scroll', () => {
+    const t = performance.now();
+    if (t - barLast > 200) byBar = t - inputAt > 800 && t >= glideUntil && !fRaf && !capRaf;
+    barLast = t;
+  }, { passive: true });
+  addEventListener('scrollend', () => {
+    if (!byBar || !proj || !pinned.matches || performance.now() < glideUntil || fRaf || capRaf || document.querySelector('dialog[open]')) return;
+    const about = aboutTop(), y = scrollY;
+    if (about === null || y >= about - 4) return;   // About and below is reading: stop anywhere
+    const tops = snapStops().map(o => o.y).filter(t => t <= about).concat(about);
+    let to = tops.reduce((a, b) => Math.abs(b - y) < Math.abs(a - y) ? b : a);
+    if (press && press.click && Math.abs(y - press.from) > 4) to = (y > press.from ? tops.find(t => t > press.from + 12) : tops.findLast(t => t < press.from - 12)) ?? to;
+    byBar = false; press = null;
+    if (Math.abs(to - y) > 12) { aim = null; snapGlide(to); keyRide = glideId; }
+  });
+
   // A change of window size (resize, zoom, full screen, another monitor, rotating) keeps you where you were: the page's
   // height follows the window, so the same scroll position would show another part. Remember the place by what is there.
   let spot = null, sizeW = innerWidth, sizeH = innerHeight, resizing = 0;
@@ -730,7 +759,7 @@ function zoomPicker(pick) {
   /* ---------- 8. Plain pictures (.fig, covers) open large on click (native <dialog>).
      A click on the picture does nothing (as in the document viewer): the zoom control changes the size; zoomed, drag (or swipe / wheel) to look around.
      The control above the picture is the same as the document viewer's (− / level / +).
-     A click outside the picture, ×, or Esc closes. ← → go to the other pictures of the same section. ---------- */
+     A click outside the picture, ×, or Esc closes. ← →, the two buttons under the picture or a sideways swipe go to the other pictures of the same section. ---------- */
   let zoom = null, shown = null;
   const openZoom = img => {
     if (!zoom) {
@@ -739,6 +768,26 @@ function zoomPicker(pick) {
       const box = zoom.firstChild, pic = box.firstChild;
       const zp = zoomPicker(z => { if (z === 100) zoom.unzoom(); else setScale(z / 100); });
       const bar = zp.el; bar.classList.add('zoom-bar'); zoom.appendChild(bar);
+      const nav = document.createElement('div'); nav.className = 'pv-zoom zoom-nav';   // the same pill as the − 100% + control above the picture
+      nav.innerHTML = '<button type="button" data-step="-1" aria-label="이전 그림">‹</button><span aria-live="polite"></span><button type="button" data-step="1" aria-label="다음 그림">›</button>';
+      zoom.appendChild(nav);
+      const near = () => [...(shown.closest('.cs-sec')?.querySelectorAll('.fig img') || [])];
+      const go = d => { const list = near(), next = list[list.indexOf(shown) + d]; if (next) openZoom(next); };   // the first and last picture stay put
+      zoom.count = () => {   // "2 / 5" and the two buttons; nothing for a picture on its own
+        const list = near(), at = list.indexOf(shown), [back, on] = nav.querySelectorAll('button');
+        nav.hidden = at < 0 || list.length < 2;
+        nav.querySelector('span').textContent = at + 1 + ' / ' + list.length;
+        back.disabled = at <= 0; on.disabled = at >= list.length - 1;
+      };
+      nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.step); });
+      let touch = null;   // swipe: one finger, sideways, on the fitted picture (a zoomed one is dragged to look around)
+      box.addEventListener('touchstart', e => { touch = e.touches.length === 1 && !zoom.classList.contains('zoomed') ? e.touches[0] : null; }, { passive: true });
+      box.addEventListener('touchmove', e => { if (e.touches.length > 1) touch = null; }, { passive: true });
+      box.addEventListener('touchend', e => {
+        if (!touch) return;
+        const dx = e.changedTouches[0].clientX - touch.clientX, dy = e.changedTouches[0].clientY - touch.clientY; touch = null;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+      });
       let from = null, dragged = false, inBar = false, listWas = false, base = null, level = 100;
       zoom.unzoom = () => {
         zoom.classList.remove('zoomed', 'small', 'dragging'); box.style.width = box.style.height = pic.style.width = '';
@@ -759,22 +808,21 @@ function zoomPicker(pick) {
         level = Math.round(k * 100); zp.show(level);
       };
       zoom.addEventListener('pointerdown', e => {
-        inBar = bar.contains(e.target); listWas = !inBar && zp.isOpen();
+        inBar = bar.contains(e.target) || nav.contains(e.target); listWas = !inBar && zp.isOpen();
         if (listWas) zp.open(false);
       });
       zoom.addEventListener('click', e => {
-        if (bar.contains(e.target) || inBar) { inBar = false; return; }   // using the bar never closes the picture
+        if (bar.contains(e.target) || nav.contains(e.target) || inBar) { inBar = false; return; }   // using the controls never closes the picture
         if (listWas) { listWas = false; return; }   // a press outside an open list only closes the list
         if (dragged) { dragged = false; return; }   // the click that ends a drag does nothing
         if (e.target !== pic) zoom.close();
       });
       zoom.addEventListener('keydown', e => {
         if (e.ctrlKey || e.metaKey || e.altKey || zp.key(e)) return;
-        const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], part = shown.closest('.cs-sec');
-        if (!d || !part || zp.isOpen()) return;
-        e.preventDefault();   // no sideways scroll; the first and last picture stay put
-        const list = [...part.querySelectorAll('.fig img')], next = list[list.indexOf(shown) + d];
-        if (next) openZoom(next);
+        const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (!d || zp.isOpen()) return;
+        e.preventDefault();   // no sideways scroll
+        zoom.focus({ preventScroll: true }); go(d);   // arrows leave no ring on a button
       });
       zoom.addEventListener('cancel', e => { if (zp.isOpen()) { e.preventDefault(); zp.open(false); } });
       // mouse drag to pan; touch screens already pan by swiping the scroll box
@@ -796,7 +844,7 @@ function zoomPicker(pick) {
       box.addEventListener('pointerup', drop); box.addEventListener('pointercancel', drop);
       document.body.appendChild(zoom);
     }
-    zoom.unzoom(); shown = img;
+    zoom.unzoom(); shown = img; zoom.count();
     const big = zoom.querySelector('img'), d = img.dataset, full = d.full || img.src,   // data-full: a different picture than the thumbnail (a whole document)
       now = d.full ? full : img.currentSrc || img.src;
     big.style.visibility = 'hidden';   // one <img> serves every picture: the last one must not show while this one loads
@@ -812,7 +860,8 @@ function zoomPicker(pick) {
       const f = new Image(); f.src = full;
       f.decode().then(() => { if (zoom.open && big.src === now) big.src = full; }, () => {});
     }
-    zoom.showModal(); zoom.tabIndex = -1; zoom.focus();   // keys work at once, no ring on the × button
+    const held = document.activeElement, stay = zoom.open && held && held.dataset.step && !held.disabled;   // stepping with a button keeps it focused
+    zoom.showModal(); zoom.tabIndex = -1; if (!stay) zoom.focus();   // keys work at once, no ring on the × button
   };
   document.querySelectorAll('.fig img, .cs-cover img').forEach(img => {
     img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', (img.alt || '이미지') + ', 크게 보기');
