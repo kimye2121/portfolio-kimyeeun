@@ -984,7 +984,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
    Without scripts each button is a plain link to its PDF. */
 (function () {
   if (!window.HTMLDialogElement || !document.querySelector('a[data-file]')) return;
-  const V = 5, SHEET_V = 2;
+  const V = 6, SHEET_V = 2;
   const DOCS = {        // n: pages, wide: landscape deck, links: [page, url, left, top, width, height] in % of the page
     'banksalad-plan': {"n":53,"wide":1},
     'banksalad-report': {"n":99,"wide":1,"links":[[41,"https://platum.kr/archives/256106",16.2,49.1,13.38,1.99],[45,"https://www.sedaily.com/NewsView/22H870ZITD",16.81,49.45,21.82,2.21]]},

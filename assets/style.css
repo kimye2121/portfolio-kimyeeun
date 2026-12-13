@@ -347,6 +347,7 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
 .cs-sec .prose{margin-top:var(--s-6)}
 .cs-sec .prose li{margin:12px 0}
 .cs-sec .figs,.cs-sec .stat-row,.cs-sec .cs-links,.cs-sec .figs + .prose,.cs-sec .stat-row + .prose{margin-top:var(--s-8)}
+.cs-sec .prose + .stat-row,.cs-sec .prose + .figs.one{margin-top:var(--s-5)}   /* a sentence that introduces numbers or one picture stays with them */
 .cs-sec .figs.tight{margin-top:var(--s-5)}   /* a picture group tucked under a related one (video + stills): same gap as inside the grid */
 .lead,.cs-tagline,.cs-sec .prose p,.cs-sec .prose li,.cmp-text p,.other p,.summary div{text-wrap:balance}   /* even lines: no one word left alone on the last one */
 .statement{font-size:clamp(26px,2.8vw,40px);font-weight:800;letter-spacing:-.035em;line-height:1.35;max-width:900px}
@@ -452,7 +453,7 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
 .doc-menu .menu .soon{display:block;padding:var(--s-3) var(--s-4);font-weight:600;font-size:15px;color:var(--ink-4)}
 .doc-menu .menu .soon small{display:block;font-weight:500;font-size:13px}
 .stat-row{display:flex;flex-wrap:wrap;gap:var(--s-4);margin-top:var(--s-7)}
-.stat{background:var(--bg-2);border-radius:var(--radius-md);padding:var(--s-5);min-width:200px}
+.stat{background:var(--bg-2);border-radius:var(--radius-md);padding:var(--s-5);width:260px}   /* every number card is the same width */
 .stat b{display:block;font-size:44px;font-weight:800;letter-spacing:-.04em;color:var(--blue);line-height:1.1}
 .stat span{display:block;margin-top:var(--s-2);color:var(--ink-3);font-size:15px;line-height:1.45}
 /* placeholder for text that is still to come: says what will go here, shows skeleton lines, invents nothing */
@@ -539,8 +540,9 @@ a[data-copy]::after{content:"";display:inline-block;width:16px;height:16px;margi
   .summary b{margin-bottom:0}
   .summary span{font-size:16px}
   .stat-row{gap:var(--s-3)}
-  .stat{flex:1 1 calc(50% - var(--s-3));min-width:0;padding:var(--s-4)}
+  .stat{flex:0 0 calc((100% - var(--s-3)) / 2);min-width:0;padding:var(--s-4)}
   .stat b{font-size:34px}
+  .stat span{min-height:2.9em}   /* two lines kept, so every card is the same height */
   .node{width:22px;height:22px}
   .node.lg{width:44px;height:44px}
   .next .node.lg{width:32px;height:32px}
