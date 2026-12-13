@@ -33,6 +33,31 @@ def variants(name):
     return out + [(name + '.webp', full)] if out else []
 
 
+# Project covers also get a phone copy (x.phone.webp) behind <picture>. These stay on GitHub only (the memo board
+# is near its file limit), so the tag drops the source and falls back to the full picture where the copy is missing.
+COVERS = ('banksalad', 'ezl', 'ikea', 'itda', 'kyobo', 'speechmate', 'teum')
+PHONE = 1200
+COVER = re.compile(r'(?<!<!--phone-->)<img [^>]*?src="((?:\.\./)?assets/img/(%s))\.webp(\?v=\d+)?"[^>]*>' % '|'.join(COVERS))
+
+
+def phone_covers():
+    for name in COVERS:
+        path = os.path.join(ROOT, 'assets', 'img', name + '.webp')
+        p = path[:-5] + '.phone.webp'
+        if not os.path.exists(p) or os.path.getmtime(p) < os.path.getmtime(path):
+            im = Image.open(path)
+            im.resize((PHONE, round(im.height * PHONE / im.width)), Image.LANCZOS).save(p, 'WEBP', quality=86, method=6)
+    for page in [os.path.join(ROOT, 'index.html')] + glob.glob(os.path.join(ROOT, 'projects', '*.html')):
+        text = open(page, encoding='utf-8', newline='').read()
+        new = COVER.sub(lambda m: '<picture><source media="(max-width:760px)" srcset="%s.phone.webp%s"><!--phone-->%s</picture>' % (
+            m[1], m[3] or '', m[0].replace('<img ', '<img onerror="this.parentNode.firstChild.remove();this.onerror=null" ', 1)), text)
+        if new != text:
+            open(page, 'w', encoding='utf-8', newline='').write(new)
+
+
+phone_covers()
+
+
 for page in sorted(glob.glob(os.path.join(ROOT, 'projects', '*.html'))):
     text = open(page, encoding='utf-8', newline='').read()
     done = []

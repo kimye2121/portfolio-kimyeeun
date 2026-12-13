@@ -356,6 +356,7 @@ main{overflow-x:clip}
 .prose li{margin:var(--s-2) 0}
 .figs{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s-5);margin-top:var(--s-7)}
 .figs.one{grid-template-columns:1fr}
+@media (min-width:761px){.figs.three{grid-template-columns:repeat(3,minmax(0,1fr))}}   /* three of a kind in one row; one column on phones */
 .figs.ba{grid-template-columns:repeat(2,minmax(0,1fr))}   /* before and after stay side by side, on phones too */
 /* one change per card: what changed on the left, old screen → new screen on the right */
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px) var(--s-7) minmax(0,280px);align-items:center;column-gap:var(--s-3);margin-top:var(--s-5);padding:var(--s-7);background:var(--bg-2);border-radius:var(--radius);word-break:keep-all}
@@ -368,7 +369,7 @@ main{overflow-x:clip}
 .cmp p.now b{color:var(--blue)}
 .cmp .fig{margin:0}
 .cmp .fig img{aspect-ratio:auto 421/905}
-.cmp figcaption,.ba figcaption{margin:0 0 var(--s-3);text-align:center;font-weight:700;font-size:15px;color:var(--ink-3)}
+.cmp figcaption,.ba figcaption,.three figcaption{margin:0 0 var(--s-3);text-align:center;font-weight:700;font-size:15px;color:var(--ink-3)}
 .cmp .after figcaption,.ba .after figcaption{color:var(--blue)}
 .cmp-arrow{text-align:center;font-size:32px;color:var(--blue)}
 @media (max-width:900px){.cmp{grid-template-columns:minmax(0,1fr) var(--s-5) minmax(0,1fr);column-gap:var(--s-1);padding:var(--s-5) var(--s-3)}.cmp-text{grid-column:1/-1;padding:0;margin-bottom:var(--s-5)}.cmp h3{font-size:19px}.cmp-arrow{font-size:20px}}
@@ -859,6 +860,7 @@ html:has(dialog.pv.full){scrollbar-gutter:auto}   /* the whole screen: no strip 
 .pv.sheet .pv-pages table.cover{width:min(560px,100vw - 80px);margin:0 auto}
 .pv-pages table.cover td{border:0;word-break:keep-all}
 dialog.pv,button,summary,.btn,.hero-doc,header,.kicker,img{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}   /* pressing fast must not paint things blue */
+picture{display:contents}   /* a phone copy of a cover: the <img> lays out as if it stood alone */
 img{-webkit-user-drag:none}   /* no ghost picture or blue patch when a picture is dragged */
 dialog.pv:focus,.pv-scroll:focus,.pv-scroll:focus-visible,.pv-range:focus-visible{outline:none}   /* no blue frame while turning slides with the keys */
 .pv-missing{display:grid;place-items:center;min-height:160px;height:100%;margin:0;padding:var(--s-5);text-align:center;color:var(--ink-3);font-size:14px}

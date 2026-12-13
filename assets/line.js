@@ -790,11 +790,12 @@ function zoomPicker(pick) {
       document.body.appendChild(zoom);
     }
     zoom.unzoom();
-    const big = zoom.querySelector('img'), now = img.currentSrc || img.src, full = img.src; big.src = now; big.alt = img.alt;
+    const big = zoom.querySelector('img'), d = img.dataset, full = d.full || img.src,   // data-full: a different picture than the thumbnail (a whole document)
+      now = d.full ? full : img.currentSrc || img.src; big.src = now; big.alt = img.alt;
     // the fitted size comes from the file's shape and full width, so swapping in the full picture moves nothing
     const widths = (img.srcset.match(/\d+(?=w\b)/g) || []).map(Number);
-    big.style.setProperty('--ar', img.naturalWidth / img.naturalHeight || img.width / img.height);
-    big.style.setProperty('--nw', (widths.length ? Math.max(...widths) : img.naturalWidth || img.width) + 'px');
+    big.style.setProperty('--ar', d.full ? d.fullWidth / d.fullHeight : img.naturalWidth / img.naturalHeight || img.width / img.height);
+    big.style.setProperty('--nw', d.full ? d.fullWidth + 'px' : (widths.length ? Math.max(...widths) : img.naturalWidth || img.width) + 'px');
     if (now !== full) {                 // the page shows a smaller copy: the one already here first, then the full file
       const f = new Image(); f.src = full;
       f.decode().then(() => { if (zoom.open && big.src === now) big.src = full; }, () => {});
@@ -1166,7 +1167,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     seen.add(m[1]);
     const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.appendChild(l);
     const cover = [...document.images].find(i => (i.getAttribute('src') || '').split('?')[0].endsWith('img/' + m[1] + '.webp'));
-    if (cover) new Image().src = cover.src;
+    if (cover) new Image().src = cover.currentSrc || cover.src;   // a phone shows the small copy
   }, { passive: true });
 })();
 
