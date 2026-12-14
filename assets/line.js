@@ -17,8 +17,8 @@ function toast(msg, stay) {
 function zoomPicker(pick) {
   const STEPS = [50, 75, 100, 125, 150, 175, 200, ...(matchMedia('(pointer:coarse)').matches ? [300, 400] : [])];
   const el = document.createElement('div'); el.className = 'pv-zoom'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', '배율');
-  el.innerHTML = '<button type="button" data-zoom="-1" aria-label="축소 배율">−</button>'
-    + '<button type="button" class="pv-level" title="배율 고르기" aria-haspopup="menu" aria-expanded="false"></button><button type="button" data-zoom="1" aria-label="확대 배율">+</button>'
+  el.innerHTML = '<button type="button" data-zoom="-1" aria-label="축소 배율" data-tip="축소">−</button>'
+    + '<button type="button" class="pv-level" data-tip="배율 고르기" aria-haspopup="menu" aria-expanded="false"></button><button type="button" data-zoom="1" aria-label="확대 배율" data-tip="확대">+</button>'
     + '<div class="pv-levels" role="menu" aria-label="배율" hidden>' + STEPS.map(v => '<button type="button" role="menuitemradio" data-level="' + v + '">' + v + '%</button>').join('') + '</div>';
   const level = el.querySelector('.pv-level'), list = el.querySelector('.pv-levels'), [less, more] = el.querySelectorAll('[data-zoom]');
   let now = 100;
@@ -764,12 +764,12 @@ function zoomPicker(pick) {
   const openZoom = img => {
     if (!zoom) {
       zoom = document.createElement('dialog'); zoom.className = 'zoom';
-      zoom.innerHTML = '<div class="zoom-box"><img alt="" draggable="false"></div><button type="button" class="zoom-x" aria-label="닫기">×</button>';
+      zoom.innerHTML = '<div class="zoom-box"><img alt="" draggable="false"></div><button type="button" class="zoom-x" aria-label="닫기" data-tip="닫기" data-tip-end>×</button>';
       const box = zoom.firstChild, pic = box.firstChild;
       const zp = zoomPicker(z => { if (z === 100) zoom.unzoom(); else setScale(z / 100); });
       const bar = zp.el; bar.classList.add('zoom-bar'); zoom.appendChild(bar);
       const nav = document.createElement('div'); nav.className = 'pv-zoom zoom-nav';   // the same pill as the − 100% + control above the picture
-      nav.innerHTML = '<button type="button" data-step="-1" aria-label="이전 그림">‹</button><span aria-live="polite"></span><button type="button" data-step="1" aria-label="다음 그림">›</button>';
+      nav.innerHTML = '<button type="button" data-step="-1" aria-label="이전 그림" data-tip="이전 그림" data-tip-up>‹</button><span aria-live="polite"></span><button type="button" data-step="1" aria-label="다음 그림" data-tip="다음 그림" data-tip-up>›</button>';
       zoom.appendChild(nav);
       const near = () => [...(shown.closest('.cs-sec')?.querySelectorAll('.fig img') || [])];
       const go = d => { const list = near(), next = list[list.indexOf(shown) + d]; if (next) openZoom(next); };   // the first and last picture stay put
@@ -879,6 +879,7 @@ function zoomPicker(pick) {
     let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
     ta.remove(); return ok;
   };
+  document.querySelectorAll('[data-copy]').forEach(a => { a.dataset.tip = '눌러서 복사'; });
   document.querySelectorAll('[data-copy]').forEach(a => a.addEventListener('click', async e => {
     e.preventDefault();
     const label = a.dataset.copyLabel || '';
@@ -1090,7 +1091,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
   const setFull = on => {
     if (on === pv.classList.contains('full')) return;
     pv.classList.toggle('full', on); pv.classList.remove('idle'); clearTimeout(idle);
-    const b = q('.pv-full'); b.textContent = on ? '축소' : '전체화면'; b.setAttribute('aria-pressed', String(on));
+    const b = q('.pv-full'); b.dataset.tip = on ? '화면 축소' : '전체화면'; b.setAttribute('aria-label', b.dataset.tip); b.setAttribute('aria-pressed', String(on));
     const win = q('.pv-win');
     if (on) { if (win.requestFullscreen) win.requestFullscreen().catch(() => {}); wake(); }
     else if (document.fullscreenElement === win) document.exitFullscreen().catch(() => {});
@@ -1129,12 +1130,12 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
   const make = () => {
     pv = document.createElement('dialog'); pv.className = 'pv';
     pv.innerHTML = '<div class="pv-win"><div class="pv-bar"><h2 id="pv-title"></h2>'
-+ '<button type="button" class="pv-full" aria-pressed="false">전체화면</button>'
-      + '<a class="btn primary pv-down">다운로드</a><button type="button" class="pv-x" aria-label="닫기">×</button></div>'
++ '<button type="button" class="pv-full" aria-pressed="false" aria-label="전체화면" data-tip="전체화면"><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4"/></svg></button>'
+      + '<a class="pv-tab" target="_blank" rel="noopener" aria-label="새 탭에서 보기" data-tip="새 탭에서 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a><a class="btn primary pv-down" aria-label="다운로드" data-tip="다운로드" data-tip-end><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></a><button type="button" class="pv-x" aria-label="닫기" data-tip="닫기" data-tip-end>×</button></div>'
       + '<div class="pv-body"><div class="pv-scroll" tabindex="0"><div class="pv-pages"></div></div></div>'
       + '<div class="pv-tabs" role="tablist" aria-label="시트"></div>'
       + '<div class="pv-nav"><input type="range" class="pv-range" min="1" step="1" aria-label="장 이동">'
-      + '<button type="button" data-go="-1">‹ 이전 장</button><output class="pv-count" aria-live="polite"></output><button type="button" data-go="1">다음 장 ›</button></div></div>';
+      + '<button type="button" data-go="-1" aria-label="이전 장" data-tip="이전 장" data-tip-up><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><output class="pv-count" aria-live="polite"></output><button type="button" data-go="1" aria-label="다음 장" data-tip="다음 장" data-tip-up><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>';
     pv.setAttribute('aria-labelledby', 'pv-title');
     zp = zoomPicker(z => { setZoom(z); q('.pv-scroll').focus({ preventScroll: true }); });
     q('.pv-full').before(zp.el);
@@ -1190,6 +1191,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     base = m[1] + 'img/doc/'; key = m[2];
     title = a.dataset.file.replace(/\.(pdf|xlsx)$/, '').replace(/^김예은_/, '').replace(/_/g, ' ');
     const down = q('.pv-down'); down.href = a.getAttribute('href'); down.download = a.dataset.file;
+    const tab = q('.pv-tab'); tab.href = a.getAttribute('href') + '#view=FitH'; tab.hidden = m[3] !== 'pdf' || navigator.pdfViewerEnabled === false;   // a phone without its own PDF viewer would only download
     if (m[3] === 'xlsx') {
       pv.classList.remove('slide', 'paper', 'zoomed'); pv.classList.add('sheet');
       q('h2').textContent = title; q('.pv-pages').replaceChildren();

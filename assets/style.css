@@ -811,11 +811,16 @@ dialog.zoom::backdrop,dialog.pv::backdrop{background:color-mix(in srgb,var(--ink
 .pv-zoom button{height:38px;border:0;border-radius:var(--pill);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
 .pv-zoom [data-zoom]{width:36px;font-size:20px;line-height:1}
 .pv-zoom .pv-level{min-width:56px;padding:0;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
-.pv-full,.pv-x{height:40px;flex:none;border:1px solid var(--rule);border-radius:var(--pill);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
-.pv-full{padding:0 var(--s-4)}
+.pv-full,.pv-x,.pv-tab{height:40px;flex:none;border:1px solid var(--rule);border-radius:var(--pill);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+/* icon buttons: round, the name shows on hover */
+.pv-full,.pv-tab,.pv-bar .pv-down{width:40px;padding:0}
+.pv-full,.pv-tab,.pv-bar .pv-down,.pv-nav button{display:inline-flex;align-items:center;justify-content:center}
+.pv-bar svg,.pv-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pv-full .off,.pv-full[aria-pressed="true"] .on{display:none}.pv-full[aria-pressed="true"] .off{display:inline}
+.pv-tab{text-decoration:none}.pv-tab[hidden]{display:none}
 .pv-x{width:40px;font-size:22px;line-height:1}
-.pv-bar .pv-down{height:40px;padding:0 var(--s-4);font-size:14px;white-space:nowrap}
-@media (hover:hover){.pv-full:hover,.pv-x:hover,.pv-zoom button:not(:disabled):hover{background:var(--bg-2)}}
+.pv-bar .pv-down{height:40px;flex:none}
+@media (hover:hover){.pv-tab:hover,.pv-full:hover,.pv-x:hover,.pv-zoom button:not(:disabled):hover{background:var(--bg-2)}}
 .pv-zoom button:disabled{opacity:.35;cursor:default}
 .pv-levels{position:absolute;top:calc(100% + var(--s-1));left:50%;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;padding:var(--s-1);min-width:96px;border:1px solid var(--rule);border-radius:var(--radius-sm);background:var(--surface);box-shadow:var(--shadow-2)}
 .pv-levels[hidden]{display:none}
@@ -845,7 +850,7 @@ dialog.pv.slide.paper{width:min(640px,100vw - 2 * var(--s-5))}
 .pv.slide .pv-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--s-2) var(--s-4);padding:var(--s-2) var(--s-4) var(--s-3);border-top:1px solid var(--rule)}
 .pv-range{flex:1 1 100%;accent-color:var(--blue);cursor:pointer}
 .pv.paper .pv-range{display:none}
-.pv-nav button{height:40px;padding:0 var(--s-4);border:1px solid var(--rule);border-radius:var(--pill);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.pv-nav button{width:40px;height:40px;padding:0;border:1px solid var(--rule);border-radius:var(--pill);background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .pv-count{min-width:9ch;text-align:center;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 .pv [data-go]:disabled{opacity:.35;cursor:default}
 @media (hover:hover){.pv-nav button:not(:disabled):hover{background:var(--bg-2)}}
@@ -898,7 +903,7 @@ dialog.pv.slide.full,dialog.pv.slide.paper.full{width:100vw;min-width:0;height:1
 .pv.slide.full .pv-bar,.pv.slide.full .pv-nav{position:absolute;z-index:3;left:50%;transform:translateX(-50%);flex-wrap:nowrap;border:0;border-radius:var(--pill);background:var(--surface);box-shadow:var(--shadow-2);white-space:nowrap;transition:opacity .25s}
 .pv.slide.full .pv-bar{top:var(--s-3);padding:var(--s-1) var(--s-2)}
 .pv.slide.full .pv-nav{bottom:var(--s-3);padding:var(--s-1) var(--s-2);gap:var(--s-2)}
-.pv.full .pv-bar h2,.pv.full .pv-down,.pv.full .pv-x,.pv.full .pv-range{display:none}
+.pv.full .pv-bar h2,.pv.full .pv-tab,.pv.full .pv-down,.pv.full .pv-x,.pv.full .pv-range{display:none}
 .pv.slide.full.idle .pv-bar,.pv.slide.full.idle .pv-nav{opacity:0;pointer-events:none}
 .pv.slide.full.idle .pv-scroll{cursor:none}
 
@@ -924,3 +929,13 @@ dialog.pv.slide.full,dialog.pv.slide.paper.full{width:100vw;min-width:0;height:1
 .lost h1{font-size:32px;line-height:1.35;letter-spacing:-.02em}
 .lost p{color:var(--ink-3)}
 .lost div{display:flex;flex-wrap:wrap;gap:var(--s-3)}
+
+/* one hover label for every small button: data-tip (+ data-tip-up above, data-tip-end right aligned).
+   Copy links draw their icon with ::after, so their label is the ::before */
+:where([data-tip]){position:relative}
+[data-tip]:not([data-copy])::after,[data-copy][data-tip]::before{content:attr(data-tip);position:absolute;top:calc(100% + var(--s-2));left:50%;transform:translateX(-50%);z-index:6;padding:var(--s-1) var(--s-2);border-radius:var(--radius-sm);background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;line-height:1.4;letter-spacing:0;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden}
+[data-tip-up]:not([data-copy])::after,[data-copy][data-tip-up]::before{top:auto;bottom:calc(100% + var(--s-2))}
+[data-tip-end]::after{left:auto;right:0;transform:none}
+@media (hover:hover){[data-tip]:not([data-copy]):hover::after,[data-copy][data-tip]:hover::before{opacity:1;visibility:visible;transition:opacity .15s var(--ease) .15s}}
+[data-tip]:not([data-copy]):focus-visible::after,[data-copy][data-tip]:focus-visible::before{opacity:1;visibility:visible}
+[aria-expanded="true"][data-tip]::after,.v-more[open]>summary::after,[data-tip]:disabled::after{display:none}

@@ -60,7 +60,7 @@
     const onFs = () => {
       const full = fsEl() === fig;
       fig.classList.toggle('is-full', full);
-      if (fsBtn) fsBtn.setAttribute('aria-label', full ? '전체 화면 나가기' : '전체 화면');
+      if (fsBtn) { fsBtn.dataset.tip = full ? '전체 화면 나가기' : '전체 화면'; fsBtn.setAttribute('aria-label', fsBtn.dataset.tip); }
     };
     document.addEventListener('fullscreenchange', onFs);
     document.addEventListener('webkitfullscreenchange', onFs);
