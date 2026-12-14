@@ -935,7 +935,7 @@ dialog.pv.slide.full,dialog.pv.slide.paper.full{width:100vw;min-width:0;height:1
 :where([data-tip]){position:relative}
 [data-tip]:not([data-copy])::after,[data-copy][data-tip]::before{content:attr(data-tip);position:absolute;top:calc(100% + var(--s-2));left:50%;transform:translateX(-50%);z-index:6;padding:var(--s-1) var(--s-2);border-radius:var(--radius-sm);background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;line-height:1.4;letter-spacing:0;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden}
 [data-tip-up]:not([data-copy])::after,[data-copy][data-tip-up]::before{top:auto;bottom:calc(100% + var(--s-2))}
-[data-tip-end]::after{left:auto;right:0;transform:none}
+[data-tip-end]:not([data-copy])::after{left:auto;right:0;transform:none}
 @media (hover:hover){[data-tip]:not([data-copy]):hover::after,[data-copy][data-tip]:hover::before{opacity:1;visibility:visible;transition:opacity .15s var(--ease) .15s}}
 [data-tip]:not([data-copy]):focus-visible::after,[data-copy][data-tip]:focus-visible::before{opacity:1;visibility:visible}
 [aria-expanded="true"][data-tip]::after,.v-more[open]>summary::after,[data-tip]:disabled::after{display:none}
