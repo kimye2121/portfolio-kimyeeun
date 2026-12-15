@@ -847,6 +847,10 @@ dialog.pv.slide{height:fit-content;width:min(1200px,100vw - 2 * var(--s-5),(100v
 dialog.pv.slide.paper{width:min(640px,100vw - 2 * var(--s-5))}
 .pv.slide.paper .pv-scroll{aspect-ratio:auto;height:min(100vh - 208px,(min(640px,100vw - 48px)) * 1.414);height:min(100dvh - 208px,(min(640px,100vw - 48px)) * 1.414);padding:var(--s-3)}
 .pv.slide.paper .pv-page{width:calc(min(100cqw,100cqh * 1588 / 2244) * var(--z,1));aspect-ratio:1588/2244;box-shadow:var(--shadow-2)}
+@media (min-width:761px) and (orientation:landscape){   /* upright pages get a window as wide as the slides', so 200% fits without moving sideways */
+  dialog.pv.slide.paper{width:min(1600px,100vw - 2 * var(--s-5),(100vh - 208px) * 16 / 9);width:min(1600px,100vw - 2 * var(--s-5),(100dvh - 208px) * 16 / 9);min-width:min(640px,100vw - 2 * var(--s-5))}
+  .pv.slide.paper .pv-scroll{height:min(100vh - 208px,(min(1600px,100vw - 48px) - 40px) * .7 + 24px);height:min(100dvh - 208px,(min(1600px,100vw - 48px) - 40px) * .7 + 24px)}
+}
 .pv.slide .pv-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--s-2) var(--s-4);padding:var(--s-2) var(--s-4) var(--s-3);border-top:1px solid var(--rule)}
 .pv-range{flex:1 1 100%;accent-color:var(--blue);cursor:pointer}
 .pv.paper .pv-range{display:none}
