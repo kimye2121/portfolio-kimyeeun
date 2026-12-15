@@ -113,6 +113,8 @@ function zoomPicker(pick) {
     layout();
     addEventListener('resize', layout);
     if (document.fonts) document.fonts.ready.then(layout);
+    // the column can also move with no window resize (late font, zoom, another screen): the gray split must follow the line
+    if (window.ResizeObserver) { const ro = new ResizeObserver(layout); [hero, steps, hero.querySelector('.hero-title')].forEach(e => e && ro.observe(e)); }
 
     const light = i => { nodes.forEach((n, j) => { n.classList.toggle('on', j <= i); n.classList.toggle('current', j === i); }); };
     let timers = [], playing = false;
