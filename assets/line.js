@@ -1000,6 +1000,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     'kyobo-fo': {"n":28,"wide":1},
     'kyobo-meeting': {"n":3},
     'kyobo-report': {"n":43,"wide":1,"links":[[2,"https://www.segye.com/newsView/20240421508292",38.5,64.94,22.95,1.33]]},
+    'portfolio-summary': {"n":19,"wide":1,"links":[[19,"https://kimye2121.github.io/portfolio-kimyeeun/projects/itda.html",6.67,26.67,26.32,26.3],[19,"https://kimye2121.github.io/portfolio-kimyeeun/projects/ezl.html",50.62,26.67,26.32,26.3],[19,"https://kimye2121.github.io/portfolio-kimyeeun/projects/banksalad.html",6.67,55.19,26.32,26.3],[19,"https://kimye2121.github.io/portfolio-kimyeeun/projects/ikea.html",50.62,55.19,26.32,26.3],[19,"https://kimye2121.github.io/portfolio-kimyeeun/",62.78,86.91,28.47,3.09]]},
     'resume': {"n":2,"links":[[1,"https://kimye2121.github.io/portfolio-kimyeeun/",21.1,25.53,30.13,2.12]]},
     'speechmate-plan': {"n":21,"wide":1},
     'teum-plan': {"n":23,"wide":1},
