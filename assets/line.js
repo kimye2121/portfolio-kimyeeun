@@ -1194,7 +1194,7 @@ document.querySelectorAll('.facts > div').forEach((box, i) => {
     base = m[1] + 'img/doc/'; key = m[2];
     title = a.dataset.file.replace(/\.(pdf|xlsx)$/, '').replace(/^김예은_/, '').replace(/_/g, ' ');
     const down = q('.pv-down'); down.href = a.getAttribute('href'); down.download = a.dataset.file;
-    const tab = q('.pv-tab'); tab.href = a.getAttribute('href') + ((DOCS[key] || {}).wide ? '#view=FitH' : '#view=Fit'); tab.hidden = m[3] !== 'pdf' || navigator.pdfViewerEnabled === false;   // a phone without its own PDF viewer would only download
+    const tab = q('.pv-tab'); tab.href = a.getAttribute('href') + ((DOCS[key] || {}).wide ? '#view=FitH' : '#zoom=100'); tab.hidden = m[3] !== 'pdf' || navigator.pdfViewerEnabled === false;   // a phone without its own PDF viewer would only download
     if (m[3] === 'xlsx') {
       pv.classList.remove('slide', 'paper', 'zoomed'); pv.classList.add('sheet');
       q('h2').textContent = title; q('.pv-pages').replaceChildren();
